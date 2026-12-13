@@ -18,4 +18,4 @@ Interactive public research observatory, animated breakthrough story, full prepr
 - `handoff.html` & `SWARM-HANDOFF.md` — Actionable tactics, optimal 20–50 epoch budget rules, Safeguard L2 evaluator contract, and drop-in prompt block for external Lean 4 proof swarms.
 - `paper/` — Complete sanitized preprint (`main.pdf`, `main.tex`, `paper.md`, `references.bib`).
 
-*Note: Vendor and pre-release LLM identifiers are anonymized as Families A–E in this public release; all measurements reflect single-core pinned Lean 4.36 kernel verification. Last synced: 2026-12-13T22:36Z.*
+*Note: Vendor and pre-release LLM identifiers are anonymized as Families A–E in this public release; all measurements reflect single-core pinned Lean 4.36 kernel verification. Last synced: 2026-12-13T22:38Z.*

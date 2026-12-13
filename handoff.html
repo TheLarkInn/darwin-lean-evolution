@@ -71,13 +71,13 @@ li{margin:6px 0}
     <button class="btn pri" type="button" onclick="copyPrompt(this)">Copy Drop-In Swarm Prompt</button>
     <a class="btn ok" href="./SWARM-HANDOFF.md" download>Download SWARM-HANDOFF.md</a>
     <a class="btn" href="./proofs.html">Inspect 6 Verified .lean Files →</a>
-    <span class="badge">Updated 2026-12-13T22:36Z</span>
+    <span class="badge">Updated 2026-12-13T22:38Z</span>
   </div>
 
   <section class="card">
     <div class="meta"><span class="badge c">Copy-Paste System Prompt</span><span class="badge e">Standard Axioms Only</span></div>
     <h3>Ready-to-Use Prompt Block for Lean 4 Agent Swarms</h3>
-    <pre><code id="swarm-prompt">## Lean 4 Kernel-Speedup Playbook
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code id="swarm-prompt">## Lean 4 Kernel-Speedup Playbook
 Optimize for verified single-core `lean -j 1` CPU time, peak RSS, and proof size while preserving the EXACT target theorem signature and using ONLY standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Never use `sorry`, `admit`, `axiom`, `native_decide`, `bv_decide`, `unsafe`, `implemented_by`, `by_elab`, `run_cmd`, or `run_tac`.
 
 1. **Drop `import Mathlib` whenever possible.** If the statement uses only core types (`Nat`, `Int`, `Bool`, `List`, `Fin`), prove in `Init` with `private abbrev ℕ := Nat`, `@Nat.rec`, or `decide`. Otherwise import only the narrowest leaf module.
@@ -113,7 +113,7 @@ Optimize for verified single-core `lean -j 1` CPU time, peak RSS, and proof size
 
   <h2>Complete Markdown Specification (<code>SWARM-HANDOFF.md</code>)</h2>
   <section class="card">
-    <pre><code># Swarm Handoff: Evolutionary Proof Engineering in Lean 4
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code># Swarm Handoff: Evolutionary Proof Engineering in Lean 4
 
 This document packages the concrete Lean 4 kernel-optimization tactics, search-budget rules, multi-model specialization patterns, and mandatory evaluator safeguards discovered across tens of thousands of kernel-checked evolutionary proof runs.
 
