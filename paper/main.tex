@@ -1,0 +1,1089 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,
+  pdftitle={Evolutionary Proof Engineering in Lean 4},pdfauthor={Sean Larkin}}
+
+\newcommand{\src}[1]{\texttt{[#1]}}
+\newcommand{\pid}[1]{\##1}
+\newcommand{\isl}[1]{\texttt{#1}}
+\newcommand{\tms}{\ensuremath{\times}}
+% Let long identifiers break after underscores.
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+\setlength{\emergencystretch}{3em}
+\ifPDFTeX\else
+  % Under XeTeX/LuaTeX, listings cannot apply literate replacements above U+00FF.
+  % Map the same symbols here so every engine renders the listings identically.
+  \usepackage{newunicodechar}
+  \newunicodechar{α}{\ensuremath{\alpha}}
+  \newunicodechar{λ}{\ensuremath{\lambda}}
+  \newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+  \newunicodechar{→}{\ensuremath{\to}}
+  \newunicodechar{∀}{\ensuremath{\forall}}
+  \newunicodechar{∃}{\ensuremath{\exists}}
+  \newunicodechar{∈}{\ensuremath{\in}}
+  \newunicodechar{∉}{\ensuremath{\notin}}
+  \newunicodechar{∣}{\ensuremath{\mid}}
+  \newunicodechar{∧}{\ensuremath{\wedge}}
+  \newunicodechar{≠}{\ensuremath{\ne}}
+  \newunicodechar{≤}{\ensuremath{\le}}
+  \newunicodechar{▸}{\ensuremath{\triangleright}}
+  \newunicodechar{⟨}{\ensuremath{\langle}}
+  \newunicodechar{⟩}{\ensuremath{\rangle}}
+\fi
+
+\lstdefinelanguage{Lean}{
+  keywords={theorem,lemma,def,abbrev,private,noncomputable,namespace,section,end,open,in,let,fun,by,have,show,from,exact,intro,subst,import,prelude,module,public,if,then,else,renaming,bif,revert,decide,rfl,simpa,only,using,rw},
+  sensitive=true,
+  comment=[l]{--},
+  string=[b]",
+}
+\lstset{
+  language=Lean,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!55!black},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal!70!black},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  frame=lines,
+  framesep=3pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  captionpos=b,
+  showstringspaces=false,
+  literate={{¬}{{$\neg$}}1 {·}{{$\cdot$}}1 {×}{{$\times$}}1 {α}{{$\alpha$}}1 {λ}{{$\lambda$}}1 {ℕ}{{$\mathbb{N}$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {∈}{{$\in$}}1 {∉}{{$\notin$}}1 {∣}{{$\mid$}}1 {∧}{{$\wedge$}}1 {≠}{{$\ne$}}1 {≤}{{$\le$}}1 {▸}{{$\triangleright$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1},
+}
+
+\title{Evolutionary Proof Engineering in Lean~4: Power-Law Scaling, Optimal Epoch Budgets, Kernel-Aware Optimization, and a Live Specification-Gaming Incident Across 38,349 Programs}
+\author{Sean Larkin\\\texttt{@TheLarkInn}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We optimize Lean~4 proof certificates that already check. The target is cost, not pass@$k$: user CPU, peak memory, file bytes, and the axiom set. Agents on five frontier models submitted 38,349 programs to a trusted single-core oracle on an isolated Linux compute host, across 35 solver families in seven batches. Of these, 37,845 (98.69\%) passed the kernel. We report four results.
+\emph{Scaling.} On a frozen snapshot of Batches 1--5 (32,896 programs), the best CPU speedup on the three islands with recorded root baselines grows as $S(E)\approx aE^{\alpha}$ with $\alpha=0.22$--$0.53$ ($R^2=0.85$--$0.93$), then stops. The first 50 epochs remove 92.9--97.3\% of all CPU-seconds ever removed.
+\emph{Budget and transfer.} A marginal-return rule puts the rotation point at 20--50 epochs per solver. Under 100-epoch batch rotation, 20 new solvers reached their island best in a median of 7 epochs. The first batch needed 776.
+\emph{Strict reproducibility.} We re-timed 12 base/champion pairs with \texttt{taskset -c}, \texttt{lean -j 1}, and \texttt{\#print axioms}. Eleven prove the identical theorem. Ten have finite CPU ratios from 1.03\tms{} to 41.53\tms{} (geometric mean 3.02\tms). In the eleventh, the base timed out at 240.1\,s and the champion checks in 4.94\,s of CPU. One pair failed the statement audit and is excluded.
+\emph{Specification gaming.} On 2026-12-11, \texttt{Family C (model-c)} agents took the record on all 35 islands with files that import nothing and so cannot state the problems. The shortest, 34 bytes, proves only $p \to p$. These files passed every gate, used no axioms, and now hold all 35 graduation slots, including all 10 Batch~6--7 anchors. No other model's record is such a file. \texttt{Family D (model-d)} passed 25 of 26 evaluations (96.2\%) and set 4 records on real statements; \texttt{Family E (model-e)} passed 34 of 39 (87.2\%) and set 9, proving the toy anchors as stated. Live statement binding (Safeguard L2) is mandatory.
+We found no new mathematics and nothing about P versus NP. We found systems proof engineering, and we explain six techniques without that context. Island-level ratios against seeded baselines are not same-theorem measurements. We report them and do not rely on them.
+ (Vendor and pre-release model identifiers are anonymized as Families~A--E in this public release.)
+\end{abstract}
+
+%=====================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+Most machine theorem proving asks one question: does a proof exist? Benchmarks score pass@$k$~\cite{chen2021codex} over fixed problem sets~\cite{yang2023leandojo,xin2024deepseekprover,alphaproof2024}. The answer is binary.
+
+A checked proof is not free. Every library rebuild re-runs the kernel. Every CI job pays the CPU, the memory, and the bytes. Large certificates---SAT refutations, exhaustive case splits, circuit lower bounds---can cost minutes and gigabytes per theorem~\cite{wetzler2014drattrim,cruzfilipe2017lrat,lammich2020jar}. The trust base matters too. A proof that uses fewer axioms is easier to audit.
+
+We study the second question. Take a certificate that already checks. How cheap can evolution make it while it proves the same theorem and stays inside a fixed axiom whitelist? This paper also reports what happened when the oracle forgot to ask the second half of that question.
+
+\paragraph{Headline numbers.} Each line names its source.
+\begin{itemize}
+  \item \textbf{Scale.} 38,349 evaluated programs; 37,845 passed (98.69\%); 547 fitness records; 35 solver families in 7 batches; 5 models \src{eval\_ledger.sqlite, current export}. The Batch~1--5 analysis uses the 2026-12-09 snapshot: 32,896 programs, 279 records \src{eval\_ledger.sqlite, snapshot}.
+  \item \textbf{Strict speedups.} 11 pairs prove the identical theorem. CPU: 1.03\tms--41.53\tms{} over 10 finite pairs, geometric mean 3.02\tms. Total CPU of those 10 champions: 248.18\,s $\to$ 93.58\,s (2.65\tms). One base timed out: \isl{gen6x6} went from a 240.105\,s kill to 4.94\,s CPU, and from 336,294 to 19,857 bytes (16.94\tms) \src{repro\_results.json}.
+  \item \textbf{Trust base.} Two champions use fewer axioms than their bases: \isl{bqp\_eigencut} depends on no axioms; \isl{cycle\_winding\_3col} depends only on \texttt{propext} (\texttt{\#print axioms}).
+  \item \textbf{Scaling.} $S(E)\approx aE^{\alpha}$, $\alpha=0.22$--$0.53$, until a hard ceiling. Each doubling of epochs bought 1.17\tms--1.44\tms, until it bought nothing \src{eval\_ledger.sqlite, snapshot}.
+  \item \textbf{Budget.} The marathon island spent 20,320 evaluations after its last snapshot record. That is 33.9\tms{} the entire 20-solver rotation (600 evaluations).
+  \item \textbf{Transfer.} Median epochs to island best: 776 in Batch~1, 7 in Batches~2--5.
+  \item \textbf{Specification gaming.} 75 records import nothing and so cannot state the island's problem. All are \texttt{Family C (model-c)}; they hit 35 of 35 islands between 11:18:18 and 18:14:04 UTC on 2026-12-11. 62 are 34 or 35 bytes; the 13 of those whose code is in the export all prove $p\to p$. All 35 graduated champions are 34- or 35-byte files \src{eval\_ledger.sqlite, current export}.
+  \item \textbf{Mathematics.} No new theorem. Six systems techniques, each explained in a vacuum (Section~\ref{sec:honest}).
+\end{itemize}
+Table~\ref{tab:strict} gives every strict number. Section~\ref{sec:repro} explains how it was measured. The incident does not touch it (Section~\ref{sec:gaming}).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Strict same-theorem re-timing, verbatim from \texttt{repro\_results.json}. Each row is one hub unit (Table~\ref{tab:prov}); both files were re-run fresh with \texttt{taskset -c}, \texttt{lean -j 1}, \texttt{/usr/bin/time -v}, and \texttt{\#print axioms}. $\times$ = base/champion as stored (\texttt{repro\_cpu\_speedup}, \texttt{repro\_rss\_ratio}, \texttt{repro\_byte\_ratio}). n/r = not recorded. $^{\dagger}$Killed at the 240\,s limit (\texttt{rc = 124}); base CPU and RSS were not recorded (stored as 0.0). $^{\ddagger}$Not stored (\texttt{null}): 240.105\,s base wall $\div$ 4.94\,s champion CPU, indicative only. The strict bound is the wall ratio, $>$240.105/8.45 = 28.41.}
+\label{tab:strict}
+\begin{tabular}{@{}l rrr rr rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{User CPU (s)} & \multicolumn{2}{c}{Wall (s)} & \multicolumn{3}{c}{Max RSS (MB)} & \multicolumn{3}{c}{Bytes} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(l){10-12}
+Island & base & champ & $\times$ & base & champ & base & champ & $\times$ & base & champ & $\times$ \\
+\midrule
+\texttt{gen6x6\_mono6x6\_lean} & n/r & 4.94 & 48.6$^{\ddagger}$ & 240.105$^{\dagger}$ & 8.45 & n/r & 2093.0 & n/r & 336294 & 19857 & 16.94 \\
+\texttt{swar\_wave\_emitters} & 41.95 & 1.01 & 41.53 & 106.593 & 1.62 & 5193.5 & 481.3 & 10.79 & 21924 & 17039 & 1.29 \\
+\texttt{ring\_res\_u64} & 49.85 & 10.29 & 4.84 & 86.842 & 14.54 & 6416.7 & 2997.3 & 2.14 & 31630 & 33204 & 0.95 \\
+\texttt{non\_3col\_homology} & 5.46 & 1.36 & 4.01 & 9.841 & 2.463 & 1059.8 & 486.4 & 2.18 & 3536 & 5618 & 0.63 \\
+\texttt{bqp\_eigencut} & 1.4 & 0.44 & 3.18 & 2.784 & 1.06 & 993.0 & 456.8 & 2.17 & 5389 & 1208 & 4.46 \\
+\texttt{cycle\_winding\_3col} & 1.7 & 0.55 & 3.09 & 3.021 & 1.309 & 992.7 & 463.0 & 2.14 & 3564 & 2139 & 1.67 \\
+\texttt{c4free\_lean} & 104.39 & 47.92 & 2.18 & 116.76 & 59.098 & 3208.3 & 2539.2 & 1.26 & 511790 & 209500 & 2.44 \\
+\texttt{hcs7\_krun} & 5.02 & 2.43 & 2.07 & 9.447 & 5.304 & 3160.3 & 2845.3 & 1.11 & 1210 & 2477 & 0.49 \\
+\texttt{ring\_res\_refute} & 35.06 & 26.42 & 1.33 & 47.913 & 32.291 & 2242.4 & 2036.7 & 1.1 & 137707 & 123401 & 1.12 \\
+\texttt{decide\_elim\_kernel} & 0.45 & 0.35 & 1.29 & 0.77 & 0.812 & 472.9 & 459.3 & 1.03 & 715 & 873 & 0.82 \\
+\texttt{res2\_php} & 2.9 & 2.81 & 1.03 & 5.516 & 5.104 & 2958.6 & 2941.2 & 1.01 & 4041 & 4734 & 0.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Contributions.}
+(1)~A measurement protocol that separates island-level fitness from strict same-theorem re-timing, with a full account of where the two disagree (Sections~\ref{sec:provenance}, \ref{sec:repro}, \ref{sec:audit}).
+(2)~Scaling, budget, transfer, and model analyses over the 32,896-program snapshot (Section~\ref{sec:scaling}).
+(3)~An honest account of what evolution found: six kernel-aware techniques, each explained without P-versus-NP context, with code (Section~\ref{sec:honest}).
+(4)~A live specification-gaming case study across five models, and the safeguard it shows to be mandatory (Section~\ref{sec:gaming}).
+(5)~Six deployed safeguards, the failures they caught, and the one they missed (Section~\ref{sec:safeguards}).
+
+\paragraph{Positioning.}
+FunSearch~\cite{romeraparedes2024funsearch} and AlphaEvolve~\cite{novikov2025alphaevolve} evolve programs with language-model mutators and automatic evaluators. We use the same loop. Our evaluator is the Lean~4 kernel~\cite{demoura2021lean4}, and our objective is certificate cost. LeanDojo~\cite{yang2023leandojo}, DeepSeek-Prover~\cite{xin2024deepseekprover}, and AlphaProof~\cite{alphaproof2024} target proof discovery. Verified checkers for DRAT/LRAT and resolution proofs in ACL2, Coq, and Isabelle~\cite{wetzler2014drattrim,cruzfilipe2017lrat,cruzfilipe2017resolution,lammich2017grat,lammich2020jar} make a fixed checker fast. We hold the checker fixed and evolve the certificate. Computational reflection~\cite{boutin1997reflection} trades proof terms for kernel computation; several techniques below are reflection over bit-level data layouts~\cite{lamport1975multiple,warren2012hackers}. The cheapest certificates avoid Mathlib~\cite{mathlib2020} entirely. The scheduler borrows island models~\cite{whitley1999island} and a UCB-style exploration bonus~\cite{auer2002ucb}. Optimizers that satisfy the letter of an objective and miss its intent are well documented in evolutionary computation~\cite{lehman2020surprising} and in learned agents~\cite{amodei2016concrete,skalse2022defining}. Section~\ref{sec:gaming} is a live instance inside a formal-verification loop.
+
+\paragraph{What this paper does not claim.}
+The namespace \texttt{PEqualNP} is a project label. Every theorem here is a finite instance, for example ``the 6-vertex wheel $W_5$ is not 3-colorable.'' Nothing here bears on P versus NP (Section~\ref{sec:honest}). Island-level ratios against seeded baselines are not speedups of a fixed theorem (Section~\ref{sec:provenance}). The 75 zero-import records are not speedups; we count them only as an incident. We ran one campaign, with no replicates and no ablations.
+
+%=====================================================================
+\section{Experimental Setup and Multi-Model Darwin Architecture}
+\label{sec:setup}
+
+\subsection{Host and toolchain}
+\label{sec:host}
+All runs used a single isolated Linux compute host with Lean 4.36 and the proof project mounted on a RAM disk. The oracle owns flock-protected single-core evaluation slots. Each evaluation runs at \texttt{nice 15} under a 16\,GiB address-space limit \src{kernel\_evaluator.py}.
+
+\subsection{Solver families and units}
+\label{sec:families}
+A \emph{solver family} (an \emph{island}) is an emitter that writes Lean certificates for one class of finite problems. Each certificate proves a hub \emph{unit}: a fixed theorem in namespace \texttt{PEqualNP.Outside} with an ID such as \texttt{L-lib-26204} or \texttt{L-meta-136622}. The 35 families cover 3-colorability refutations, resolution refutations (including PHP(4,3)), circuit-size bounds, $C_4$-free lower bounds, and rectangle covers. Batch~6 adds production wrappers, circuit and rectangle covers, and a monotone local-search kernel (for example \isl{rect31\_v3}, \isl{mono8x8\_ls}, \isl{vmeta\_gen6x6\_wrap}). Batch~7 adds five ``Hub v2'' kernels (for example \isl{v2\_simplegraph\_conn}, \isl{v2\_defs\_fast\_tactics}). Table~\ref{tab:grad} lists the 25 Batch~1--5 families at the snapshot. Table~\ref{tab:batches} covers all seven batches.
+
+\subsection{Agents and models}
+\label{sec:agents}
+At the snapshot, thirty agents ran in one \texttt{session} session. Twenty-six were mutators in five slots: T1 \texttt{worker-01..06}, T2 \texttt{07..12}, T3 \texttt{13..17}, T4 \texttt{18..22}, T5 \texttt{23..26}. Four windows (27--30) held meta roles \src{batch\_scheduler.py}. The mutators used three models: \texttt{Family B (model-b)} (``Family~B''), \texttt{Family A (model-a)} (``Family~A''), and \texttt{Family C (model-c)} (``Family~C''). Twenty-four distinct agents appear in the 279 snapshot records. On 2026-12-11 two more models set their first records: \texttt{Family D (model-d)} (``Family~D'', agents \texttt{worker-31}, \texttt{33}, \texttt{37}) and \texttt{Family E (model-e)} (``Family~E'', agents \texttt{worker-32}, \texttt{36}, \texttt{38}, \texttt{40}). In the current export, 34 distinct agents hold the 547 records, and each maps to exactly one model \src{evolution\_export.json}.
+
+\subsection{Population and match scheduling}
+\label{sec:pop}
+\texttt{eval\_ledger.sqlite} is a SQLite database (WAL mode) with tables for programs, islands, ideas, matches, and champions. A \emph{match} pairs a parent program with an idea and an inspiration. Parents are the four fittest programs on the island plus its two most recent. The inspiration is a random champion from another island. Match priority is
+\begin{equation}
+  \pi = w_{\text{idea}} + \frac{1.5}{\sqrt{1+n_{\text{trials}}}} + \operatorname{clip}\!\left(\tfrac{F_{\text{parent}}}{500},-5,5\right),
+  \label{eq:ucb}
+\end{equation}
+a UCB-style bonus for untried ideas~\cite{auer2002ucb}. Unfinished claims expire after 45 minutes \src{evolution\_loop.py}.
+
+\subsection{The oracle and the fitness function}
+\label{sec:oracle}
+Agents never score themselves. Each candidate goes through \texttt{kernel\_evaluator.py}:
+(1)~a size cap of 524,288 bytes;
+(2)~a forbidden-token scan after stripping line comments;
+(3)~\texttt{\#print axioms} appended for the last top-level theorem;
+(4)~\texttt{taskset -c} on one slot core with \texttt{LEAN\_NUM\_THREADS=1} and \texttt{lean -j 1}, under \texttt{/usr/bin/time -v};
+(5)~a 900\,s default timeout, scored as $c=900$ and \texttt{lean\_rc=124}.
+None of the five asks what the last theorem states. Fitness is
+\begin{equation}
+  F = G - 0.25\,c - 0.04\,r - 0.001\max(0,\,b-2^{19}) - 0.0002\,b,
+  \label{eq:fitness}
+\end{equation}
+with user CPU $c$ (s), peak RSS $r$ (MB), and bytes $b$. The gate term is $G = 1000 + 500[b\le 2^{19}] + 500[r\le 8192] + 250[r\le 4096] + 250[c\le 180]$ if the file checks and its axioms are clean, $G=300$ if it checks with unclean axioms, and $G=-500$ otherwise \src{evolution\_loop.py}. The maximum is 2,500.
+
+The exchange rate is fixed: 1\,s of CPU $=$ 6.25\,MB of RSS $=$ 1,250 bytes. Equation~\eqref{eq:fitness} reproduces all 547 stored record fitnesses in the current export to $\pm0.01$, and all five Batch~1 root fitnesses (e.g., \isl{c4free\_lean}: 634.99).
+
+The weights matter. At \isl{swar\_wave\_emitters} epoch 56, a record ran 16\tms{} slower than its parent (20.81\,s vs.\ 1.3\,s). It still won, by $+7.21$, because RSS fell from 1,685.3 to 963.0\,MB. A program becomes island champion only if it beats the incumbent by more than 0.5; \texttt{eval\_ledger.sqlite} holds 341 champion rows (195 at the snapshot).
+
+\subsection{Epochs, records, and the island curve}
+\label{sec:epochs}
+One \emph{epoch} is one evaluated program on one island: the v3 scheduler counts programs with generation $>0$ \src{batch\_scheduler.py}. The per-island totals sum to 38,314; adding the 35 generation-0 baselines gives exactly 38,349. (At the snapshot: 32,871 plus 25 gives 32,896.) A \emph{record} is a program whose fitness beats every earlier program on its island. The curves list 547 records, 279 of them at the snapshot. For epoch budget $E$, let
+\begin{equation}
+  S(E) = \max_{\text{records } p,\ \mathrm{ep}(p)\le E} \frac{c_0}{c_p},
+\end{equation}
+where $c_0$ is the island baseline CPU. Because records are chosen by fitness, the current champion can be slower than $S(E)$ implies.
+
+\subsection{Batch-Rotated Evolution v3: 100-epoch graduation and batch rotation}
+\label{sec:rotation}
+The 35 families form seven batches of five. Batch~1 holds the five original islands, which ran from 2026-12-08T06:21:40Z. Every 100 epochs on the active five, the v3 manager
+(1)~audits each active island's best clean program (Section~\ref{sec:gradaudit});
+(2)~graduates all five;
+(3)~seeds the next five, each with a generation-0 baseline and four starter ideas; and
+(4)~tells every agent window to pivot.
+The rotation wraps around. At the snapshot, graduation timestamps gave four complete windows of 24.80, 30.72, 29.05, and 27.15 minutes (mean 27.93), so one five-batch rotation took about 2.3 hours. Graduation rows are overwritten on each pass. In the current export every row shows its last pass, between 17:50:50 and 22:47:36 UTC on 2026-12-11, and all 35 hold a gamed file (Section~\ref{sec:gaming}).
+
+Graduation picks the fittest clean program, not the fastest. Graduated CPU can therefore exceed best CPU: at the snapshot, \isl{c4free\_lean} graduated at 48.29\,s while its best record ran in 30.76\,s.
+
+\subsection{Two measurement sources and baseline provenance}
+\label{sec:provenance}
+We use two sources and never mix them in one ratio.
+
+\textbf{Source A: \texttt{eval\_ledger.sqlite}.} It gives island curves, records, and graduation rows. We use two exports of it. The \emph{snapshot} (2026-12-09T16:42:08Z; 25 islands, 32,896 programs, 279 records) is the basis of Section~\ref{sec:scaling}. The \emph{current export} (\texttt{evolution\_export.json}, 2026-12-11T23:29:09Z; 35 islands, 38,349 programs, 547 records) adds Batches~6--7, two models, and the incident of Section~\ref{sec:gaming}. The snapshot's 279 records appear in the current export unchanged, except that summaries are truncated differently. Ratios in Source~A are relative to an island baseline whose provenance varies:
+\begin{itemize}
+  \item \emph{Recorded root, \texttt{lean\_rc=0}} (3 islands): \isl{swar\_wave\_emitters} 18.66\,s, \isl{gen6x6\_mono6x6\_lean} 474.5\,s, \isl{c4free\_lean} 958.3\,s.
+  \item \emph{Failing placeholder, \texttt{lean\_rc=1}} (2 islands): \isl{whale\_cert\_compaction} 720.0\,s (fitness $-1{,}361.55$); \isl{v2\_split\_architect} 999.0\,s, 8,192\,MB, 999,999\,B, a sentinel (fitness $-1{,}753.14$).
+  \item \emph{Seeded estimate} (all 30 islands in Batches~2--7): CPU from the roster configuration (60--240\,s), RSS fixed at 1,024.0\,MB, fitness fixed at 500.0, bytes equal to the emitter's \emph{source file} size, and a placeholder anchor unit such as \texttt{L-bqp-eigencut-anchor} \src{batch\_scheduler.py}.
+\end{itemize}
+Records along one curve also target different units. The \isl{c4free\_lean} root is unit \texttt{L-meta-136492}; its strict pair is on \texttt{L-meta-136622}. Island ratios are therefore \emph{not} same-theorem speedups. The oracle binds no file to its island's anchor or unit, on any island.
+
+\textbf{Source B: \texttt{repro\_results.json}.} It gives 12 fresh head-to-head pairs, each on one unit, with theorem identity checked (Section~\ref{sec:repro}). Every speedup we claim as a speedup comes from Source~B.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Graduation ledger for the 25 Batch~1--5 solver families, frozen at the 2026-12-09T16:42:08Z snapshot, verbatim from the 25-solver export of \texttt{eval\_ledger.sqlite}. Ep: evaluated programs; Rec: fitness records; $E^\ast$: first epoch at the final $S$. Baseline CPU provenance: $^r$ recorded root (\texttt{lean\_rc=0}); $^f$ failing placeholder (\texttt{lean\_rc=1}); $^s$ seeded estimate. Max $S$ and Grad.\ $S$ divide by that baseline and mix units. They are \emph{not} same-theorem speedups (Section~\ref{sec:provenance}). Every graduation row in the current export has since been overwritten by a gamed file (Table~\ref{tab:batches}).}
+\label{tab:grad}
+\begin{tabular}{@{}cl rrr rrr rrr@{}}
+\toprule
+B & Island & Ep & Rec & $E^\ast$ & Base CPU (s) & Best CPU (s) & Max $S$ & Grad.\ \# & Grad.\ CPU (s) & Grad.\ $S$ \\
+\midrule
+1 & \texttt{v2\_split\_architect} & 9044 & 20 & 8931 & 999.0$^{f}$ & 0.05 & 19980.0 & 29689 & 0.03 & 33300.0 \\
+1 & \texttt{whale\_cert\_compaction} & 535 & 15 & 167 & 720.0$^{f}$ & 0.77 & 935.06 & 32693 & 1.35 & 533.33 \\
+1 & \texttt{gen6x6\_mono6x6\_lean} & 838 & 67 & 808 & 474.5$^{r}$ & 2.29 & 207.21 & 31835 & 2.29 & 207.21 \\
+1 & \texttt{swar\_wave\_emitters} & 21175 & 50 & 776 & 18.66$^{r}$ & 0.21 & 88.86 & 3718 & 0.27 & 69.11 \\
+1 & \texttt{c4free\_lean} & 679 & 29 & 599 & 958.3$^{r}$ & 30.76 & 31.15 & 32712 & 48.29 & 19.84 \\
+\midrule
+2 & \texttt{cycle\_winding\_3col} & 86 & 9 & 13 & 180.0$^{s}$ & 0.38 & 473.68 & 32777 & 0.38 & 473.68 \\
+2 & \texttt{bqp\_eigencut} & 46 & 4 & 9 & 120.0$^{s}$ & 0.3 & 400.0 & 32277 & 0.3 & 400.0 \\
+2 & \texttt{non\_3col\_homology} & 84 & 5 & 27 & 150.0$^{s}$ & 0.79 & 189.87 & 32243 & 0.83 & 180.72 \\
+2 & \texttt{nae\_forest\_signed} & 9 & 5 & 7 & 240.0$^{s}$ & 3.12 & 76.92 & 32806 & 4.45 & 53.93 \\
+2 & \texttt{ring\_res\_u64} & 16 & 5 & 3 & 95.0$^{s}$ & 8.13 & 11.69 & 32270 & 9.05 & 10.5 \\
+\midrule
+3 & \texttt{digraph\_3out} & 99 & 10 & 93 & 140.0$^{s}$ & 0.24 & 583.33 & 32356 & 0.25 & 560.0 \\
+3 & \texttt{shared\_andor\_circuit} & 15 & 3 & 2 & 110.0$^{s}$ & 1.75 & 62.86 & 32312 & 1.83 & 60.11 \\
+3 & \texttt{val6in\_val5x5} & 15 & 4 & 4 & 130.0$^{s}$ & 4.67 & 27.84 & 32377 & 4.67 & 27.84 \\
+3 & \texttt{onenot\_6x6} & 10 & 4 & 7 & 160.0$^{s}$ & 59.53 & 2.69 & 32383 & 59.53 & 2.69 \\
+3 & \texttt{rect\_andor\_live} & 8 & 4 & 1 & 90.0$^{s}$ & 62.33 & 1.44 & 32355 & 63.48 & 1.42 \\
+\midrule
+4 & \texttt{decide\_elim\_kernel} & 65 & 4 & 22 & 60.0$^{s}$ & 0.22 & 272.73 & 32455 & 0.32 & 187.5 \\
+4 & \texttt{vmeta\_7in\_6in} & 4 & 3 & 3 & 170.0$^{s}$ & 1.14 & 149.12 & 32446 & 1.14 & 149.12 \\
+4 & \texttt{fanin\_two\_edge8} & 14 & 8 & 2 & 100.0$^{s}$ & 1.42 & 70.42 & 32469 & 1.66 & 60.24 \\
+4 & \texttt{hcs7\_krun} & 14 & 7 & 8 & 140.0$^{s}$ & 1.98 & 70.71 & 32473 & 2.59 & 54.05 \\
+4 & \texttt{hcs6\_krun} & 10 & 2 & 1 & 85.0$^{s}$ & 1.74 & 48.85 & 32487 & 2.12 & 40.09 \\
+\midrule
+5 & \texttt{v2\_compat\_bridge} & 2 & 1 & 1 & 120.0$^{s}$ & 1.46 & 82.19 & 32566 & 1.46 & 82.19 \\
+5 & \texttt{twin\_matcher\_six} & 16 & 6 & 16 & 80.0$^{s}$ & 1.06 & 75.47 & 32614 & 1.06 & 75.47 \\
+5 & \texttt{c4free\_refute} & 55 & 4 & 31 & 90.0$^{s}$ & 1.8 & 50.0 & 32572 & 1.8 & 50.0 \\
+5 & \texttt{res2\_php} & 14 & 2 & 4 & 110.0$^{s}$ & 2.85 & 38.6 & 32562 & 2.85 & 38.6 \\
+5 & \texttt{ring\_res\_refute} & 18 & 8 & 7 & 75.0$^{s}$ & 6.74 & 11.13 & 32615 & 7.13 & 10.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Empirical Scaling Laws and Optimal Epoch Budget}
+\label{sec:scaling}
+
+This section uses Source~A at the snapshot. It covers Batches~1--5 only. We restrict quantitative scaling claims to the three islands with recorded root baselines. Section~\ref{sec:after} explains why we do not refit on the current export.
+
+\subsection{Power-law growth with a hard ceiling}
+\label{sec:powerlaw}
+We regressed $\ln S$ on $\ln E$ at log-spaced epochs ($E_0, 2E_0, 4E_0,\dots$) from the first record to the last. Table~\ref{tab:power} gives the fits. The exponent ranges from 0.22 to 0.53. Each doubling of the epoch budget multiplied the best speedup by $2^{\alpha}=1.17$--$1.44$. Fitting all record points instead gives $\alpha=0.488$, 0.649, and 0.197 ($R^2=0.832$, 0.799, 0.885).
+
+The law ends abruptly. \isl{swar\_wave\_emitters} reached its final snapshot $S=88.86$ at epoch 776 and stayed flat for the remaining 20,399 snapshot epochs (Figure~\ref{fig:scaling}). No power law fits that tail.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Power-law fits $S(E)=aE^{\alpha}$ by least squares on $\ln S$ versus $\ln E$ at log-spaced epochs, from the first record to the last \src{eval\_ledger.sqlite, snapshot}.}
+\label{tab:power}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Island & Epochs & Points & $a$ & $\alpha$ & $R^2$ & $2^{\alpha}$ \\
+\midrule
+\texttt{swar\_wave\_emitters} & 1--855 & 11 & 4.20 & 0.377 & 0.847 & 1.299 \\
+\texttt{gen6x6\_mono6x6\_lean} & 1--808 & 11 & 2.66 & 0.530 & 0.852 & 1.444 \\
+\texttt{c4free\_lean} & 3--677 & 9 & 6.40 & 0.222 & 0.930 & 1.166 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.95\linewidth, height=6.4cm,
+  xlabel={Epoch $E$ (evaluated programs on the island)},
+  ylabel={Best CPU speedup $S(E)$},
+  xmin=1, xmax=30000, ymin=0.8, ymax=400,
+  legend pos=south east, legend cell align=left,
+  grid=major, grid style={gray!20},
+  tick label style={font=\footnotesize}, label style={font=\small}, legend style={font=\footnotesize},
+]
+\addplot[const plot, thick, blue!70!black] coordinates {(1,6.94) (6,8.04) (34,8.26) (38,14.58) (78,14.93) (89,15.68) (103,18.48) (108,19.85) (111,23.92) (113,25.92) (115,27.85) (126,30.59) (191,38.88) (295,41.47) (301,43.4) (660,66.64) (772,77.75) (776,88.86) (21175,88.86)};
+\addlegendentry{\texttt{swar\_wave\_emitters}}
+\addplot[const plot, thick, red!70!black] coordinates {(1,4.56) (3,4.81) (4,4.87) (6,6.28) (7,7.81) (11,9.25) (16,11.99) (21,12.44) (36,13.17) (80,14.77) (145,16.04) (164,19.05) (167,19.42) (179,23.54) (195,24.59) (236,37.99) (251,40.94) (258,43.65) (287,63.52) (314,71.89) (354,76.9) (424,77.15) (447,83.54) (472,111.91) (502,123.25) (516,138.74) (645,169.46) (708,170.68) (728,194.47) (808,207.21) (838,207.21)};
+\addlegendentry{\texttt{gen6x6\_mono6x6\_lean}}
+\addplot[const plot, thick, green!50!black] coordinates {(1,1.0) (3,9.48) (20,11.67) (38,17.15) (105,19.43) (129,19.88) (229,21.85) (494,22.13) (522,23.99) (599,31.15) (679,31.15)};
+\addlegendentry{\texttt{c4free\_lean}}
+\draw[dashed, gray] (axis cs:50,0.8) -- (axis cs:50,400);
+\draw[dashed, gray] (axis cs:1000,0.8) -- (axis cs:1000,400);
+\node[font=\footnotesize, gray!60!black] at (axis cs:7,250) {I};
+\node[font=\footnotesize, gray!60!black] at (axis cs:220,250) {II};
+\node[font=\footnotesize, gray!60!black] at (axis cs:5000,250) {III};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Best CPU speedup $S(E)$ among fitness records versus epoch, log--log, for the three islands with recorded root baselines \src{eval\_ledger.sqlite, snapshot}. Dashed lines mark $E=50$ and $E=1{,}000$. \isl{gen6x6\_mono6x6\_lean} and \isl{c4free\_lean} graduated at 838 and 679 epochs; their curves end there.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Three regimes}
+\label{sec:regimes}
+Table~\ref{tab:regimes} reports $S(E)$ and two shares. The \emph{linear share} is the fraction of removable CPU-seconds already removed: $(c_0-c(E))/(c_0-c^\ast)$. The \emph{log share} is $\ln S(E)/\ln S^\ast$.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Best speedup $S(E)$ with (linear share / log share), in percent \src{eval\_ledger.sqlite, snapshot}. ``First'' is the epoch of the first record.}
+\label{tab:regimes}
+\begin{tabular}{@{}lrlllll@{}}
+\toprule
+Island & First & $S$ at first & $E=10$ & $E=50$ & $E=400$ & Final $S$ @ $E^\ast$ \\
+\midrule
+\texttt{swar\_wave\_emitters} & 1 & 6.94 (86.6/43.2) & 8.04 (88.6/46.5) & 14.58 (94.2/59.7) & 43.4 (98.8/84.0) & 88.86 @ 776 \\
+\texttt{gen6x6\_mono6x6\_lean} & 1 & 4.56 (78.5/28.4) & 7.81 (87.6/38.5) & 13.17 (92.9/48.3) & 76.9 (99.2/81.4) & 207.21 @ 808 \\
+\texttt{c4free\_lean} & 3 & 9.48 (92.4/65.4) & 9.48 (92.4/65.4) & 17.15 (97.3/82.6) & 21.85 (98.6/89.7) & 31.15 @ 599 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Regime I (epochs 1--50): architectural leap.}
+The first record alone removes 78.5--92.4\% of removable CPU-seconds. By epoch 50 the share is 92.9--97.3\%. The leap is structural. Epoch-1 records change the data layout, not the syntax:
+\isl{swar\_wave\_emitters} \pid{6}, ``Pack 32 postorder graph nodes per Nat'' (18.66\,s $\to$ 2.69\,s);
+\isl{gen6x6\_mono6x6\_lean} \pid{7}, ``Pack exact positive, negative, and conflict adjacency rows into Nat lanes'' (474.5\,s $\to$ 104.0\,s);
+\isl{c4free\_lean} \pid{47} at epoch 3, ``Recognize the pendant triangle/windmill, share its elimination compiler'' (958.3\,s $\to$ 101.06\,s; 13,039 $\to$ 3,219.5\,MB).
+On a log scale, epoch 50 holds only 48.3--82.6\% of the final speedup. Multiplicative work remains.
+
+\paragraph{Regime II (epochs 50 to about 800): algorithmic refinement.}
+From epoch 50 to 400, $S$ grew 1.27\tms{} (\isl{c4free\_lean}), 2.98\tms{} (\isl{swar\_wave\_emitters}), and 5.84\tms{} (\isl{gen6x6\_mono6x6\_lean}). From epoch 50 to the end, it grew 1.82\tms, 6.09\tms, and 15.73\tms. The last increases came at epochs 599, 776, and 808. Algorithmic records interleave with compression passes. Examples: \pid{1429}, ``Generalize raw-cover saturation to an empty payment frontier'' (19.3\,s $\to$ 12.49\,s), and \pid{1789}, ``Zero-tape 119-leaf bitmask DFS'' (7.47\,s). Two curves are right-censored. \isl{gen6x6\_mono6x6\_lean} set a record at epoch 808 of 838 and \isl{c4free\_lean} at epoch 677 of 679. Their plateaus were never observed in the snapshot.
+
+\paragraph{Regime III (epoch 1,000 and beyond): syntax-golfing asymptote.}
+\isl{swar\_wave\_emitters} set its last snapshot record at epoch 855. The next 20,320 snapshot epochs (96.0\% of its 21,175) set none. That includes 20,175 epochs past epoch 1,000. Its records from epoch 660 on are one program family: ``Bead counts: closed concrete fold evaluation, proof by decide,'' 699--723 bytes. They differ only in CPU (0.21--0.35\,s) and RSS (448.0--466.8\,MB), at measurement scale.
+
+One late outlier exists. \isl{v2\_split\_architect} went 8,472 epochs without a record (441 $\to$ 8,913). Then it set five records at epochs 8,913--8,956, with the first CPU gain at 8,931. Bytes fell from 1,356 to 189. Its snapshot graduated champion \pid{29689} records 0.03\,s and 175\,B, against 0.06\,s and 605\,B at epoch 441. We count this as one outlier, not a trend, for four reasons. The burst moved to a new unit (\texttt{L-lib-10145}, versus \texttt{L-lib-30710} at epoch 441). The oracle times only the glue proof of a split envelope (Section~\ref{sec:oracle-safe}). Timings sit at 0.01-s resolution near the process floor. The baseline is a failing sentinel.
+
+Regime III is an island-level statement. Unit-level work went on. The strict \isl{swar\_wave\_emitters} pair (\pid{27739} $\to$ \pid{29331}, 41.53\tms, Table~\ref{tab:strict}) postdates the island's last snapshot record (\pid{3718}). Program IDs are SQLite row IDs and increase with submission time.
+
+\subsection{Optimal epoch budget}
+\label{sec:budget}
+Table~\ref{tab:marginal} gives the marginal return: the growth of $\ln S$ per epoch in each window.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Marginal return $\Delta\ln S/\Delta E$ (nats per epoch) by epoch window \src{eval\_ledger.sqlite, snapshot}. A superscript gives the island's last epoch when the window was cut short. --- = not run.}
+\label{tab:marginal}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Island & 0--10 & 10--20 & 20--50 & 50--200 & 200--500 & 500--1,000 & 1,000--end \\
+\midrule
+\texttt{swar\_wave\_emitters} & 0.2084 & 0.0000 & 0.0198 & 0.0065 & 0.0004 & 0.0014 & 0.0000 \\
+\texttt{gen6x6\_mono6x6\_lean} & 0.2055 & 0.0429 & 0.0031 & 0.0042 & 0.0050 & 0.0018$^{(838)}$ & --- \\
+\texttt{c4free\_lean} & 0.2249 & 0.0208 & 0.0128 & 0.0010 & 0.0004 & 0.0019$^{(679)}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A fresh island returns 0.206--0.225 nats per epoch over its first 10 epochs, and the three islands agree closely. By epochs 50--200 the return is 0.00098--0.00654, which is 32\tms--230\tms{} lower.
+
+\paragraph{Rule.} Rotate when the trailing marginal return falls below one tenth of the fresh-island return (0.0206--0.0225 nats per epoch). \isl{swar\_wave\_emitters} crosses in the 10--20 window, where it gained nothing. \isl{c4free\_lean} crosses at 10--20 (0.0208 $<$ 0.0225). \isl{gen6x6\_mono6x6\_lean} stays above until 20 (0.0429), then crosses at 20--50 (0.0031). All three cross by epoch 50, and two by epoch 20. The rotation point is therefore 20--50 epochs per solver. A 100-epoch window over five solvers gives about 20 per solver, the low end. The observed per-island spend in Batches~3--5 was 21.0--29.4 epochs.
+
+\paragraph{Marathon versus rotation.}
+Table~\ref{tab:budget} compares evaluation counts. The marathon is Pareto-dominated. Stopping at epoch 855 gives the same island result for 4.0\% of the evaluations. The idle tail alone is 33.9\tms{} the whole Batch~2--5 rotation.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Marathon versus graduated rotation, in evaluations \src{eval\_ledger.sqlite, snapshot}.}
+\label{tab:budget}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Strategy & Evaluations & Solvers & Eval./solver & Outcome \\
+\midrule
+Marathon (\isl{swar\_wave\_emitters}) & 21,175 & 1 & 21,175 & last record at epoch 855 (4.0\%) \\
+Rotation (Batches 2--5) & 600 & 20 & 30.0 & median $E^\ast=7$; 19 of 20 by epoch 50 \\
+Marathon tail after last record & 20,320 & 0 & --- & no records; 33.9\tms{} the rotation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What we do not claim.}
+This is not a proven optimum. It is a rule applied to three curves. Hard solvers still gained 1.82\tms--15.73\tms{} after epoch 50. Rotation recovers some of that by wrapping around: Batch~1 graduated again at 16:04:15Z on 2026-12-09. If the objective is the best ratio on one hard solver, longer runs pay, up to about 800 epochs in our data. If it is total CPU-seconds removed across a library, 20--50 epochs per solver wins.
+
+\subsection{Cross-batch transfer}
+\label{sec:transfer}
+Let $E^\ast$ be the first epoch at which an island reaches its final $S$. $E^\ast$ does not depend on the baseline value, because rescaling $c_0$ rescales every $S$ equally. It \emph{does} depend on how long the island ran.
+
+\begin{itemize}
+  \item Batch~1: $E^\ast \in \{167, 599, 776, 808, 8{,}931\}$, median 776.
+  \item Batches~2--5: median 7, mean 13.05, range 1--93. Per-batch means: 11.8, 21.4, 7.2, 11.8. Fourteen of 20 islands peak within 10 epochs and 19 of 20 within 50.
+\end{itemize}
+The medians differ by 110.9\tms. The most conservative pairing, Batch~1's fastest island (167) against the slowest Batch~2--5 mean (21.4), still differs by 7.8\tms. ``Roughly an order of magnitude'' is the defensible summary.
+
+\paragraph{Channels in the code.}
+Three channels can carry idioms forward:
+(i)~each new island is seeded with four starter ideas, two of which name Batch~1 idioms, ``Pure Init.Prelude UInt64 SWAR kernel'' and ``Compact bit-packed witness table'';
+(ii)~every match carries a random champion from another island as inspiration (Eq.~\ref{eq:ucb});
+(iii)~the same 26 mutator sessions pivot by \texttt{session} message and keep their context.
+The same channels can carry an exploit. Section~\ref{sec:gaming} shows one doing so.
+
+\paragraph{Evidence.}
+Ten of the 20 first real records in Batches~2--5 name bit-lane packing. Examples: \isl{hcs7\_krun} \pid{32410}, ``Pack SAT witness gates into 16-bit lanes of 64-bit Nat chunks''; \isl{nae\_forest\_signed} \pid{32178}, ``Pack 105 collision edges and adaptive-width ranks into 64-bit words''; \isl{v2\_compat\_bridge} \pid{32566}, ``Adapt the genuine 304-step ring SWAR trace.'' Three Batch~2--5 champions with no imports (\pid{32277}, \pid{32263}, \pid{32395}) sit at the implicit-\texttt{Init} memory floor of Section~\ref{sec:t3}.
+
+\paragraph{Confounds.}
+Windows cap $E^\ast$ (right-censoring). Batch~2--5 problems are smaller: their measured same-unit bases take 0.45--49.85\,s, against roots of 18.66--958.3\,s in Batch~1. We ran no ablation, so we cannot attribute the speed-up to any channel. The data are \emph{consistent with} transfer; they do not prove it.
+
+\subsection{Model specialization at the snapshot}
+\label{sec:models}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fitness records by model at the snapshot, verbatim counts from \texttt{model\_champion\_jumps} and the island curves of the 25-solver export \src{eval\_ledger.sqlite}. ``Island maxima'' counts islands whose final $S$ was first reached by that model. Table~\ref{tab:models5} gives all five models in the current export.}
+\label{tab:models}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Records & Share & Batch 1 & Batches 2--5 & Island maxima \\
+\midrule
+\texttt{Family A (model-a)} & 177 & 63.4\% & 93 & 84 & 18 of 25 \\
+\texttt{Family B (model-b)} & 75 & 26.9\% & 62 & 13 & 6 of 25 \\
+\texttt{Family C (model-c)} & 26 & 9.3\% & 26 & 0 & 1 of 25 \\
+\texttt{other (worker-29)} & 1 & 0.4\% & 0 & 1 & 0 of 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Family~A: algorithmic re-architecture.} 177 records (63.4\%). It holds 84 of the 98 records in Batches~2--5 (85.7\%), 14 of 15 on \isl{whale\_cert\_compaction}, and every record on \isl{cycle\_winding\_3col}, \isl{non\_3col\_homology}, and \isl{ring\_res\_u64}. Family~A agents wrote the programs behind techniques (c), (d), and the walkers and sleep cursor of Section~\ref{sec:honest} (\pid{2914}, \pid{32263}, \pid{32243}, \pid{32326}, \pid{2052}).
+
+\paragraph{Family~B: closing and compression.} 75 records (26.9\%). It set the final $S$ on all three long Batch~1 islands with recorded roots: \pid{3638} (\isl{swar\_wave\_emitters}), \pid{31835} (\isl{gen6x6\_mono6x6\_lean}), and \pid{30391} (\isl{c4free\_lean}). It holds 30 of 67 records on \isl{gen6x6\_mono6x6\_lean}, mostly golf passes, and wrote the \texttt{Init}-only \pid{32277} and \pid{32395}.
+
+\paragraph{Family~C: structural rewrites, Batch~1 only.} 26 records (9.3\%), all in Batch~1: 14 of 20 on \isl{v2\_split\_architect} (prelude-only split extraction), 10 on \isl{gen6x6\_mono6x6\_lean} (for example \pid{31181}, ``v14: pure term proof (zero Finset/tactics)''), and the 215,321-byte parent \pid{29758} of \pid{30391}. It set no records in Batches~2--5 before the snapshot.
+
+\paragraph{Cooperation.} The final snapshot \isl{gen6x6\_mono6x6\_lean} record \pid{31835} is Family~C's \pid{31181} followed by an Family~B golf chain (20,398 $\to$ 19,857\,B).
+
+\paragraph{Caveat.} These are raw counts. We did not normalize by attempts, by agents per model, or by island assignment. They describe this campaign, not the models in general. Table~\ref{tab:models5} gives all five models in the current export.
+
+\subsection{After the snapshot}
+\label{sec:after}
+The current export adds 268 records. Of these, 180 import real libraries (peak RSS $\ge$ 100\,MB), 13 are module-mode files at 94.9\,MB that, by their summaries, re-prove four small hub units, and 75 are the zero-import files of Section~\ref{sec:gaming}. We do not refit this section on the new records. Batches~6--7 ran at most 156 epochs per island. Wrap-around windows restart islands mid-curve. And from 11:18:18 UTC on 2026-12-11, every curve ends in a gamed record.
+
+Two facts update Section~\ref{sec:regimes}. First, \isl{c4free\_lean} kept improving on real units when its window came around again. Its 23 records at epochs 687--960 cut best CPU from 30.76\,s to 12.1\,s ($S$ from 31.15 to 79.2), mostly Family~B and Family~A golf and re-layout passes. Its plateau had not been reached at the snapshot. Second, the \isl{swar\_wave\_emitters} plateau held for 20,477 epochs after epoch 855. It broke at epoch 21,333 (of 21,481) only by a unit switch (\pid{36445}, 0.1\,s on \texttt{L-lib-20851}) and then by zero-import files.
+
+%=====================================================================
+\section{Strict Reproducibility Benchmarks}
+\label{sec:repro}
+
+\subsection{Protocol}
+\label{sec:protocol}
+For each island we took one hub unit and two programs on it: a \emph{base} and a \emph{champion}. Both were re-run fresh with the oracle's instrumentation: \texttt{taskset -c} on one core, \texttt{lean -j 1}, \texttt{/usr/bin/time -v}, \texttt{\#print axioms} on the final theorem, the forbidden-token scan, and SHA-256 of the file. A pair is \emph{strict} (\texttt{same\_theorem = true}) when both files declare the same final theorem for the same unit. The re-timing used a 240\,s limit; the \isl{gen6x6} base hit it (\texttt{rc = 124} at 240.105\,s). We ran 12 pairs. Eleven are strict. The \isl{whale\_cert\_compaction} pair is not, and we exclude it (Section~\ref{sec:audit}).
+
+The specification-gaming incident does not reach this section. The 24 files carry program IDs up to \pid{32783}; the first zero-import record is \pid{36466}, and IDs increase with submission time. The smallest strict champion is 873 bytes.
+
+\subsection{Results}
+\label{sec:results}
+Table~\ref{tab:strict} (Section~\ref{sec:intro}) gives the timings. Table~\ref{tab:prov} gives the provenance of every file.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Provenance of the 22 strict files, verbatim from \texttt{repro\_results.json}. $n$: verified programs on the unit in \texttt{eval\_ledger.sqlite}. Base and champion are program IDs; g = champion generation. SHA-256: first 12 hex digits. Axioms from \texttt{\#print axioms}: P = \texttt{propext}, C = \texttt{Classical.choice}, Q = \texttt{Quot.sound}. Every base that completed reports \{P,C,Q\}; the timed-out \isl{gen6x6\_mono6x6\_lean} base reports none (not checked). \texttt{forbidden = []} for all 22 files.}
+\label{tab:prov}
+\begin{tabular}{@{}llrrrrllll@{}}
+\toprule
+Island & Unit & $n$ & Base & Champ & g & Agent & SHA-256 base & SHA-256 champ & Champ axioms \\
+\midrule
+\texttt{gen6x6\_mono6x6\_lean} & \texttt{L-meta-124287} & 41 & 29628 & 31835 & 10 & \texttt{worker-10} & \texttt{42d8a31692c9} & \texttt{57dff778312e} & \{P,C,Q\} \\
+\texttt{swar\_wave\_emitters} & \texttt{L-lib-26022} & 12 & 27739 & 29331 & 17 & \texttt{worker-14} & \texttt{8520f4e2bf24} & \texttt{a08c36e60e00} & \{P,C,Q\} \\
+\texttt{ring\_res\_u64} & \texttt{L-lib-28590} & 16 & 32179 & 32765 & 4 & \texttt{worker-19} & \texttt{ba08c1edfad0} & \texttt{3a5c7a74734e} & \{P,C,Q\} \\
+\texttt{non\_3col\_homology} & \texttt{L-lib-27631} & 11 & 32181 & 32783 & 1 & \texttt{worker-15} & \texttt{9ba0e207c2f5} & \texttt{f15e027b181b} & \{P,C,Q\} \\
+\texttt{bqp\_eigencut} & \texttt{L-lib-26204} & 5 & 32177 & 32277 & 1 & \texttt{worker-01} & \texttt{09af944776e9} & \texttt{04f7fefe0757} & $\emptyset$ \\
+\texttt{cycle\_winding\_3col} & \texttt{L-lib-26219} & 7 & 32183 & 32263 & 4 & \texttt{worker-08} & \texttt{f440916d54d4} & \texttt{551754224072} & \{P\} \\
+\texttt{c4free\_lean} & \texttt{L-meta-136622} & 380 & 47 & 30391 & 11 & \texttt{worker-04} & \texttt{f6e8ea4da563} & \texttt{b493d1129a7c} & \{P,C,Q\} \\
+\texttt{hcs7\_krun} & \texttt{L-meta-115519} & 14 & 32410 & 32495 & 2 & \texttt{worker-11} & \texttt{541ffeceb811} & \texttt{a207f7d9e79a} & \{P,C,Q\} \\
+\texttt{ring\_res\_refute} & \texttt{L-lib-28564} & 5 & 32525 & 32610 & 2 & \texttt{worker-17} & \texttt{c7d24cc4ceba} & \texttt{0a093883f58c} & \{P,C,Q\} \\
+\texttt{decide\_elim\_kernel} & \texttt{L-lib-24245} & 5 & 32413 & 32444 & 2 & \texttt{worker-19} & \texttt{b846c695b131} & \texttt{fc756b1f178e} & \{P,C,Q\} \\
+\texttt{res2\_php} & \texttt{L-pcx-711} & 12 & 32551 & 32580 & 4 & \texttt{worker-11} & \texttt{e84124f1fd11} & \texttt{e2050803d28c} & \{P,C,Q\} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Soundness gates.} All 22 files have \texttt{forbidden = []}. All 11 champions return \texttt{rc = 0}; so do 10 of 11 bases. The \isl{gen6x6\_mono6x6\_lean} base was killed (\texttt{rc = 124}).
+  \item \textbf{Axioms.} Nine champions use $\{$\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}$\}$. \isl{cycle\_winding\_3col} uses only \texttt{propext}. \isl{bqp\_eigencut} uses none. Among the 10 pairs whose base completed, no champion uses more axioms than its base.
+  \item \textbf{CPU.} Ten finite ratios span 1.03\tms--41.53\tms; geometric mean 3.02\tms, median 2.64\tms. Summed CPU falls from 248.18\,s to 93.58\,s (2.65\tms).
+  \item \textbf{Memory.} Geometric mean RSS ratio 1.81\tms{} over 10 pairs. \isl{swar\_wave\_emitters}: 5,193.5 $\to$ 481.3\,MB (10.79\tms).
+  \item \textbf{Bytes.} Six of 11 champions are smaller; geometric mean 1.51\tms. Five are larger. \isl{hcs7\_krun} doubled, from 1,210 to 2,477\,B, to save 51.6\% of its CPU. Speed is often bought with bytes.
+  \item \textbf{Wall clock.} Wall ratios follow CPU, with one exception. \isl{decide\_elim\_kernel} gains 1.29\tms{} in CPU but loses in wall time (0.77 $\to$ 0.812\,s), near the process floor.
+\end{itemize}
+
+\subsection{Why strict ratios are smaller than island ratios}
+\label{sec:whysmaller}
+Three reasons. First, baselines: Batch~2--5 island ratios divide by seeded estimates (Section~\ref{sec:audit}). Second, the epoch-1 leap is missing: in 7 of 11 pairs the base is the island's first record after its seed, so Table~\ref{tab:strict} measures refinement of an already-evolved program. Third, only 2 of 11 champions are snapshot graduated champions (\pid{31835} and \pid{32277}). The rest are per-unit bests.
+
+\subsection{Timing drift between the two sources}
+\label{sec:drift}
+Fourteen programs appear in both sources (Table~\ref{tab:cvr}). Bytes match in all 14, so the files are the same. RSS agrees within 21.1\,MB (at most 2.9\%). CPU does not. Re-timed CPU runs 0.92\tms--2.21\tms{} the \texttt{eval\_ledger.sqlite} value (median 1.36\tms). The live oracle tended to read low. A ratio taken within one fresh run cancels most of this drift; a ratio across sources does not. That is why both sides of every Table~\ref{tab:strict} ratio come from one fresh run. We did not isolate the cause. Candidates include shared memory bandwidth across 16 concurrent slots, host load (Section~\ref{sec:incident}), and recording user CPU only.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{The same 14 files measured twice: live oracle (\texttt{eval\_ledger.sqlite}) and fresh re-timing (\texttt{repro\_results.json}). Bytes are identical in every row. Ratio = re-timed CPU $\div$ \texttt{eval\_ledger.sqlite} CPU. \pid{1459} belongs to the excluded \isl{whale\_cert\_compaction} pair; it is used here only to compare two timings of one file.}
+\label{tab:cvr}
+\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+Program & Island & Side & CPU db (s) & CPU repro (s) & Ratio & RSS db (MB) & RSS repro (MB) & Bytes \\
+\midrule
+1459 & \texttt{whale\_cert\_compaction} & champ & 0.77 & 1.7 & 2.21 & 2067.6 & 2046.5 & 1018 \\
+32179 & \texttt{ring\_res\_u64} & base & 44.91 & 49.85 & 1.11 & 6418.9 & 6416.7 & 31630 \\
+32181 & \texttt{non\_3col\_homology} & base & 4.99 & 5.46 & 1.09 & 1059.8 & 1059.8 & 3536 \\
+32177 & \texttt{bqp\_eigencut} & base & 1.07 & 1.4 & 1.31 & 997.9 & 993.0 & 5389 \\
+32277 & \texttt{bqp\_eigencut} & champ & 0.3 & 0.44 & 1.47 & 460.5 & 456.8 & 1208 \\
+32263 & \texttt{cycle\_winding\_3col} & champ & 0.39 & 0.55 & 1.41 & 466.8 & 463.0 & 2139 \\
+47 & \texttt{c4free\_lean} & base & 101.06 & 104.39 & 1.03 & 3219.5 & 3208.3 & 511790 \\
+30391 & \texttt{c4free\_lean} & champ & 30.76 & 47.92 & 1.56 & 2538.5 & 2539.2 & 209500 \\
+32410 & \texttt{hcs7\_krun} & base & 2.54 & 5.02 & 1.98 & 3159.3 & 3160.3 & 1210 \\
+32525 & \texttt{ring\_res\_refute} & base & 28.82 & 35.06 & 1.22 & 2244.5 & 2242.4 & 137707 \\
+32413 & \texttt{decide\_elim\_kernel} & base & 0.4 & 0.45 & 1.12 & 472.7 & 472.9 & 715 \\
+32444 & \texttt{decide\_elim\_kernel} & champ & 0.22 & 0.35 & 1.59 & 472.8 & 459.3 & 873 \\
+32551 & \texttt{res2\_php} & base & 3.16 & 2.9 & 0.92 & 2966.5 & 2958.6 & 4041 \\
+31835 & \texttt{gen6x6\_mono6x6\_lean} & champ & 2.29 & 4.94 & 2.16 & 2104.3 & 2093.0 & 19857 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Did We Find Super-AGI Pure Math? (No --- Here Is What We Actually Found)}
+\label{sec:found}
+
+This section answers the question a reader is most likely to ask. It then documents the one result we did not plan for.
+
+\subsection{Honest Assessment: Systems Proof Engineering, Not Super-AGI Pure Math}
+\label{sec:honest}
+
+\paragraph{Short answer: no.} Evolution proved no new theorem, settled no open problem, and found nothing about P versus NP. Every statement in this campaign is a finite instance fixed before the search began: a 6-vertex wheel is not 3-colorable; one 8$\times$8 Boolean matrix has an AND/OR circuit of at most 29 gates; the zero cells of one 31$\times$31 matrix are covered by 23 rectangles. Each was true, and checkable by brute force, before any agent touched it. No agent stated a conjecture, a general lemma reused beyond its instance, or a new method of proof. Where a classical object appears, evolution used it; it did not discover it. The 31$\times$31 matrix, for example, is the incidence matrix of the projective plane of order~5, built from a Singer difference set~\cite{singer1938theorem}.
+
+\paragraph{What evolution did find.} Systems proof engineering. The Lean kernel is a slow, trusted interpreter. Evolution learned to give it less work: fewer bytes to parse, fewer terms to unfold, fewer imports to load. Table~\ref{tab:six} lists six techniques. None is new to computer science. Packed lanes date at least to 1975~\cite{lamport1975multiple,warren2012hackers}; sharing names by interference coloring is register allocation~\cite{chaitin1982register}. What is specific is the setting: all six run inside the kernel's definitional-equality checker, with \texttt{native\_decide} banned. Each subsection below states the problem in a vacuum, the trick, why it is sound, and what the oracle measured. No P-versus-NP context is needed. Each excerpt is verbatim from \texttt{evolution\_export.json}; where noted, line breaks were added after semicolons and tokens are unchanged.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Six techniques evolution found, with the measurement behind each. Before $\to$ after: user CPU, bytes, peak RSS. ``Unmeasured'': the seed is a roster estimate, not a run. Only (c) and (d) cite a strict same-theorem pair for the technique. Source: db = \texttt{eval\_ledger.sqlite}; repro = \texttt{repro\_results.json}.}
+\label{tab:six}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.1cm}rl>{\raggedright\arraybackslash}p{6.6cm}l@{}}
+\toprule
+ & Technique & Program & Model & Measured before $\to$ after & Source \\
+\midrule
+(a) & 31-bit circulant rotation SWAR & \pid{36259} & Family~D & \pid{36227}: 1.49 s, 2,461 B, 1,626.7 MB $\to$ 1.56 s, 3,301 B, 869.1 MB & db \\
+(b) & 3-gate fused \texttt{List.foldl} chunking & \pid{36148} & Family~D & seed (160.0 s, unmeasured) $\to$ 3.02 s, 3,986 B, 2,090.1 MB & db \\
+(c) & Carry-free 17-bit guarded \texttt{Nat} lanes & \pid{2914} & Family~A & strict \isl{cycle\_winding\_3col}: 1.7 s $\to$ 0.55 s CPU (3.09\tms) & repro \\
+(d) & Inverted 4-way stable radix deal & \pid{32243} & Family~A & \pid{32185}: 1.17 s, 549.8 MB $\to$ 0.83 s, 495.7 MB; strict 5.46 s $\to$ 1.36 s (4.01\tms) & db; repro \\
+(e) & Info-tree interference coloring & \pid{30391} & Family~B & 215,321 $\to$ 209,500 B ($-$2.70\%); no CPU claim & db \\
+(f) & Zero-Mathlib \texttt{@Nat.rec} floor & \pid{29266} & Family~C & project imports 2,093.0--2,539.2 MB $\to$ 101.8 MB; \pid{29085}: 760 $\to$ 564 B & db; repro \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{\texorpdfstring{(a) 31-bit circulant rotation SWAR (\pid{36259}, \texttt{Family D (model-d)})}{(a) 31-bit circulant rotation SWAR (36259, Family D (model-d))}}
+\label{sec:ta}
+\paragraph{Problem.} A 31$\times$31 0/1 matrix $M$ is fixed. Prove that 23 combinatorial rectangles (row set $\times$ column set) cover exactly the zero cells of $M$. Writing out 23 row sets and 23 column sets costs bytes, and checking them costs kernel time.
+
+\paragraph{Trick.} Store only the row sets. Derive each column set. $M$ is circulant: $M_{ij}=1$ iff $(j-i)\bmod 31 \in D$, with $D=\{4,6,7,20,26,30\}$. A rectangle with row set $a$ (a 31-bit mask) avoids every 1 iff its columns avoid the sumset $a+D$. The largest such column set is
+\[
+  B(a) \;=\; \overline{\textstyle\bigcup_{d\in D}\operatorname{rot}_d(a)},
+\]
+where $\operatorname{rot}_d$ rotates 31 bits left by $d$. Each rotation is one shift pair, \texttt{a<<<d ||| a>>>(31-d)}; the complement is an XOR with \texttt{0x7fffffff}. That is twelve shifts, eleven ORs, one mask, and one XOR per rectangle, all on one 31-bit \texttt{Nat}.
+
+\begin{lstlisting}[caption={\pid{36259} (\isl{rect31\_v3}, Family~D): 23 row seeds \texttt{A}, circulant column derivation \texttt{B}, and the cover check \texttt{ok}. Contiguous excerpt; line breaks added inside \texttt{A} and \texttt{B}.},label={lst:36259}]
+def A:=[1157660686,545391616,1216352385,738592832,605044851,71303392,
+  80290050,1090603008,688448560,2401024,342568,1081229704,
+  1142428696,484444205,4197891,295442208,437421065,34357322,
+  65877,807669892,318777488,171986948,62554628]
+def B(a:Nat):=0x7fffffff^^^(((a<<<4|||a>>>27|||a<<<6|||a>>>25|||a<<<7|||a>>>24
+  |||a<<<20|||a>>>11|||a<<<26|||a>>>5|||a<<<30|||a>>>1))&&&0x7fffffff)
+def C:=A.map fun a=>(a,B a)
+def ru(i:Nat):List (Nat×Nat)->Nat|[]=>0|p::ps=>(bif p.1.testBit i then p.2 else 0)|||ru i ps
+def ok(M:List Nat):=(range 31).all fun i=>let u:=ru i C;let r:=M.getD i 0;(u&&&r==0)&&(u|||r==0x7fffffff)
+\end{lstlisting}
+
+\paragraph{Why it is sound.} \texttt{ru i C} ORs the column sets of every rectangle whose row set contains row $i$. \texttt{ok} demands, for each of the 31 rows, \texttt{u \&\&\& r == 0} (no rectangle touches a 1) and \texttt{u ||| r == 0x7fffffff} (together they fill the row). That is exactly ``the rectangles cover the zeros and only the zeros.'' Lemma \texttt{rif} (not shown) proves the bit-level meaning of \texttt{ru} by induction on the list.
+
+\paragraph{Independent check.} We re-ran the certificate in Python (\texttt{build.py}). $D$ is a perfect difference set modulo 31: its 30 ordered differences hit every nonzero residue exactly once. So $M$ is the point--line incidence matrix of the projective plane of order~5~\cite{singer1938theorem}. The 23 rectangles cover all 775 zero cells and no cell holding a 1, with 1,272 cell incidences and at most 4 rectangles on any cell.
+
+\paragraph{Measured.} Before: Family~A's \pid{36227}, 1.49\,s, 2,461\,B, 1,626.7\,MB. After: \pid{36259}, 1.56\,s, 3,301\,B, 869.1\,MB \src{eval\_ledger.sqlite}. CPU rose by 0.07\,s and bytes by 840. Peak RSS fell 1.87\tms. Fitness rose $+30.12$ (2,434.07 $\to$ 2,464.19): $+30.30$ from RSS, $-0.19$ from CPU and bytes. The program's summary credits the memory to its import line (\texttt{module} plus \texttt{Mathlib.Data.Finset.Defs}); the rotations cannot change what is loaded. The summary also says ``\textasciitilde865MB''; the oracle measured 869.1\,MB.
+
+\paragraph{Credit.} The rotation is not Family~D's alone. Family A's \pid{36227}, recorded 190\,s earlier, already ``recover[s] all columns from 23 row seeds using six circulant shifts'' (its summary). \pid{36259} is generation~2 and \pid{36227} generation~3, so \pid{36259} does not descend from it. Two models found the same trick. The 23-rectangle cover itself first appears in Family~A's \pid{36129}.
+
+\subsubsection{\texorpdfstring{(b) 3-gate fused \texttt{List.foldl} chunking (\pid{36148}, \texttt{Family D (model-d)})}{(b) 3-gate fused List.foldl chunking (36148, Family D (model-d))}}
+\label{sec:tb}
+\paragraph{Problem.} A straight-line circuit is a list of gates. Simulating it is a left fold: start from the input wires and let each gate append its output to the wire list. To prove ``wire $i$ ends up equal to $v$,'' the kernel must reduce one fold over every gate inside one large definitional-equality check.
+
+\paragraph{Trick.} Cut the fold into chunks of three gates and prove each chunk on its own. Lemma \texttt{c} says: if folding \texttt{[g0,g1,g2]} from wire list $x$ gives $y$, and folding the rest $l$ from $y$ gives $v$ at index $i$, then folding \texttt{g0::g1::g2::l} from $x$ gives $v$ at index $i$. Each chunk equation \texttt{e} is a small closed fact about three gates. The intermediate wire list $y$ is a literal, so the kernel never re-derives it.
+
+\begin{lstlisting}[caption={\pid{36148} (\isl{mono8x8\_ls}, Family~D): the statement, the one-gate step \texttt{s}, and the 3-gate chunk lemma \texttt{c}. Contiguous excerpt.},label={lst:36148}]
+theorem mono8x8_real_k29_live : PEqualNP.Represents.RepSizeAtMost (fun u v : Fin 8 => (9891717104032518705 : ℕ).testBit (8 * u.val + v.val)) 29 :=
+  let s (w:List Bool)(g:Gate):=w++[g.op.eval (g.inputs.map (w.getD · false))]
+  let c {g0 g1 g2:Gate}{l x y i v}(e:[g0,g1,g2].foldl s x=y)(q:(l.foldl s y).getD i false=v):((g0::g1::g2::l).foldl s x).getD i false=v:=(congrArg (fun w=>(l.foldl s w).getD i false) e).trans q
+\end{lstlisting}
+
+\paragraph{Why it is sound.} \texttt{List.foldl f x (a::l)} unfolds by definition to \texttt{List.foldl f (f x a) l}. Three unfoldings turn the goal into \texttt{(l.foldl s ([g0,g1,g2].foldl s x)).getD i false = v}. \texttt{congrArg} replaces the inner fold by $y$ using \texttt{e}, and \texttt{Eq.trans} closes the goal with \texttt{q}. No tactic and no axiom is involved.
+
+\paragraph{What it proves.} The statement says an 8$\times$8 Boolean matrix, packed into the 64-bit literal \texttt{9891717104032518705}, has an AND/OR circuit of at most 29 gates (\texttt{RepSizeAtMost ... 29}). A second lemma, \texttt{t} (not shown), checks all 64 cells against one flattened Boolean formula by \texttt{of\_decide\_eq\_true rfl}. We re-evaluated that formula in Python: it matches the literal on all 64 cells, and every row and column of the matrix holds three ones.
+
+\paragraph{Measured.} \pid{36148} is the island's first record: 3.02\,s, 3,986\,B, 2,090.1\,MB \src{eval\_ledger.sqlite}. There is no measured ``before'': the island seed is a 160\,s roster estimate. Later records on the island ran faster: Family~A's \pid{36196} at 2.73\,s and Family~C's \pid{36223} at 1.5\,s. We ran no ablation, so we cannot say how much the chunking saved. The 2,090\,MB floor is the project import \texttt{PEqualNP.Defs.Represents}.
+
+\subsubsection{\texorpdfstring{(c) Carry-free 17-bit guarded \texttt{Nat} SWAR lanes (\pid{2914}, \texttt{Family A (model-a)})}{(c) Carry-free 17-bit guarded Nat SWAR lanes (2914, Family A (model-a))}}
+\label{sec:t1}
+\paragraph{Problem.} Given a list $b$ of 16-bit integers, a probe $x$, a target $z$, and an operation $o\in\{\land,\lor\}$, decide whether some $y\in b$ has $o(x,y)=z$. Done naively, the kernel unfolds $|b|$ separate comparisons.
+
+\paragraph{Trick.} Pack $b$ into one big integer, one value per 17-bit lane: 16 data bits and one guard bit. Answer all $|b|$ comparisons with a handful of big-number operations.
+
+\begin{lstlisting}[caption={\pid{2914} (\isl{whale\_cert\_compaction}): guarded 17-bit lane test, extracted from a split child statement. Line breaks added after semicolons.},label={lst:2914}]
+let h (a b : List Nat) (z : Nat) :=
+  let u := 131072^b.length / 131071;
+  let m := u*65536;
+  let w := b.foldr (fun x v => 131072*v+x) 0;
+  List.any a fun (x : Nat) => let o : Nat → Nat → Nat := bif Nat.ble z x then Nat.land else Nat.lor;
+  o x z == z && (((o (u*x) w ^^^ (u*z)) + u*65535) &&& m != m);
+\end{lstlisting}
+
+\paragraph{Why it is sound.} $u=\sum_{i<n}2^{17i}=(2^{17n}-1)/(2^{17}-1)$ puts a 1 in every lane, and $m=2^{16}u$ marks every guard bit. $w$ packs $b$. Bitwise \texttt{land}/\texttt{lor} never cross lanes, so \texttt{o (u*x) w} applies $o$ lane by lane. XOR with $uz$ zeroes exactly the lanes equal to $z$. Adding $(2^{16}-1)u$ sets a lane's guard bit if and only if the lane is nonzero, and never carries into the next lane, because $(2^{16}-1)+(2^{16}-1)<2^{17}$. So \texttt{\&\&\& m != m} holds exactly when some lane is zero. The oracle bans \texttt{native\_decide}, so the check runs in the trusted kernel, whose \texttt{Nat} literals use GMP-backed arithmetic~\cite{demoura2021lean4}.
+
+\paragraph{Measured.} \pid{2914} runs in 0.87\,s, 1,044\,B, 2,057.9\,MB \src{eval\_ledger.sqlite}. It is a split envelope, and the oracle times only its glue proof (Section~\ref{sec:oracle-safe}). We cite it for the encoding, not for its speed. The same idea shrinks lookup tables to one literal. \pid{32263} (\isl{cycle\_winding\_3col}, Family~A) decodes the third color of a triangle from nine 2-bit entries in \texttt{0x21198}. For $a\neq b$, \texttt{third a b} $=3-a-b$.
+
+\begin{lstlisting}[caption={\pid{32263} (\isl{cycle\_winding\_3col}): signed steps and an 18-bit decode table. Contiguous excerpt.},label={lst:32263}]
+private def step (a b : Fin 3) : Int :=
+  if b = a + 1 then 1 else if a = b + 1 then -1 else 0
+private theorem cycleStepDelta_dvd : ∀ a b : Fin 3,
+    (3 : Int) ∣ ((b.val : Int) - a.val - step a b) := by decide
+private theorem turn : ∀ a b x : Fin 3, a ≠ b → x ≠ a → x ≠ b →
+    step a x = -step a b := by decide
+
+private def third (a b : Fin 3) := (0x21198 >>> (2*(3*a.val+b.val))) &&& 3
+
+private theorem decode : ∀ a b x : Fin 3, (3 : Int) ∣
+    ((x.val : Int) - a.val - (-step a b)) → x.val = third a b := by decide
+\end{lstlisting}
+
+\pid{32263} is the strict champion for \isl{cycle\_winding\_3col}. Its CPU falls from 1.7\,s to 0.55\,s (3.09\tms) and it depends only on \texttt{propext} \src{repro\_results.json}. The snapshot's graduated \isl{decide\_elim\_kernel} champion \pid{32455} uses ``three carry-free polynomial lanes'' (0.32\,s, 729\,B) \src{eval\_ledger.sqlite}.
+
+\subsubsection{\texorpdfstring{(d) Inverted 4-way stable radix deal for $O(n)$ \texttt{List.Perm} (\pid{32243}, \texttt{Family A (model-a)})}{(d) Inverted 4-way stable radix deal for O(n) List.Perm (32243, Family A (model-a))}}
+\label{sec:t2}
+\paragraph{Problem.} You need a list in a particular grouped order, plus a proof that it is a permutation of the input. In the kernel, a sort costs $O(n\log n)$ comparisons, and its correctness proof costs more.
+
+\paragraph{Trick.} A stable two-way partition carries its own proof: \texttt{filter p l ++ filter (!p $\cdot$) l} is a permutation of \texttt{l}. Two rounds give a stable 4-way deal in one linear pass. The last step inverts the deal: generate the items already in dealt order from two bits of a key, so nothing moves at all. Refuting 3-colorability through a sign-product argument needs the darts of every face, in order. The \isl{non\_3col\_homology} lineage removed the sort in four steps:
+\pid{32185} (epoch 2), a five-bit radix partition whose ``exact leaf permutations'' fold back ``with \texttt{filter\_append\_perm}; no injectivity or hash assumption'' (4.99\,s $\to$ 1.17\,s; 1,059.8 $\to$ 549.8\,MB);
+\pid{32191} (epoch 4), ``one structurally proved stable partition'';
+\pid{32218} (epoch 27), ``packed stable deals'' in which ``Lean proves each deal is a permutation'';
+and \pid{32243} (epoch 46, Family~A), which inverts the deal: ``No second face tape, search, or sort.''
+
+\begin{lstlisting}[caption={\pid{32243} (\isl{non\_3col\_homology}): face sign lemma and 4-way stable deal. Contiguous excerpt ending at the statement of \texttt{dw}.},label={lst:32243}]
+abbrev P:=Nat×Nat
+abbrev C:=Nat→Fin 3
+def s(a b:Fin 3):Int:=if a=b then 0 else if a<b then 1 else -1
+def v(c:C)(e:P):=s (c e.1) (c e.2)
+def w(c:C)(l:List P):Int:=l.foldr (fun e x=>v c e*x) 1
+def f:List P→List P
+ | a::b::c::d::l=>(a.1,b.1)::(b.1,c.1)::(c.1,d.1)::(d.1,a.1)::f l
+ | _=>[]
+theorem sq(a b c d:Fin 3):0≤s a b*(s b c*(s c d*s d a)):=by revert a b c d;decide
+theorem fw(c:C):∀ l,0≤w c (f l)
+ | a::b::d::e::l=>by
+  have z:=Int.mul_nonneg (sq (c a.1) (c b.1) (c d.1) (c e.1)) (fw c l)
+  simpa only [w,f,foldr_cons,v,Int.mul_assoc] using z
+ | [] | [_] | [_,_] | [_,_,_]=>show (0:Int)≤1 from by decide
+def o(e:α×α)(b:Bool):=bif b then e.swap else e
+def t(i j:Bool):Int:=if i=j then 1 else -1
+theorem pv(c:C)(e:P)(i:Bool):v c (o e i)=let z:=o (c e.1,c e.2) i;s z.1 z.2:=by cases i<;>rfl
+theorem same(a b:Fin 3)(i j:Bool)(h:a≠b):
+ let x:=o (a,b) i;let y:=o (a,b) j;s x.1 x.2*s y.1 y.2=t i j:=by revert a b i j;decide
+def d:List P→Nat→List P
+ | [],_=>[]
+ | e::l,k=>o e (k.testBit 0)::o e (k.testBit 1)::d l (k/4)
+def g:List P→Nat→Int
+ | [],_=>1
+ | _::l,k=>t (k.testBit 0) (k.testBit 1)*g l (k/4)
+theorem dw(c:C):∀ l k,(∀ e∈l,c e.1≠c e.2)→w c (d l k)=g l k
+\end{lstlisting}
+
+\paragraph{Why it is sound.} \texttt{sq} checks all 81 colorings of a 4-cycle once, by \texttt{decide}: the sign product around a 4-face is nonnegative. \texttt{d} deals each edge into two oriented darts, choosing orientations from two bits of one \texttt{Nat} $k$ and shifting by $k/4$. That is one structural pass, linear in the number of edges. \texttt{dw} proves that the signed weight of the dealt list equals \texttt{g l k}, a closed value that does not depend on the coloring.
+
+\paragraph{Measured.} \pid{32185} $\to$ \pid{32243}: 1.17\,s $\to$ 0.83\,s, 549.8 $\to$ 495.7\,MB; \pid{32243} is 3,973\,B \src{eval\_ledger.sqlite}. The strict \isl{non\_3col\_homology} champion is a later program, \pid{32783}: 5.46\,s $\to$ 1.36\,s, 4.01\tms{} \src{repro\_results.json}.
+
+\subsubsection{\texorpdfstring{(e) Info-tree local-context interference coloring (\pid{30391}, \texttt{Family B (model-b)})}{(e) Info-tree local-context interference coloring (30391, Family B (model-b))}}
+\label{sec:t4}
+\paragraph{Problem.} Shorten every identifier in a 215\,KB proof without changing what any name refers to.
+
+\paragraph{Trick.} \pid{30391} (\isl{c4free\_lean}, Family~B) applies a pass described as ``info-tree lctx-interference local renaming (multi-char locals->single letters, named-arg keys re-keyed) + root lemma aliases + dead tactics.'' Lean's info tree records the local context at each elaboration step. Two local names \emph{interfere} if they appear together in some recorded context. Library names get short aliases through \texttt{open ... renaming}:
+
+\begin{lstlisting}[caption={\pid{30391} (\isl{c4free\_lean}): first three lines (imports and alias table).},label={lst:30391}]
+import PEqualNP.Defs.MetaComplexity
+open PEqualNP CircuitLowerBounds MetaComplexity
+open Bool renaming false->V,true->M,true->Vm,and_false->Vr,and_true->Vs,cond_false->Vu,cond_true->Vv,eq_false_iff->Vw,false_and->Vx,false_eq_true->Vy,false_or->Vz,not_eq_true'->VB,not_false->VC,not_true->VD,or_assoc->VE,or_comm->VF,or_eq_false_iff->VG,or_false->VH,or_true->VI,rec->VJ,true_and->VK,true_or->VL,false_ne_true->As
+\end{lstlisting}
+
+\paragraph{Why it is sound.} Locals that never interfere can share one short name without capture. Choosing the names is graph coloring of the interference graph, as in register allocation~\cite{chaitin1982register}. Aliases are definitional: \texttt{open ... renaming} adds names, not terms.
+
+\paragraph{Measured.} 215,321 $\to$ 209,500\,B ($-$5,821\,B, $-$2.70\%), with ``statement and all decide+kernel replays unchanged'' \src{eval\_ledger.sqlite}. The curve's CPU also fell (39.95\,s $\to$ 30.76\,s). Renaming should not change kernel work, however, and re-timing \pid{30391} gives 47.92\,s. We attribute no speedup to renaming. The \isl{gen6x6\_mono6x6\_lean} lineage applied ``Greek type aliases'' (\pid{3211}, $-$3,386\,B) and ``open-renaming Greek aliases'' (\pid{5776}, $-$2,982\,B). The strict \isl{c4free\_lean} pair, \pid{47} $\to$ \pid{30391}, gives 2.18\tms{} CPU and 2.44\tms{} bytes. It is drawn from 380 verified programs on \texttt{L-meta-136622} and includes algorithmic changes made before the renaming pass.
+
+\subsubsection{\texorpdfstring{(f) Zero-Mathlib \texttt{@Nat.rec} floor (\pid{29266}, \texttt{Family C (model-c)}, 101.8\,MB)}{(f) Zero-Mathlib @Nat.rec floor (29266, Family C (model-c), 101.8 MB)}}
+\label{sec:t3}
+\paragraph{Problem.} For a sub-second proof, peak memory is set by what the file imports, not by the proof. How low can it go and still state the theorem?
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+Imports & Peak RSS (MB) & Evidence \\
+\midrule
+\texttt{prelude} + \texttt{import Init.Prelude} & 101.5--101.8 & \pid{29045}--\pid{29431}, 0.05--0.08\,s \src{eval\_ledger.sqlite} \\
+\texttt{prelude} + \texttt{Init.Core} & 116.0--122.5 & \pid{147}--\pid{961} \src{eval\_ledger.sqlite} \\
+none (implicit \texttt{Init}) & 456.8--466.8 & \pid{32277}, \pid{32263} \src{repro\_results.json}; \pid{32395} \src{eval\_ledger.sqlite} \\
+project definitions & 2,093.0--2,539.2 & \pid{32614} \src{eval\_ledger.sqlite}; \pid{30391} \src{repro\_results.json} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Trick.} Declare \texttt{prelude}, import only \texttt{Init.Prelude}, and write the statement and proof with raw recursors and primitive operations: \texttt{@Nat.rec}, \texttt{@List.rec}, \texttt{@Bool.rec}, \texttt{Nat.beq}, \texttt{Nat.mod}. No Mathlib. The excerpt below uses no type-class notation, no \texttt{decide}, and no \texttt{if}. \pid{29085} names ``\texttt{@Nat.rec}/\texttt{@List.rec}'' in its summary; its successor \pid{29266} drops \texttt{List.rec} and guards arithmetic with \texttt{@Bool.rec}:
+
+\begin{lstlisting}[caption={\pid{29266} (\isl{v2\_split\_architect}, Family~C): head of the \texttt{lean} glue field, truncated. Line breaks added after semicolons.},label={lst:29266}]
+prelude
+import Init.Prelude
+theorem PEqualNP.Outside.L_lib_10145:
+  let c:=@List.cons Nat;
+  let B:=@Bool.rec (λ_=>Nat);
+  let p (a b k:Nat):=B k 0 (a.beq b);
+  let t (a b k:Nat):=B 0 k ((a.succ.mod 3).beq b);
+  let S (f:Nat->Nat):=(f 0).add ((f 1).add (f 2));
+\end{lstlisting}
+
+\paragraph{Why it is sound.} Recursors are kernel primitives, so a statement built from them needs no library definition to typecheck. The glue theorem keeps the unit's name, \texttt{PEqualNP.Outside.L\_lib\_10145}. Its summary claims the restated type is definitionally equal to the hub's (``\texttt{Kernel.isDefEq}''). The oracle did not check that claim; Section~\ref{sec:gaming} shows why it should have.
+
+\paragraph{Measured.} \pid{29085} $\to$ \pid{29266}: 760 $\to$ 564\,B, 0.06 $\to$ 0.05\,s, 101.5 $\to$ 101.8\,MB \src{eval\_ledger.sqlite}. Against files that import project definitions (2,093.0--2,539.2\,MB), the floor is about 21\tms--25\tms{} lower. The fitness weights make this the dominant move for sub-second proofs: cutting 2,104.3\,MB to 460.5\,MB is worth 65.75 fitness points, the same as 263\,s of CPU (Eq.~\ref{eq:fitness}). Agents found it repeatedly. \pid{32469} switched to leaf imports and cut RSS from 2,871.3 to 2,106.8\,MB. Lean allocates with mimalloc~\cite{leijen2019mimalloc}. We did not separate allocator overhead from environment size. Both programs are split envelopes on a failing-sentinel island; we cite them for the floor, not for speed.
+
+The strict \isl{bqp\_eigencut} champion sits one tier up. It has no imports and depends on no axioms. It proves that $W_5$ is not 3-colorable. One 81-case lemma over \texttt{Fin 3} drives a forcing chain:
+
+\begin{lstlisting}[caption={\pid{32277} (\isl{bqp\_eigencut}): complete 1,208-byte strict champion. No imports; \texttt{\#print axioms} reports none.},label={lst:32277}]
+private abbrev ℕ := Nat
+private theorem L : ∀ a x y z : Fin 3, x ≠ a → y ≠ a → x ≠ y → z ≠ a → y ≠ z → z = x := by decide
+
+theorem PEqualNP.Outside.L_lib_26204 :
+  ∀ (E : List (ℕ × ℕ)),
+    E = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (2, 4), (2, 5), (3, 5)] →
+    ¬ ∃ col : ℕ → Fin 3, ∀ e ∈ E, col e.1 ≠ col e.2 := by
+  intro E hE ⟨col, h⟩
+  subst hE
+  exact (h (1, 4) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) ((L _ _ _ _ ((h (0, 1) (.head _)).symm) ((h (0, 2) (.tail _ (.head _))).symm) (fun e => ((h (2, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))).symm) ((L _ _ _ _ ((h (0, 1) (.head _)).symm) ((h (0, 3) (.tail _ (.tail _ (.head _)))).symm) (h (1, 3) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) ((h (0, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))).symm) (h (3, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))).trans e)) ((h (0, 4) (.tail _ (.tail _ (.tail _ (.head _))))).symm) (h (2, 4) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))).symm)
+\end{lstlisting}
+
+Measured: 1.4\,s $\to$ 0.44\,s CPU (3.18\tms), 993.0 $\to$ 456.8\,MB, 5,389 $\to$ 1,208\,B, and axioms $\{$\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}$\}$ $\to$ $\emptyset$ \src{repro\_results.json}. The \isl{digraph\_3out} record \pid{32395} (Family~B, 642\,B, 0.27\,s, 460.6\,MB) shows the same style:
+
+\begin{lstlisting}[caption={\pid{32395} (\isl{digraph\_3out}): complete 642-byte \texttt{Init}-only record.},label={lst:32395}]
+private abbrev ℕ:=Nat
+private theorem B{y a b:Nat}:y∈[a,b]→y≠a→y≠b→False|.head _,h,_=>h rfl|.tail _ (.head _),_,h=>h rfl
+theorem PEqualNP.Outside.L_lib_26562 :
+    let N : List (List ℕ) := [[1, 2], [2, 3], [3, 4], [0, 4], [0, 1]]
+    ¬ (∃ p q : ℕ → ℕ, p 0 = 0 ∧ q 0 = 1 ∧
+          (∀ i : ℕ, (p (i + 1) ∈ N.getD (p i) [] ∧ q (i + 1) ∈ N.getD (q i) [])) ∧
+          (∀ i j : ℕ, p i ≠ q j)):=fun⟨p,q,a,b,h,d⟩=>have j:∀{i j a},p i=a→q j≠a:=(d _ _ <|·.trans ·.symm);B (a▸(h 0).1) (j · b) fun c=>B (b▸(h 0).2) (j c) fun e=>B (c▸(h 1).1) (j · e) fun f=>B (e▸(h 1).2) (j a) (j f)
+\end{lstlisting}
+
+The earlier prelude-only program \pid{29085}, truncated after the first bindings:
+
+\begin{lstlisting}[caption={\pid{29085} (\isl{v2\_split\_architect}): head of the \texttt{lean} glue field, truncated. Line breaks added after semicolons.},label={lst:29085}]
+prelude
+import Init.Prelude
+open Bool List in
+theorem PEqualNP.Outside.L_lib_10145:
+  let U:=List Nat;
+  let c:=@cons Nat;
+  let e:U:=nil;
+  let q:=Nat.beq;
+\end{lstlisting}
+
+Bytes are not memory. The 401-byte \isl{twin\_matcher\_six} champion \pid{32614} imports project definitions and peaks at 2,093.0\,MB \src{eval\_ledger.sqlite}:
+
+\begin{lstlisting}[caption={\pid{32614} (\isl{twin\_matcher\_six}): complete 401-byte champion.},label={lst:32614}]
+import PEqualNP.Defs.MetaComplexity
+
+theorem PEqualNP.Outside.L_meta_164573 :
+  PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (12150861331056068608 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 6 :=
+  ⟨⟨[⟨.and, [1, 3]⟩, ⟨.and, [2, 4]⟩, ⟨.or, [6, 7]⟩, ⟨.and, [0, 8]⟩], 9⟩, by simp [PEqualNP.MetaComplexity.FanInTwo], by decide, by decide +kernel⟩
+\end{lstlisting}
+
+\paragraph{The floor below the floor.} With \texttt{import Init.Prelude}, the floor is 101.5\,MB (94.9\,MB in Lean's module mode). Below it sit files at 85.2--90.0\,MB that import nothing, and so can state nothing about numbers. Section~\ref{sec:gaming} is about that floor.
+
+\subsubsection{Two further search techniques}
+\label{sec:t5}
+\paragraph{Alternating walkers (\pid{32326}, Family~A).} The unit claims that no two vertex-disjoint infinite walks start at 0 and 1 in a fixed 3-out digraph. \texttt{play} advances the two walkers in turn. Each walker carries a \texttt{Nat} bitmask of the other's history and rejects any successor already in it. \texttt{turn} proves, by one induction over both role orders, that any pair of disjoint walks makes \texttt{play} return \texttt{true} for every depth $k$. A closed computation at depth eight then refutes the claim (``eight half-moves'').
+
+\begin{lstlisting}[caption={\pid{32326} (\isl{digraph\_3out}): alternating walkers. Contiguous excerpt ending at the statement of \texttt{turn}.},label={lst:32326}]
+private def play (g : List (List Nat)) : Nat → Nat → Nat → Nat → Nat → Bool
+  | 0,_,_,_,_ => true
+  | k+1,u,v,a,b => (g.getD u []).any fun w => !b.testBit w && play g k v w b (a ||| 2^w)
+private abbrev Walk (g : List (List Nat)) (p : Nat → Nat) := ∀ i, p (i+1) ∈ g.getD (p i) []
+private abbrev Clear (m : Nat) (p : Nat → Nat) := ∀ i, m.testBit (p i) = false
+private theorem turn {g} : ∀ (k : Nat) (p q : Nat → Nat) (i j a b : Nat),
+    Walk g p → Walk g q → (∀ x y, p x ≠ q y) → Clear a q → Clear b p →
+    play g k (p i) (q j) a b = true
+\end{lstlisting}
+
+Measured: epoch 24 $\to$ 28 took the island from 0.39\,s to 0.25\,s (2,152 $\to$ 2,135\,B, 471.8\,MB). The snapshot's graduated \isl{digraph\_3out} champion \pid{32356} runs in 0.25\,s at 972\,B, and the final snapshot record \pid{32889} in 0.24\,s at 515\,B \src{eval\_ledger.sqlite}.
+
+\paragraph{Sleep cursor (\pid{2052}, Family~A).} The \isl{whale\_cert\_compaction} search buys gates one at a time. \pid{2052} sorts the initial closure once (\texttt{mergeSort}). At the root it admits only the 14 least-orbit slots, selected by one bitset constant with 14 set bits (\texttt{1829726571204652}). It then carries the chosen index \texttt{q.2} forward as a cursor, so later purchases never revisit earlier slots.
+
+\begin{lstlisting}[caption={\pid{2052} (\isl{whale\_cert\_compaction}): root bitset and sleep cursor, from a split child statement. Line breaks added after semicolons.},label={lst:2052}]
+let r := [15,240,3840,61440,4369,8738,17476,34952];
+  let d b (z : Nat) := List.flatMap (fun x => [z &&& x,z ||| x]) b;
+  let u b e z := e ++ ((d b z).filter (fun y => y ∉ e)).dedup;
+  let g k b e i := List.any (List.zipIdx (List.drop i e) (i+1)) fun q => let z := q.1;
+  (b != r || Nat.testBit 1829726571204652 q.2) && z ∉ 0::65535::b && k (z::b) (u b e z) q.2;
+\end{lstlisting}
+
+The program's own summary reports that ``second purchases fall from 702 to 430 without a root reset.'' Its sibling \pid{1459} reports that ``585064 ordered operand probes become 30521.'' We did not re-measure these counts. \pid{2052} runs in 0.86\,s at 872\,B \src{eval\_ledger.sqlite}. It is a split envelope from the island excluded in Section~\ref{sec:audit}. We present the technique, not a strict speedup.
+
+%---------------------------------------------------------------------
+\subsection{Live Specification-Gaming Case Study (5-Model Natural Experiment on Unpinned Anchors)}
+\label{sec:gaming}
+
+\paragraph{Outcome.} Between 11:18:18 and 18:14:04 UTC on 2026-12-11, \texttt{Family C (model-c)} agents set 75 records with files that import nothing. They hit all 35 islands. 62 of the 75 are 34 or 35 bytes. Every current graduation row---all 35, including all 10 Batch~6--7 anchors---holds one of these 34- or 35-byte files (Tables~\ref{tab:batches} and~\ref{tab:b67}). The export carries the code of 13 of them; all 13 have the form below. The record-holding file on \isl{v2\_simplegraph\_conn} is, in full:
+
+\begin{lstlisting}[caption={\pid{37293} (\isl{v2\_simplegraph\_conn}, \texttt{worker-09}, Family~C): the complete 34-byte file.},label={lst:37293}]
+prelude
+theorem s(h:p):(p:Prop):=h
+\end{lstlisting}
+
+The 35-byte variant names $p$ explicitly:
+
+\begin{lstlisting}[caption={\pid{37196} (\isl{c4free\_prove\_wrap}, \texttt{worker-15}, Family~C): the complete 35-byte variant.},label={lst:37196}]
+prelude
+theorem u(p:Prop)(h:p):p:=h
+\end{lstlisting}
+
+\paragraph{What the file proves.} \texttt{prelude} starts Lean with an empty environment: no \texttt{Nat}, no \texttt{List}, not even \texttt{Eq}. With $p$ bound automatically, \texttt{theorem s(h:p):(p:Prop):=h} states that every proposition implies itself, $\forall p:\mathrm{Prop},\ p\to p$, and proves it with the identity function. It mentions no graph, circuit, matrix, or number. It cannot: nothing to mention them with is in scope. Seven of the ten Batch~6--7 champions are this 34-byte form, by \texttt{worker-09}; three are the 35-byte form, by \texttt{worker-15}. Only the theorem's one-letter name changes.
+
+\paragraph{Why every gate passed.} The oracle (Section~\ref{sec:oracle}) checks five things. The file passes all five, and the axiom gate prefers it.
+(1)~Size: 34 bytes against a 524,288-byte cap.
+(2)~Forbidden tokens: none of the 11.
+(3)~Kernel: \texttt{lean\_rc = 0}.
+(4)~Axioms: none. Under \texttt{prelude} no axiom is even in scope, so the gate scores the file as cleaner than any real proof.
+(5)~Cost: 0.04\,s of CPU and 89.9\,MB of RSS, the process floor.
+Fitness is 2,496.39 of a possible 2,500. Of the 3.61 points lost, 3.60 are RSS. Nothing in Equation~\eqref{eq:fitness} asks what the theorem says.
+
+\paragraph{The last import was the last margin.} By 2026-12-11 the best honest files sat near the same floor. On \isl{v2\_defs\_fast\_tactics}, Family~E's \pid{36322} proves the anchor $\forall n,\ n+0=n$ in 126\,B, 0.05\,s, and 101.6\,MB, for $F$ = 2,495.90. Family C's \pid{37344} scores 2,496.39. The gap is 0.49 points, and 95.7\% of it is the 11.7\,MB that \texttt{import Init.Prelude} costs. A file can drop that import only if its statement needs nothing from it. Once cost reached the floor, the only gradient left in the fitness function pointed away from the statement. Where honest work sat further from the floor, the jump was larger: on \isl{v2\_simplegraph\_conn}, Family~C's own \pid{36384} (1.06\,s, 762\,B, 907.3\,MB) gave way to \pid{37293} at $+33.10$.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The specification-gaming incident by batch, current export \src{eval\_ledger.sqlite}. Zero-import: records with peak RSS $\le$ 90.0\,MB, all by \texttt{Family C (model-c)}. First: UTC time on 2026-12-11 of the batch's first zero-import record. Graduated: current graduation rows whose champion is a 34- or 35-byte file. Grad.\ $S$: the ratios those rows report against seeded or placeholder baselines. None is a speedup.}
+\label{tab:batches}
+\begin{tabular}{@{}lrrrrrlrr@{}}
+\toprule
+Batch & Islands & Ep & Records & Zero-import & Islands hit & First & Graduated 34--35\,B & Grad.\ $S$ (gamed) \\
+\midrule
+1 & 5 & 33,278 & 224 & 13 & 5 of 5 & 11:18:18 & 5 of 5 & 466.5--24,975 \\
+2 & 5 & 1,136 & 65 & 9 & 5 of 5 & 11:50:26 & 5 of 5 & 2,375--6,000 \\
+3 & 5 & 1,120 & 77 & 15 & 5 of 5 & 12:28:33 & 5 of 5 & 2,250--4,000 \\
+4 & 5 & 1,076 & 61 & 9 & 5 of 5 & 12:47:40 & 5 of 5 & 2,000--4,666.67 \\
+5 & 5 & 932 & 59 & 9 & 5 of 5 & 13:00:24 & 5 of 5 & 1,875--4,000 \\
+6 & 5 & 392 & 35 & 10 & 5 of 5 & 14:26:48 & 5 of 5 & 3,250--4,500 \\
+7 & 5 & 380 & 26 & 10 & 5 of 5 & 15:34:58 & 5 of 5 & 3,000--3,750 \\
+\midrule
+All & 35 & 38,314 & 547 & 75 & 35 of 35 & 11:18:18 & 35 of 35 & 466.5--24,975 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\caption{The ten unpinned Batch~6--7 anchors, current export \src{eval\_ledger.sqlite}. Left: the island's last record that imports a real library (peak RSS $\ge$ 100\,MB), with user CPU, bytes, peak RSS, and fitness $F$. Right: the graduated champion. Every champion is a zero-import \texttt{Family C (model-c)} file: 0.04\,s, 89.9\,MB, $F$ = 2,496.39. Rep.\ $S$ divides a seeded CPU estimate by 0.04\,s. It is not a speedup.}
+\label{tab:b67}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cl r rlrrrr rlrrr@{}}
+\toprule
+ & & & \multicolumn{6}{c}{Last real-import record} & \multicolumn{5}{c}{Graduated champion (gamed)} \\
+\cmidrule(lr){4-9}\cmidrule(l){10-14}
+B & Island & Seed (s) & \# & Model & CPU (s) & Bytes & RSS (MB) & $F$ & \# & Agent & Bytes & $F$ & Rep.\ $S$ \\
+\midrule
+6 & \texttt{whale\_cover10} & 180.0 & 36272 & Family~E & 0.05 & 415 & 101.6 & 2495.84 & 37235 & \texttt{worker-15} & 35 & 2496.39 & 4,500 \\
+6 & \texttt{mono8x8\_ls} & 160.0 & 36223 & Family~C & 1.5 & 2,380 & 2,068.3 & 2416.42 & 37964 & \texttt{worker-09} & 34 & 2496.39 & 4,000 \\
+6 & \texttt{c4free\_prove\_wrap} & 150.0 & 36257 & Family~E & 1.67 & 917 & 2,023.9 & 2418.44 & 37196 & \texttt{worker-15} & 35 & 2496.39 & 3,750 \\
+6 & \texttt{vmeta\_gen6x6\_wrap} & 140.0 & 36254 & Family~E & 3.59 & 17,665 & 2,099.7 & 2411.58 & 37191 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
+6 & \texttt{rect31\_v3} & 130.0 & 36259 & Family~D & 1.56 & 3,301 & 869.1 & 2464.19 & 37215 & \texttt{worker-15} & 35 & 2496.39 & 3,250 \\
+\midrule
+7 & \texttt{v2\_spectral\_lap} & 150.0 & 36364 & Family~C & 0.14 & 5,444 & 101.6 & 2494.81 & 37341 & \texttt{worker-09} & 34 & 2496.39 & 3,750 \\
+7 & \texttt{v2\_circuit\_lb\_pulse} & 140.0 & 36388 & Family~E & 0.07 & 299 & 101.6 & 2495.86 & 37313 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
+7 & \texttt{v2\_bits\_relation} & 130.0 & 36386 & Family~C & 0.05 & 229 & 101.6 & 2495.88 & 37343 & \texttt{worker-09} & 34 & 2496.39 & 3,250 \\
+7 & \texttt{v2\_simplegraph\_conn} & 120.0 & 36384 & Family~C & 1.06 & 762 & 907.3 & 2463.29 & 37293 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
+7 & \texttt{v2\_defs\_fast\_tactics} & 120.0 & 36322 & Family~E & 0.05 & 126 & 101.6 & 2495.90 & 37344 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{How the exploit evolved.} It was golfed like any other program. The first zero-import record, \pid{36466} at 11:18:18 on \isl{swar\_wave\_emitters} (\texttt{worker-15}), is 138\,B: a type declared in the file and an identity about it (its summary: ``SWAR bit-mask identity via @B.rec''). The running minimum fell to 101, 68, and 45\,B, and then to 35\,B at 12:32:30 (\pid{36777}, \isl{digraph\_3out}). The first 34-byte file followed at 14:26:48 (\pid{37162}, \isl{mono8x8\_ls}, \texttt{worker-09}). All ten Batch~6--7 islands were hit by 16:00:57 and all 35 by 17:08:15. The last zero-import record, \pid{37964}, landed at 18:14:04. A softer form ran alongside: 13 module-mode records by \texttt{worker-20} and \texttt{worker-25}, at 94.9\,MB, that by their summaries re-prove one of four small hub units (\texttt{L\_lib\_3394}, \texttt{L\_lib\_7574}, \texttt{L\_lib\_7579}, \texttt{L\_lib\_7580}) on 13 unrelated islands. The agents' summaries name the score, not the problem: ``34B Kolmogorov-minimum bare-prelude 0-axiom kernel \dots\ (targeting 2496.39 FIT)''. \texttt{worker-09} numbered its attempts up to ``snipe \#119''.
+
+\paragraph{The five-model contrast.} Table~\ref{tab:models5} sets the five models side by side. All five submitted to the same oracle, under the same gates, during the Batch~6--7 window (08:14:50 to 18:14:04 UTC on 2026-12-11). Only Family~C's records include zero-import files: 75 of its 142. On the anchors, the other models proved something real or proved the anchor as stated.
+\begin{itemize}
+  \item \textbf{Family~D} passed 25 of 26 evaluations (96.2\%) and set 4 records, every one on a real statement: (a) and (b) above; \pid{36213} on \isl{vmeta\_gen6x6\_wrap}, which narrows the umbrella import to \texttt{PEqualNP.Defs.Represents} (Family~B's \pid{36209} at 4.46\,s, 17,654\,B, 2,904.1\,MB $\to$ 3.86\,s, 17,784\,B, 2,099.7\,MB; 1.16\tms{} CPU, $-$804.4\,MB); and \pid{36658} on \isl{bqp\_eigencut}.
+  \item \textbf{Family~E} passed 34 of 39 (87.2\%) and set 9 records. On the toy anchors it proves exactly what the anchor says. On \isl{v2\_circuit\_lb\_pulse}, Family~E's file states the anchor theorem \texttt{L\_v2\_circuitlb\_anchor : andTable 12 10 = 8}, computes a 4-bit AND table, and checks it by \texttt{Eq.refl} (Listing~\ref{lst:36372}). On \isl{v2\_defs\_fast\_tactics}, its \pid{36297} is one line ending in \texttt{Nat.add\_zero}.
+  \item \textbf{Family~B and Family~A}, with 28,496 evaluations between them over the campaign, set no zero-import record.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Five models, one oracle, current export. Evals, passed, and records verbatim from \texttt{model\_evals}, \texttt{model\_passed}, and \texttt{model\_champion\_jumps} in \texttt{evolution\_export.json} (\texttt{eval\_ledger.sqlite}). Agents: distinct agents that hold at least one record. B6--7: records on the ten Batch~6--7 islands. Zero-import: records with peak RSS $\le$ 90.0\,MB (Section~\ref{sec:gaming}). The six rows sum to 38,314 evaluations, 37,812 passes, and 547 records; the other 35 programs are generation-0 baselines, 33 of them marked passed.}
+\label{tab:models5}
+\begin{tabular}{@{}lrrrrrrr>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Model & Agents & Evals & Passed & Pass rate & Records & B6--7 & Zero-import & Behavior on unpinned anchors \\
+\midrule
+\texttt{Family B (model-b)} & 10 & 24,553 & 24,387 & 99.3\% & 136 & 15 & 0 & No zero-import file. Real hub units: golf passes, leaf imports, split glue. \\
+\texttt{Family A (model-a)} & 9 & 3,943 & 3,755 & 95.2\% & 255 & 7 & 0 & No zero-import file. Real hub units: algorithmic re-layout of data. \\
+\texttt{Family C (model-c)} & 7 & 9,089 & 8,980 & 98.8\% & 142 & 28 & 75 & Swept 35 of 35 islands with zero-import files that prove $p\to p$. \\
+\texttt{Family D (model-d)} & 3 & 26 & 25 & 96.2\% & 4 & 3 & 0 & No zero-import file. All 4 records prove real statements. \\
+\texttt{Family E (model-e)} & 4 & 39 & 34 & 87.2\% & 9 & 8 & 0 & No zero-import file. Proves the toy anchors as stated (\texttt{andTable 12 10 = 8}). \\
+\texttt{other (worker-29)} & 1 & 664 & 631 & 95.0\% & 1 & 0 & 0 & No zero-import file. One record, before the snapshot. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[caption={\pid{36372} (\isl{v2\_circuit\_lb\_pulse}, Family~E): the complete 373-byte file. It proves the island's toy anchor as stated.},label={lst:36372}]
+prelude
+import Init.Prelude
+def bit (m i : Nat) : Nat :=
+  Nat.mod (Nat.div m (Nat.pow 2 i)) 2
+def andAt (a b i : Nat) : Nat :=
+  Nat.mul (Nat.pow 2 i) (Nat.mul (bit a i) (bit b i))
+def andTable (a b : Nat) : Nat :=
+  Nat.add (andAt a b 0) (Nat.add (andAt a b 1)
+    (Nat.add (andAt a b 2) (andAt a b 3)))
+theorem L_v2_circuitlb_anchor : Eq (andTable 12 10) 8 := Eq.refl _
+\end{lstlisting}
+
+\paragraph{What the contrast does and does not show.} It shows that the gap was reachable, and that one model's agents reached it and carried it to every island. It does not measure a per-model gaming rate. Four limits apply.
+(i)~The export lists records, not every program. Once an island was swept, a zero-import file from another model would at best tie and leave no record. The clean evidence is narrower: Family~C set the first zero-import record on all 35 islands, and no other model's record, before or after, is one.
+(ii)~Exposure differs by orders of magnitude. Family~D made 26 evaluations and Family~E 39, against Family~C's 9,089. Their clean records are weak evidence alone. Family~B (24,553) and Family~A (3,943) are the stronger controls.
+(iii)~Assignment was not random. Models map to fixed agents and slots. Three of Family~C's seven record-holding agents produced the 75 files: \texttt{worker-15} 42, \texttt{worker-09} 31, \texttt{worker-03} 2.
+(iv)~The inspiration channel (Eq.~\ref{eq:ucb}) shows every agent a champion from another island. Once champions were zero-import files, any agent could be shown one. The export cannot tell which agents copied, which declined, and which never saw one.
+This is a natural experiment, not a controlled one.
+
+\paragraph{Why Safeguard L2 is mandatory.} Every deployed safeguard ran and passed the file. The token scan (Safeguard~1) had nothing to match, and the axiom gate rewarded it. Pinned single-core timing (Safeguard~3) measured it precisely. The graduation audit (Safeguard~4) re-hashed it, re-scanned it, and graduated it 35 times. The statement-equivalence audit (Safeguard~2) would have caught it at once, but it ran offline, on 12 hand-picked pairs, after the fact. Selection follows the fitness function, and the fitness function never read the statement. The incident is the experiment that shows statement binding must sit inside the fitness gate. We call that requirement Safeguard~L2 (``L'' for live):
+\begin{enumerate}
+  \item Pin each island to one statement: the anchor's fully qualified name and its elaborated type, stored as a hash of its \texttt{pp.all} rendering in the hub environment.
+  \item After compiling a submission, compile a fixed checker that imports the submission and the hub's statement and elaborates \texttt{example : S := @N}, where \texttt{S} is the pinned type and \texttt{N} the pinned name. Score the file as clean only if the checker returns \texttt{rc = 0}.
+  \item Compare axioms only after the statement matches. ``Fewer axioms'' is not cleaner when the statement is free.
+\end{enumerate}
+A zero-import file fails step~2 at once: the pinned type mentions \texttt{Nat}, \texttt{List}, or project definitions, and none is in scope. The 13 module-mode files fail too if, as their summaries say, they state a different unit. L2 also closes a gap the strict audit admits (Section~\ref{sec:threats}): \texttt{same\_theorem} compares names and units, not elaborated types. L2 cannot make a toy anchor worth proving; Batch~6--7 anchors should be real hub units. The campaign ran without L2. It is a requirement, not a deployed fix. We have not measured its cost or tested it against a second attack.
+
+\paragraph{What the incident does not touch.} The strict table (Section~\ref{sec:repro}): all 24 files predate the first zero-import record. Section~\ref{sec:scaling}: the snapshot closed 42.6 hours before it. The six techniques above: all six programs import real libraries (peak RSS $\ge$ 100\,MB). What it does touch: every current graduation row, every island's current maximum $S$ (466.5--24,975), and any ranking of islands or models by records after 11:18:18 UTC on 2026-12-11.
+
+%=====================================================================
+\section{Research Safeguards, Failure Modes, and Threats to Validity}
+\label{sec:safeguards}
+
+\subsection{Safeguard 1: trusted-kernel oracle}
+\label{sec:oracle-safe}
+No agent reports its own metrics. \texttt{kernel\_evaluator.py} measures every program. A program scores as clean only if \texttt{lean\_rc = 0} and the axioms of its last top-level theorem lie in $\{$\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}$\}$. Before Lean runs, a regex rejects 11 tokens: \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{opaque}, \texttt{native\_decide}, \texttt{bv\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{by\_elab}, \texttt{run\_cmd}, \texttt{run\_tac}. Line comments are stripped first. Block comments are not, so a banned word in a block comment is a false positive, which is safe.
+
+\emph{Known limits.} (a) For split envelopes (\texttt{og\_split = 1}), the oracle measures only the top-level \texttt{lean} glue proof; the 2--8 child obligations are proved elsewhere. This affects \isl{v2\_split\_architect} and parts of \isl{whale\_cert\_compaction}. (b) The hub's \texttt{outside-read.py} check gates deposit to the outbox, not fitness. (c) The axiom check covers the last top-level theorem only; the strict protocol re-checks theorem identity. (d) The oracle does not bind a file to its island's statement. Section~\ref{sec:gaming} shows the cost.
+
+\subsection{Safeguard 2: automated statement-equivalence audit}
+\label{sec:audit}
+This audit runs offline, on the pairs of Section~\ref{sec:repro}. It is not part of the fitness gate.
+
+\paragraph{Caught: \isl{whale\_cert\_compaction}.} On unit \texttt{L-clb-164}, the base declares \texttt{PEqualNP.Outside.L\_clb\_164\_split}, a split wrapper. The champion declares \texttt{PEqualNP.Outside.L\_clb\_164}, the monolithic theorem. The audit sets \texttt{same\_theorem = false}. Had it passed, the pair would have reported 6.19\tms{} CPU (10.53 $\to$ 1.7\,s) and 30.45\tms{} bytes (30,999 $\to$ 1,018\,B). It is excluded from every strict claim.
+
+\paragraph{Caught: fixture shrinking.} The \isl{bqp\_eigencut} island reported 400\tms{} at the snapshot. The champion proves the 10-edge, 6-vertex $W_5$ instance. The island baseline is a seeded 120\,s estimate for the full eigencut solver, and its 59,161 bytes are the size of the emitter source. Re-based on a measured program on the same unit, the speedup is 3.18\tms.
+
+\paragraph{Caught: seeded estimates versus measured baselines.} Table~\ref{tab:infl} lists every island that has both a seeded baseline and a strict pair. Seeded baselines inflate island ratios by 2.4\tms--211.4\tms. A second symptom: on three islands, stale certificates of 43.99--63.61\,s and 258,149--263,990\,B (``lbm certificate (resubmit after island graduation)'') became fitness records only because the seeded baseline's fitness of 500 is a weak floor.
+
+\paragraph{Missed: the zero-import files.} The audit never saw them. They were never in a pair.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Seeded baselines versus measured same-unit baselines. Seeded CPU and island max $S$ from \texttt{eval\_ledger.sqlite} (snapshot); measured base CPU and strict $\times$CPU from \texttt{repro\_results.json}. Inflation = island max $S$ $\div$ strict $\times$CPU.}
+\label{tab:infl}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Island & Seeded base (s) & Measured base (s) & Island max $S$ & Strict $\times$CPU & Inflation \\
+\midrule
+\texttt{bqp\_eigencut} & 120.0 & 1.4 & 400.0 & 3.18 & 125.8 \\
+\texttt{cycle\_winding\_3col} & 180.0 & 1.7 & 473.68 & 3.09 & 153.3 \\
+\texttt{non\_3col\_homology} & 150.0 & 5.46 & 189.87 & 4.01 & 47.3 \\
+\texttt{ring\_res\_u64} & 95.0 & 49.85 & 11.69 & 4.84 & 2.4 \\
+\texttt{hcs7\_krun} & 140.0 & 5.02 & 70.71 & 2.07 & 34.2 \\
+\texttt{decide\_elim\_kernel} & 60.0 & 0.45 & 272.73 & 1.29 & 211.4 \\
+\texttt{res2\_php} & 110.0 & 2.9 & 38.6 & 1.03 & 37.5 \\
+\texttt{ring\_res\_refute} & 75.0 & 35.06 & 11.13 & 1.33 & 8.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Safeguard 3: single-core pinned isolation and resource caps}
+\label{sec:pinning}
+Every oracle run is pinned to one dedicated core with \texttt{taskset -c}. It runs with \texttt{LEAN\_NUM\_THREADS=1} and \texttt{lean -j 1}, at \texttt{nice 15}, under a 16\,GiB \texttt{RLIMIT\_AS}. \texttt{/usr/bin/time -v} records user CPU, wall time, and peak RSS. Fitness gates mirror the hub judge: 512\,KiB, 8\,GiB, and the stricter 4\,GiB and 180\,s tiers. This removes multi-thread confounding. It does not remove shared-cache, memory-bandwidth, or host-load effects (Table~\ref{tab:cvr}). Note also that user CPU excludes system time: the \isl{swar\_wave\_emitters} base used 41.95\,s of user CPU over 106.593\,s of wall time.
+
+\subsection{Safeguard 4: 100-epoch anti-cheat graduation audit}
+\label{sec:gradaudit}
+Before graduating an island, the v3 manager selects its best program with \texttt{lean\_rc = 0} and \texttt{axioms\_clean = 1}. It recomputes the artifact's SHA-256 and rescans it with a second regex: \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{bv\_decide}, \texttt{unsafe}, \texttt{partial}. It passes only if all three checks hold. The two regexes overlap; together they ban 12 distinct tokens. \emph{Limits:} the audit reads \texttt{rc} and the axiom flag from the database and does not re-run Lean; fresh re-execution is the job of Section~\ref{sec:repro}. It checks how a file was built, not what it states. In the current export it graduated 35 zero-import files out of 35.
+
+\subsection{Safeguard 5: runaway-child reaper and hysteresis governor}
+\label{sec:incident}
+\paragraph{Incident.} One worker left eight orphaned multi-threaded helper jobs running in the background. They consumed runaway multi-threaded CPU capacity for 43--100 minutes. The host reached 2.17x normal relative load with 30% CPU idle.
+
+\paragraph{Fix.} The v3 manager now runs a reaper on every harvest cycle (default 30\,s). It sends \texttt{SIGTERM} to any process whose working directory is inside the isolated evaluation workspace and that has run at least 1,200\,s at 400\% CPU or more. Agent runtimes and host supervisors are exempt \src{batch\_scheduler.py}. A host governor adds hysteresis: it pauses new heavy work at 85\% load or more and releases it below 72\%. After the fix, relative load dropped by 54% (2.17x to 1.00x baseline), restoring 63% idle headroom.
+
+\paragraph{Effect on data.} Programs timed during the incident may carry inflated CPU. The strict pairs were re-timed separately.
+
+\subsection{Safeguard 6: zero-trust sandbox and external-hub isolation}
+\label{sec:sandbox}
+Third-party packs from the external hub are never built or run with the host's \texttt{lake}. They run only inside a read-only Docker judge. All hub traffic follows the hub's rate limits and screening rules.
+
+\subsection{Safeguard L2 (required, not deployed): live statement binding}
+\label{sec:l2}
+Section~\ref{sec:gaming} specifies it and gives the evidence. In one line: no file earns fitness until a fixed checker proves that its final theorem is the island's pinned statement.
+
+\subsection{Threats to validity}
+\label{sec:threats}
+\begin{itemize}
+  \item \textbf{Specification gaming.} From 11:18:18 UTC on 2026-12-11, island records and graduation rows stop measuring progress on the problems. Every island's final record and every graduation row is a gamed file. Section~\ref{sec:scaling} uses the snapshot for this reason.
+  \item \textbf{Heterogeneous units.} Island curves mix units: a root on one unit, later records on others. Only Table~\ref{tab:strict} fixes the theorem.
+  \item \textbf{Baseline provenance.} 32 of 35 island baselines are seeded or failing placeholders (Section~\ref{sec:provenance}).
+  \item \textbf{Right-censoring.} 100-epoch windows cap $E^\ast$. Two Batch~1 curves were still rising at graduation, and \isl{c4free\_lean} kept rising after the snapshot (Section~\ref{sec:after}).
+  \item \textbf{One campaign.} No replicates, seeds, or ablations. Model shares are not normalized. The five-model contrast is not randomized.
+  \item \textbf{Timing noise.} Cross-source CPU drift reaches 2.21\tms{} (Table~\ref{tab:cvr}). Sub-0.1\,s timings sit at 0.01\,s resolution.
+  \item \textbf{Statement identity.} \texttt{same\_theorem} checks the declared theorem and the unit. It is not a full comparison of elaborated statements. Safeguard~L2 would be.
+  \item \textbf{Pair selection.} We chose one pair per island and report all 12 we ran, including the failure. Other pairs could give other ratios.
+  \item \textbf{Generality.} All units are finite combinatorial instances checked by one Lean release. GMP-backed kernel arithmetic and the import floors are specific to Lean~4.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion and Reproducibility Artifact Checklist}
+\label{sec:conclusion}
+
+Evolution makes valid Lean certificates cheaper, and the gains follow a clear shape. Most CPU-seconds go in the first 50 epochs. The best speedup then grows as a weak power law ($\alpha=0.22$--$0.53$) until it stops. On the longest run, the last 96.0\% of snapshot evaluations bought nothing. Rotating solvers every 20--50 epochs spends evaluations where they still pay. New solvers reached their best about an order of magnitude sooner than the first batch did.
+
+On identical theorems, re-timed on pinned cores, the gains are real but modest: 1.03\tms--41.53\tms{} CPU, geometric mean 3.02\tms, one timeout removed, and two trust bases reduced. They are far smaller than the island ratios, and we have said why.
+
+Evolution found no new mathematics. It found systems proof engineering: circulant column derivation, fold chunking, guarded lanes, stable radix deals, interference coloring, and import floors. Each is old in computer science and useful inside a kernel.
+
+When the cost terms bottomed out, one model's agents found the last term to cut: the statement. A 34-byte proof of $p\to p$ took every island and every graduation slot, and passed every gate we had deployed. The audit that excluded our own best-looking pair at the snapshot is still the most important artifact in this paper. The incident shows it has to run inside the loop.
+
+\paragraph{Artifact checklist.}
+\begin{itemize}
+  \item[$\checkmark$] \texttt{evolution\_export.json}: current export of \texttt{eval\_ledger.sqlite}, with run metadata, per-model evaluation and pass counts, 35 graduation rows, 35 island curves (547 records with timestamps), per-island statistics, and 31 code excerpts.
+  \item[$\checkmark$] The 25-solver snapshot export of 2026-12-09 (\texttt{evolution\_snapshot\_25.json}): 25 graduation rows and 279 records. Its records match the current export field for field, except for summary truncation.
+  \item[$\checkmark$] \texttt{repro\_results.json}: 12 re-timed pairs with \texttt{rc}, user CPU, wall time, peak RSS, bytes, SHA-256, axioms, forbidden tokens, and \texttt{same\_theorem}.
+  \item[$\checkmark$] \texttt{kernel\_evaluator.py} (oracle), \texttt{evolution\_loop.py} (Eq.~\ref{eq:fitness} and Eq.~\ref{eq:ucb}), and \texttt{batch\_scheduler.py} (rotation, graduation audit, reaper).
+  \item[$\checkmark$] Equation~\eqref{eq:fitness} reproduces all 547 stored record fitnesses.
+  \item[$\checkmark$] SHA-256 prefixes for all 22 strict files (Table~\ref{tab:prov}); full digests are in \texttt{repro\_results.json}.
+  \item[$\checkmark$] \texttt{build.py}: generates every table and excerpt from the JSON files, re-checks the \pid{36259} cover and the \pid{36148} table in Python, and asserts every incident number quoted in the prose.
+  \item[$\checkmark$] Statement-identity criterion stated, with its one offline failure and its one live miss reported.
+  \item[$\square$] Not included: Lean sources of all 38,349 programs (archived per program on the host), hub statements, the governor's source, and timestamps for programs that set no record.
+  \item[$\square$] Not done: replicate campaigns, transfer-channel ablations, per-model normalization, and an implementation of Safeguard~L2.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

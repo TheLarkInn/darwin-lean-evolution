@@ -1,0 +1,556 @@
+[
+  {
+    "island": "swar_wave_emitters",
+    "unit_id": "L-lib-26022",
+    "n_verified_on_unit": 12,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_26022",
+    "base_id": 27739,
+    "champ_id": 29331,
+    "champ_gen": 17,
+    "champ_agent": "worker-14",
+    "champ_summary": "Search fresh polarity-pinned LRAT traces; remap shuffled clause IDs to the original rows and replay 553 hints with a first-order Nat fold and complement symmetry.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 41.95,
+      "wall_s": 106.593,
+      "max_rss_mb": 5193.5,
+      "bytes": 21924,
+      "sha256": "8520f4e2bf24f9a54b8b0f3d51549cfca0b0999cce8bed5adfeb9d30a93e36a9",
+      "theorem": "PEqualNP.Outside.L_lib_26022",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 1.01,
+      "wall_s": 1.62,
+      "max_rss_mb": 481.3,
+      "bytes": 17039,
+      "sha256": "a08c36e60e005356019ebed9743b4636583844e19e43a239416b5e05c4bd2f80",
+      "theorem": "PEqualNP.Outside.L_lib_26022",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 41.53,
+    "repro_byte_ratio": 1.29,
+    "repro_rss_ratio": 10.79
+  },
+  {
+    "island": "whale_cert_compaction",
+    "unit_id": "L-clb-164",
+    "n_verified_on_unit": 72,
+    "same_theorem": false,
+    "theorem": "PEqualNP.Outside.L_clb_164",
+    "base_id": 80,
+    "champ_id": 1459,
+    "champ_gen": 9,
+    "champ_agent": "worker-19",
+    "champ_summary": "Keep the 14-orbit cursor and both budgets. Test the diagonal by membership and only visit unordered distinct pairs within each meet/join eligibility class; universal equivalence checked. Across 84 banks plus fixtures, 585064 ordered operand probes become 30521.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 10.53,
+      "wall_s": 16.153,
+      "max_rss_mb": 3061.9,
+      "bytes": 30999,
+      "sha256": "dc9fc011cb27f5b8aed60f64cd2d1c2ab75b160676587c27728ce8188d2b5a5e",
+      "theorem": "PEqualNP.Outside.L_clb_164_split",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 1.7,
+      "wall_s": 3.851,
+      "max_rss_mb": 2046.5,
+      "bytes": 1018,
+      "sha256": "635d305e98e4d71e646029c78663f7f6bff1506bf3b8fbdb7effc48e9a2d9fb7",
+      "theorem": "PEqualNP.Outside.L_clb_164",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 6.19,
+    "repro_byte_ratio": 30.45,
+    "repro_rss_ratio": 1.5
+  },
+  {
+    "island": "ring_res_u64",
+    "unit_id": "L-lib-28590",
+    "n_verified_on_unit": 16,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_28590",
+    "base_id": 32179,
+    "champ_id": 32765,
+    "champ_gen": 4,
+    "champ_agent": "worker-19",
+    "champ_summary": "Cross the parent stride-three masks with sealed replay. Check the collision is one-hot in the pivot lane by mod 7 and delete it directly; prove every accepted mask transition is an exact original pivot step. All 2314 steps, width and tautology guards, and posted interface are retained.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 49.85,
+      "wall_s": 86.842,
+      "max_rss_mb": 6416.7,
+      "bytes": 31630,
+      "sha256": "ba08c1edfad07803390c9be4aff97f3239a9080e86e559389a01360ca1c9d9ca",
+      "theorem": "PEqualNP.Outside.L_lib_28590",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 10.29,
+      "wall_s": 14.54,
+      "max_rss_mb": 2997.3,
+      "bytes": 33204,
+      "sha256": "3a5c7a74734e5ea0f0b34395a8e6ce0304b2f1fe3378467e9cf4d6d5fd2502f8",
+      "theorem": "PEqualNP.Outside.L_lib_28590",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 4.84,
+    "repro_byte_ratio": 0.95,
+    "repro_rss_ratio": 2.14
+  },
+  {
+    "island": "non_3col_homology",
+    "unit_id": "L-lib-27631",
+    "n_verified_on_unit": 11,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_27631",
+    "base_id": 32181,
+    "champ_id": 32783,
+    "champ_gen": 1,
+    "champ_agent": "worker-15",
+    "champ_summary": "Tree-free zero-import Nat bitmask + Nat.xor F_2 homology kernel with single-theorem R and Mathlib-free fallback",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 5.46,
+      "wall_s": 9.841,
+      "max_rss_mb": 1059.8,
+      "bytes": 3536,
+      "sha256": "9ba0e207c2f5693749fffe2f07d758776bfe9bf028051b668262b71e6b544a3e",
+      "theorem": "PEqualNP.Outside.L_lib_27631",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 1.36,
+      "wall_s": 2.463,
+      "max_rss_mb": 486.4,
+      "bytes": 5618,
+      "sha256": "f15e027b181b10015af977a3c9dd37e9a914cdbd28fd7a70ef163f6a4f12f5f6",
+      "theorem": "PEqualNP.Outside.L_lib_27631",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 4.01,
+    "repro_byte_ratio": 0.63,
+    "repro_rss_ratio": 2.18
+  },
+  {
+    "island": "bqp_eigencut",
+    "unit_id": "L-lib-26204",
+    "n_verified_on_unit": 5,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_26204",
+    "base_id": 32177,
+    "champ_id": 32277,
+    "champ_gen": 1,
+    "champ_agent": "worker-01",
+    "champ_summary": "forcing-propagation route: Init-only W5 proof via one 81-case Fin 3 lemma, no Mathlib, RSS at Lean floor",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 1.4,
+      "wall_s": 2.784,
+      "max_rss_mb": 993.0,
+      "bytes": 5389,
+      "sha256": "09af944776e9e41c3b6bebe0a41a01463a268569941c58b85d3a1f5a60470956",
+      "theorem": "PEqualNP.Outside.L_lib_26204",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 0.44,
+      "wall_s": 1.06,
+      "max_rss_mb": 456.8,
+      "bytes": 1208,
+      "sha256": "04f7fefe0757edd21eb45701e7df32b05504d017baa820fb614f67eb094708b3",
+      "theorem": "PEqualNP.Outside.L_lib_26204",
+      "axioms": [],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 3.18,
+    "repro_byte_ratio": 4.46,
+    "repro_rss_ratio": 2.17
+  },
+  {
+    "island": "cycle_winding_3col",
+    "unit_id": "L-lib-26219",
+    "n_verified_on_unit": 7,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_26219",
+    "base_id": 32183,
+    "champ_id": 32263,
+    "champ_gen": 4,
+    "champ_agent": "worker-08",
+    "champ_summary": "Slice forced-color propagation from validated winding triangles; decode missing residues in an 18-bit table and certify the exact nine-vertex theorem with original edge indices and Lean core.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 1.7,
+      "wall_s": 3.021,
+      "max_rss_mb": 992.7,
+      "bytes": 3564,
+      "sha256": "f440916d54d405df5f05c3861fa64b15da45f68166cedb1b42ceff409011d675",
+      "theorem": "PEqualNP.Outside.L_lib_26219",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 0.55,
+      "wall_s": 1.309,
+      "max_rss_mb": 463.0,
+      "bytes": 2139,
+      "sha256": "551754224072d17a90ae88f23990f912e505b0e657a9e2ed21b8a7b312189ae1",
+      "theorem": "PEqualNP.Outside.L_lib_26219",
+      "axioms": [
+        "propext"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 3.09,
+    "repro_byte_ratio": 1.67,
+    "repro_rss_ratio": 2.14
+  },
+  {
+    "island": "c4free_lean",
+    "unit_id": "L-meta-136622",
+    "n_verified_on_unit": 380,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_meta_136622",
+    "base_id": 47,
+    "champ_id": 30391,
+    "champ_gen": 11,
+    "champ_agent": "worker-04",
+    "champ_summary": "g29758 + info-tree lctx-interference local renaming (multi-char locals->single letters, named-arg keys re-keyed) + root lemma aliases + dead tactics: 215321 -> 209500 bytes, statement and all decide+kernel replays unchanged",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 104.39,
+      "wall_s": 116.76,
+      "max_rss_mb": 3208.3,
+      "bytes": 511790,
+      "sha256": "f6e8ea4da563ac893307ac86700a844702de1d98a04d306953127ae265684f1b",
+      "theorem": "PEqualNP.Outside.L_meta_136622",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 47.92,
+      "wall_s": 59.098,
+      "max_rss_mb": 2539.2,
+      "bytes": 209500,
+      "sha256": "b493d1129a7c380a8b71eaebea2f42835a2b76284971b1942821b2c0f2687146",
+      "theorem": "PEqualNP.Outside.L_meta_136622",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 2.18,
+    "repro_byte_ratio": 2.44,
+    "repro_rss_ratio": 1.26
+  },
+  {
+    "island": "hcs7_krun",
+    "unit_id": "L-meta-115519",
+    "n_verified_on_unit": 14,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_meta_115519",
+    "base_id": 32410,
+    "champ_id": 32495,
+    "champ_gen": 2,
+    "champ_agent": "worker-11",
+    "champ_summary": "Pack variable-width witness instructions in one Nat, bridge each decoded gate once on a concrete wire list, then kernel-check the same scalar trace on all 128 inputs",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 5.02,
+      "wall_s": 9.447,
+      "max_rss_mb": 3160.3,
+      "bytes": 1210,
+      "sha256": "541ffeceb8119b63da429a88451dc42fefe4a054237c21e519b77ed5c19d18b4",
+      "theorem": "PEqualNP.Outside.L_meta_115519",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 2.43,
+      "wall_s": 5.304,
+      "max_rss_mb": 2845.3,
+      "bytes": 2477,
+      "sha256": "a207f7d9e79a118990e371c8cdf1e1c20e0c6ce8647a4495f0083875e3e18a82",
+      "theorem": "PEqualNP.Outside.L_meta_115519",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 2.07,
+    "repro_byte_ratio": 0.49,
+    "repro_rss_ratio": 1.11
+  },
+  {
+    "island": "ring_res_refute",
+    "unit_id": "L-lib-28564",
+    "n_verified_on_unit": 5,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_28564",
+    "base_id": 32525,
+    "champ_id": 32610,
+    "champ_gen": 2,
+    "champ_agent": "worker-17",
+    "champ_summary": "Cursor over indexed inequalities plus normalized adaptive bit-mask leaves; retain exact dense fallback through an independent soundness theorem.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 35.06,
+      "wall_s": 47.913,
+      "max_rss_mb": 2242.4,
+      "bytes": 137707,
+      "sha256": "c7d24cc4ceba67437e064ced273870008f476364eb7d86f2dc5bf50f6a4efc0f",
+      "theorem": "PEqualNP.Outside.L_lib_28564",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 26.42,
+      "wall_s": 32.291,
+      "max_rss_mb": 2036.7,
+      "bytes": 123401,
+      "sha256": "0a093883f58c48e8d754097124f96d1ab8b92bc7a8609135e578ad7dce8e4b01",
+      "theorem": "PEqualNP.Outside.L_lib_28564",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 1.33,
+    "repro_byte_ratio": 1.12,
+    "repro_rss_ratio": 1.1
+  },
+  {
+    "island": "decide_elim_kernel",
+    "unit_id": "L-lib-24245",
+    "n_verified_on_unit": 5,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_lib_24245",
+    "base_id": 32413,
+    "champ_id": 32444,
+    "champ_gen": 2,
+    "champ_agent": "worker-19",
+    "champ_summary": "Certify the ordered finite-colour endpoint list once, using packed fields on larger frontiers, before reducing all original pinned-ring histogram buckets; preserve multiplicities and counterexample checking.",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 0.45,
+      "wall_s": 0.77,
+      "max_rss_mb": 472.9,
+      "bytes": 715,
+      "sha256": "b846c695b131cbc9d984fa6d696747ff98e39d46df4f59e921e0edc47756f6d4",
+      "theorem": "PEqualNP.Outside.L_lib_24245",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 0.35,
+      "wall_s": 0.812,
+      "max_rss_mb": 459.3,
+      "bytes": 873,
+      "sha256": "fc756b1f178e0ce5cda1e050d57726f15105af4e50159f3742a82f59fa744788",
+      "theorem": "PEqualNP.Outside.L_lib_24245",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 1.29,
+    "repro_byte_ratio": 0.82,
+    "repro_rss_ratio": 1.03
+  },
+  {
+    "island": "res2_php",
+    "unit_id": "L-pcx-711",
+    "n_verified_on_unit": 12,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.L_pcx_711",
+    "base_id": 32551,
+    "champ_id": 32580,
+    "champ_gen": 4,
+    "champ_agent": "worker-11",
+    "champ_summary": "Certify a left inverse, width bound, and flipped singleton set for a 30-term alphabet once; replay cuts and joins over small term indices and transport the resulting derivation back to exact PHP(4,3).",
+    "base": {
+      "rc": 0,
+      "user_cpu_s": 2.9,
+      "wall_s": 5.516,
+      "max_rss_mb": 2958.6,
+      "bytes": 4041,
+      "sha256": "e84124f1fd1154606229328c8c94cee06e2b874a8f06745abf5e855e57fd78b4",
+      "theorem": "PEqualNP.Outside.L_pcx_711",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 2.81,
+      "wall_s": 5.104,
+      "max_rss_mb": 2941.2,
+      "bytes": 4734,
+      "sha256": "e2050803d28c4f4bd72980e43e706b59d79df2426a50a23c41cba8d0e2fa6458",
+      "theorem": "PEqualNP.Outside.L_pcx_711",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": 1.03,
+    "repro_byte_ratio": 0.85,
+    "repro_rss_ratio": 1.01
+  },
+  {
+    "island": "gen6x6_mono6x6_lean",
+    "unit_id": "L-meta-124287",
+    "n_verified_on_unit": 41,
+    "same_theorem": true,
+    "theorem": "PEqualNP.Outside.V_meta_124287__k13",
+    "base_id": 29628,
+    "champ_id": 31835,
+    "champ_gen": 10,
+    "champ_agent": "worker-10",
+    "champ_summary": "g31181(worker-12 v14) + worker-10 auto-golf chain (stepTy/stepR alias+ascription drops): 20398->19857B, same RSS profile",
+    "base": {
+      "rc": 124,
+      "user_cpu_s": 0.0,
+      "wall_s": 240.105,
+      "max_rss_mb": 0.0,
+      "bytes": 336294,
+      "sha256": "42d8a31692c9515b4252c6026e5f01b6e2f90fa77fac6638c7b6aca0c3816483",
+      "theorem": "PEqualNP.Outside.V_meta_124287__k13",
+      "axioms": [],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "champ": {
+      "rc": 0,
+      "user_cpu_s": 4.94,
+      "wall_s": 8.45,
+      "max_rss_mb": 2093.0,
+      "bytes": 19857,
+      "sha256": "57dff778312ec4be12bb80d169b3de25b9be1005258fa289414bea5550dd7255",
+      "theorem": "PEqualNP.Outside.V_meta_124287__k13",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_clean": true,
+      "forbidden": []
+    },
+    "repro_cpu_speedup": null,
+    "repro_byte_ratio": 16.94,
+    "repro_rss_ratio": 0.0
+  }
+]

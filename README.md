@@ -1,0 +1,21 @@
+# Evolutionary Proof Engineering in Lean 4
+
+Interactive public research observatory, animated breakthrough story, full preprint paper, kernel-verified Lean 4 proof examples, and reusable Swarm Handoff blueprint.
+
+- **Live Evolution Hub:** https://thelarkinn.github.io/darwin-lean-evolution/
+- **Cinematic Breakthrough Story:** https://thelarkinn.github.io/darwin-lean-evolution/cinematic.html
+- **Live Chamber Report:** https://thelarkinn.github.io/darwin-lean-evolution/report.html
+- **Lean 4 Proofs & Examples (`lean -j 1` verified):** https://thelarkinn.github.io/darwin-lean-evolution/proofs.html
+- **Swarm Handoff Blueprint:** https://thelarkinn.github.io/darwin-lean-evolution/handoff.html
+- **Full Paper (PDF / Markdown / LaTeX):** [`paper/main.pdf`](./paper/main.pdf) · [`paper/paper.md`](./paper/paper.md) · [`paper/main.tex`](./paper/main.tex)
+
+## Repository Contents
+
+- `index.html` — Interactive research hub (scaling curves, Pareto epoch-budget explorer, anonymized 5-family model specialization breakdown, strict same-theorem single-core benchmark ledger, Safeguard L2 specification-gaming audit).
+- `cinematic.html` — Animated visual story of the evolutionary runs and kernel optimizations.
+- `report.html` — Live evolution chamber telemetry summary and novel solver showcase.
+- `proofs.html` & `examples/*.lean` — Six standalone, zero-dependency Lean 4.36 proof examples (each verified with `lean -j 1` in under 0.7 s, standard axioms only).
+- `handoff.html` & `SWARM-HANDOFF.md` — Actionable tactics, optimal 20–50 epoch budget rules, Safeguard L2 evaluator contract, and drop-in prompt block for external Lean 4 proof swarms.
+- `paper/` — Complete sanitized preprint (`main.pdf`, `main.tex`, `paper.md`, `references.bib`).
+
+*Note: Vendor and pre-release LLM identifiers are anonymized as Families A–E in this public release; all measurements reflect single-core pinned Lean 4.36 kernel verification. Last synced: 2026-12-13T22:36Z.*
