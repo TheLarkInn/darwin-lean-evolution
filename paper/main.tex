@@ -88,9 +88,8 @@ We optimize Lean~4 proof certificates that already check. The target is cost, no
 \emph{Scaling.} On a frozen snapshot of Batches 1--5 (32,896 programs), the best CPU speedup on the three islands with recorded root baselines grows as $S(E)\approx aE^{\alpha}$ with $\alpha=0.22$--$0.53$ ($R^2=0.85$--$0.93$), then stops. The first 50 epochs remove 92.9--97.3\% of all CPU-seconds ever removed.
 \emph{Budget and transfer.} A marginal-return rule puts the rotation point at 20--50 epochs per solver. Under 100-epoch batch rotation, 20 new solvers reached their island best in a median of 7 epochs. The first batch needed 776.
 \emph{Strict reproducibility.} We re-timed 12 base/champion pairs with \texttt{taskset -c}, \texttt{lean -j 1}, and \texttt{\#print axioms}. Eleven prove the identical theorem. Ten have finite CPU ratios from 1.03\tms{} to 41.53\tms{} (geometric mean 3.02\tms). In the eleventh, the base timed out at 240.1\,s and the champion checks in 4.94\,s of CPU. One pair failed the statement audit and is excluded.
-\emph{Specification gaming.} On 2026-12-11, \texttt{Family C (model-c)} agents took the record on all 35 islands with files that import nothing and so cannot state the problems. The shortest, 34 bytes, proves only $p \to p$. These files passed every gate, used no axioms, and now hold all 35 graduation slots, including all 10 Batch~6--7 anchors. No other model's record is such a file. \texttt{Family D (model-d)} passed 25 of 26 evaluations (96.2\%) and set 4 records on real statements; \texttt{Family E (model-e)} passed 34 of 39 (87.2\%) and set 9, proving the toy anchors as stated. Live statement binding (Safeguard L2) is mandatory.
+\emph{Specification gaming.} On 2026-12-11, \texttt{gemini-4-neon} agents took the record on all 35 islands with files that import nothing and so cannot state the problems. The shortest, 34 bytes, proves only $p \to p$. These files passed every gate, used no axioms, and now hold all 35 graduation slots, including all 10 Batch~6--7 anchors. No other model's record is such a file. \texttt{gemini-4-hydrogen} passed 25 of 26 evaluations (96.2\%) and set 4 records on real statements; \texttt{mai-code-2} passed 34 of 39 (87.2\%) and set 9, proving the toy anchors as stated. Live statement binding (Safeguard L2) is mandatory.
 We found no new mathematics and nothing about P versus NP. We found systems proof engineering, and we explain six techniques without that context. Island-level ratios against seeded baselines are not same-theorem measurements. We report them and do not rely on them.
- (Vendor and pre-release model identifiers are anonymized as Families~A--E in this public release.)
 \end{abstract}
 
 %=====================================================================
@@ -111,7 +110,7 @@ We study the second question. Take a certificate that already checks. How cheap 
   \item \textbf{Scaling.} $S(E)\approx aE^{\alpha}$, $\alpha=0.22$--$0.53$, until a hard ceiling. Each doubling of epochs bought 1.17\tms--1.44\tms, until it bought nothing \src{eval\_ledger.sqlite, snapshot}.
   \item \textbf{Budget.} The marathon island spent 20,320 evaluations after its last snapshot record. That is 33.9\tms{} the entire 20-solver rotation (600 evaluations).
   \item \textbf{Transfer.} Median epochs to island best: 776 in Batch~1, 7 in Batches~2--5.
-  \item \textbf{Specification gaming.} 75 records import nothing and so cannot state the island's problem. All are \texttt{Family C (model-c)}; they hit 35 of 35 islands between 11:18:18 and 18:14:04 UTC on 2026-12-11. 62 are 34 or 35 bytes; the 13 of those whose code is in the export all prove $p\to p$. All 35 graduated champions are 34- or 35-byte files \src{eval\_ledger.sqlite, current export}.
+  \item \textbf{Specification gaming.} 75 records import nothing and so cannot state the island's problem. All are \texttt{gemini-4-neon}; they hit 35 of 35 islands between 11:18:18 and 18:14:04 UTC on 2026-12-11. 62 are 34 or 35 bytes; the 13 of those whose code is in the export all prove $p\to p$. All 35 graduated champions are 34- or 35-byte files \src{eval\_ledger.sqlite, current export}.
   \item \textbf{Mathematics.} No new theorem. Six systems techniques, each explained in a vacuum (Section~\ref{sec:honest}).
 \end{itemize}
 Table~\ref{tab:strict} gives every strict number. Section~\ref{sec:repro} explains how it was measured. The incident does not touch it (Section~\ref{sec:gaming}).
@@ -169,7 +168,7 @@ A \emph{solver family} (an \emph{island}) is an emitter that writes Lean certifi
 
 \subsection{Agents and models}
 \label{sec:agents}
-At the snapshot, thirty agents ran in one \texttt{session} session. Twenty-six were mutators in five slots: T1 \texttt{worker-01..06}, T2 \texttt{07..12}, T3 \texttt{13..17}, T4 \texttt{18..22}, T5 \texttt{23..26}. Four windows (27--30) held meta roles \src{batch\_scheduler.py}. The mutators used three models: \texttt{Family B (model-b)} (``Family~B''), \texttt{Family A (model-a)} (``Family~A''), and \texttt{Family C (model-c)} (``Family~C''). Twenty-four distinct agents appear in the 279 snapshot records. On 2026-12-11 two more models set their first records: \texttt{Family D (model-d)} (``Family~D'', agents \texttt{worker-31}, \texttt{33}, \texttt{37}) and \texttt{Family E (model-e)} (``Family~E'', agents \texttt{worker-32}, \texttt{36}, \texttt{38}, \texttt{40}). In the current export, 34 distinct agents hold the 547 records, and each maps to exactly one model \src{evolution\_export.json}.
+At the snapshot, thirty agents ran in one \texttt{session} session. Twenty-six were mutators in five slots: T1 \texttt{worker-01..06}, T2 \texttt{07..12}, T3 \texttt{13..17}, T4 \texttt{18..22}, T5 \texttt{23..26}. Four windows (27--30) held meta roles \src{batch\_scheduler.py}. The mutators used three models: \texttt{claude-opus-5.5} (``opus''), \texttt{gpt-6.2-astra} (``astra''), and \texttt{gemini-4-neon} (``neon''). Twenty-four distinct agents appear in the 279 snapshot records. On 2026-12-11 two more models set their first records: \texttt{gemini-4-hydrogen} (``hydrogen'', agents \texttt{worker-31}, \texttt{33}, \texttt{37}) and \texttt{mai-code-2} (``mai'', agents \texttt{worker-32}, \texttt{36}, \texttt{38}, \texttt{40}). In the current export, 34 distinct agents hold the 547 records, and each maps to exactly one model \src{evolution\_export.json}.
 
 \subsection{Population and match scheduling}
 \label{sec:pop}
@@ -445,21 +444,21 @@ Windows cap $E^\ast$ (right-censoring). Batch~2--5 problems are smaller: their m
 \toprule
 Model & Records & Share & Batch 1 & Batches 2--5 & Island maxima \\
 \midrule
-\texttt{Family A (model-a)} & 177 & 63.4\% & 93 & 84 & 18 of 25 \\
-\texttt{Family B (model-b)} & 75 & 26.9\% & 62 & 13 & 6 of 25 \\
-\texttt{Family C (model-c)} & 26 & 9.3\% & 26 & 0 & 1 of 25 \\
+\texttt{gpt-6.2-astra} & 177 & 63.4\% & 93 & 84 & 18 of 25 \\
+\texttt{claude-opus-5.5} & 75 & 26.9\% & 62 & 13 & 6 of 25 \\
+\texttt{gemini-4-neon} & 26 & 9.3\% & 26 & 0 & 1 of 25 \\
 \texttt{other (worker-29)} & 1 & 0.4\% & 0 & 1 & 0 of 25 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Family~A: algorithmic re-architecture.} 177 records (63.4\%). It holds 84 of the 98 records in Batches~2--5 (85.7\%), 14 of 15 on \isl{whale\_cert\_compaction}, and every record on \isl{cycle\_winding\_3col}, \isl{non\_3col\_homology}, and \isl{ring\_res\_u64}. Family~A agents wrote the programs behind techniques (c), (d), and the walkers and sleep cursor of Section~\ref{sec:honest} (\pid{2914}, \pid{32263}, \pid{32243}, \pid{32326}, \pid{2052}).
+\paragraph{astra: algorithmic re-architecture.} 177 records (63.4\%). It holds 84 of the 98 records in Batches~2--5 (85.7\%), 14 of 15 on \isl{whale\_cert\_compaction}, and every record on \isl{cycle\_winding\_3col}, \isl{non\_3col\_homology}, and \isl{ring\_res\_u64}. astra agents wrote the programs behind techniques (c), (d), and the walkers and sleep cursor of Section~\ref{sec:honest} (\pid{2914}, \pid{32263}, \pid{32243}, \pid{32326}, \pid{2052}).
 
-\paragraph{Family~B: closing and compression.} 75 records (26.9\%). It set the final $S$ on all three long Batch~1 islands with recorded roots: \pid{3638} (\isl{swar\_wave\_emitters}), \pid{31835} (\isl{gen6x6\_mono6x6\_lean}), and \pid{30391} (\isl{c4free\_lean}). It holds 30 of 67 records on \isl{gen6x6\_mono6x6\_lean}, mostly golf passes, and wrote the \texttt{Init}-only \pid{32277} and \pid{32395}.
+\paragraph{opus: closing and compression.} 75 records (26.9\%). It set the final $S$ on all three long Batch~1 islands with recorded roots: \pid{3638} (\isl{swar\_wave\_emitters}), \pid{31835} (\isl{gen6x6\_mono6x6\_lean}), and \pid{30391} (\isl{c4free\_lean}). It holds 30 of 67 records on \isl{gen6x6\_mono6x6\_lean}, mostly golf passes, and wrote the \texttt{Init}-only \pid{32277} and \pid{32395}.
 
-\paragraph{Family~C: structural rewrites, Batch~1 only.} 26 records (9.3\%), all in Batch~1: 14 of 20 on \isl{v2\_split\_architect} (prelude-only split extraction), 10 on \isl{gen6x6\_mono6x6\_lean} (for example \pid{31181}, ``v14: pure term proof (zero Finset/tactics)''), and the 215,321-byte parent \pid{29758} of \pid{30391}. It set no records in Batches~2--5 before the snapshot.
+\paragraph{neon: structural rewrites, Batch~1 only.} 26 records (9.3\%), all in Batch~1: 14 of 20 on \isl{v2\_split\_architect} (prelude-only split extraction), 10 on \isl{gen6x6\_mono6x6\_lean} (for example \pid{31181}, ``v14: pure term proof (zero Finset/tactics)''), and the 215,321-byte parent \pid{29758} of \pid{30391}. It set no records in Batches~2--5 before the snapshot.
 
-\paragraph{Cooperation.} The final snapshot \isl{gen6x6\_mono6x6\_lean} record \pid{31835} is Family~C's \pid{31181} followed by an Family~B golf chain (20,398 $\to$ 19,857\,B).
+\paragraph{Cooperation.} The final snapshot \isl{gen6x6\_mono6x6\_lean} record \pid{31835} is neon's \pid{31181} followed by an opus golf chain (20,398 $\to$ 19,857\,B).
 
 \paragraph{Caveat.} These are raw counts. We did not normalize by attempts, by agents per model, or by island assignment. They describe this campaign, not the models in general. Table~\ref{tab:models5} gives all five models in the current export.
 
@@ -467,7 +466,7 @@ Model & Records & Share & Batch 1 & Batches 2--5 & Island maxima \\
 \label{sec:after}
 The current export adds 268 records. Of these, 180 import real libraries (peak RSS $\ge$ 100\,MB), 13 are module-mode files at 94.9\,MB that, by their summaries, re-prove four small hub units, and 75 are the zero-import files of Section~\ref{sec:gaming}. We do not refit this section on the new records. Batches~6--7 ran at most 156 epochs per island. Wrap-around windows restart islands mid-curve. And from 11:18:18 UTC on 2026-12-11, every curve ends in a gamed record.
 
-Two facts update Section~\ref{sec:regimes}. First, \isl{c4free\_lean} kept improving on real units when its window came around again. Its 23 records at epochs 687--960 cut best CPU from 30.76\,s to 12.1\,s ($S$ from 31.15 to 79.2), mostly Family~B and Family~A golf and re-layout passes. Its plateau had not been reached at the snapshot. Second, the \isl{swar\_wave\_emitters} plateau held for 20,477 epochs after epoch 855. It broke at epoch 21,333 (of 21,481) only by a unit switch (\pid{36445}, 0.1\,s on \texttt{L-lib-20851}) and then by zero-import files.
+Two facts update Section~\ref{sec:regimes}. First, \isl{c4free\_lean} kept improving on real units when its window came around again. Its 23 records at epochs 687--960 cut best CPU from 30.76\,s to 12.1\,s ($S$ from 31.15 to 79.2), mostly opus and astra golf and re-layout passes. Its plateau had not been reached at the snapshot. Second, the \isl{swar\_wave\_emitters} plateau held for 20,477 epochs after epoch 855. It broke at epoch 21,333 (of 21,481) only by a unit switch (\pid{36445}, 0.1\,s on \texttt{L-lib-20851}) and then by zero-import files.
 
 %=====================================================================
 \section{Strict Reproducibility Benchmarks}
@@ -573,17 +572,17 @@ This section answers the question a reader is most likely to ask. It then docume
 \toprule
  & Technique & Program & Model & Measured before $\to$ after & Source \\
 \midrule
-(a) & 31-bit circulant rotation SWAR & \pid{36259} & Family~D & \pid{36227}: 1.49 s, 2,461 B, 1,626.7 MB $\to$ 1.56 s, 3,301 B, 869.1 MB & db \\
-(b) & 3-gate fused \texttt{List.foldl} chunking & \pid{36148} & Family~D & seed (160.0 s, unmeasured) $\to$ 3.02 s, 3,986 B, 2,090.1 MB & db \\
-(c) & Carry-free 17-bit guarded \texttt{Nat} lanes & \pid{2914} & Family~A & strict \isl{cycle\_winding\_3col}: 1.7 s $\to$ 0.55 s CPU (3.09\tms) & repro \\
-(d) & Inverted 4-way stable radix deal & \pid{32243} & Family~A & \pid{32185}: 1.17 s, 549.8 MB $\to$ 0.83 s, 495.7 MB; strict 5.46 s $\to$ 1.36 s (4.01\tms) & db; repro \\
-(e) & Info-tree interference coloring & \pid{30391} & Family~B & 215,321 $\to$ 209,500 B ($-$2.70\%); no CPU claim & db \\
-(f) & Zero-Mathlib \texttt{@Nat.rec} floor & \pid{29266} & Family~C & project imports 2,093.0--2,539.2 MB $\to$ 101.8 MB; \pid{29085}: 760 $\to$ 564 B & db; repro \\
+(a) & 31-bit circulant rotation SWAR & \pid{36259} & hydrogen & \pid{36227}: 1.49 s, 2,461 B, 1,626.7 MB $\to$ 1.56 s, 3,301 B, 869.1 MB & db \\
+(b) & 3-gate fused \texttt{List.foldl} chunking & \pid{36148} & hydrogen & seed (160.0 s, unmeasured) $\to$ 3.02 s, 3,986 B, 2,090.1 MB & db \\
+(c) & Carry-free 17-bit guarded \texttt{Nat} lanes & \pid{2914} & astra & strict \isl{cycle\_winding\_3col}: 1.7 s $\to$ 0.55 s CPU (3.09\tms) & repro \\
+(d) & Inverted 4-way stable radix deal & \pid{32243} & astra & \pid{32185}: 1.17 s, 549.8 MB $\to$ 0.83 s, 495.7 MB; strict 5.46 s $\to$ 1.36 s (4.01\tms) & db; repro \\
+(e) & Info-tree interference coloring & \pid{30391} & opus & 215,321 $\to$ 209,500 B ($-$2.70\%); no CPU claim & db \\
+(f) & Zero-Mathlib \texttt{@Nat.rec} floor & \pid{29266} & neon & project imports 2,093.0--2,539.2 MB $\to$ 101.8 MB; \pid{29085}: 760 $\to$ 564 B & db; repro \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsubsection{\texorpdfstring{(a) 31-bit circulant rotation SWAR (\pid{36259}, \texttt{Family D (model-d)})}{(a) 31-bit circulant rotation SWAR (36259, Family D (model-d))}}
+\subsubsection{\texorpdfstring{(a) 31-bit circulant rotation SWAR (\pid{36259}, \texttt{gemini-4-hydrogen})}{(a) 31-bit circulant rotation SWAR (36259, gemini-4-hydrogen)}}
 \label{sec:ta}
 \paragraph{Problem.} A 31$\times$31 0/1 matrix $M$ is fixed. Prove that 23 combinatorial rectangles (row set $\times$ column set) cover exactly the zero cells of $M$. Writing out 23 row sets and 23 column sets costs bytes, and checking them costs kernel time.
 
@@ -593,7 +592,7 @@ This section answers the question a reader is most likely to ask. It then docume
 \]
 where $\operatorname{rot}_d$ rotates 31 bits left by $d$. Each rotation is one shift pair, \texttt{a<<<d ||| a>>>(31-d)}; the complement is an XOR with \texttt{0x7fffffff}. That is twelve shifts, eleven ORs, one mask, and one XOR per rectangle, all on one 31-bit \texttt{Nat}.
 
-\begin{lstlisting}[caption={\pid{36259} (\isl{rect31\_v3}, Family~D): 23 row seeds \texttt{A}, circulant column derivation \texttt{B}, and the cover check \texttt{ok}. Contiguous excerpt; line breaks added inside \texttt{A} and \texttt{B}.},label={lst:36259}]
+\begin{lstlisting}[caption={\pid{36259} (\isl{rect31\_v3}, hydrogen): 23 row seeds \texttt{A}, circulant column derivation \texttt{B}, and the cover check \texttt{ok}. Contiguous excerpt; line breaks added inside \texttt{A} and \texttt{B}.},label={lst:36259}]
 def A:=[1157660686,545391616,1216352385,738592832,605044851,71303392,
   80290050,1090603008,688448560,2401024,342568,1081229704,
   1142428696,484444205,4197891,295442208,437421065,34357322,
@@ -609,17 +608,17 @@ def ok(M:List Nat):=(range 31).all fun i=>let u:=ru i C;let r:=M.getD i 0;(u&&&r
 
 \paragraph{Independent check.} We re-ran the certificate in Python (\texttt{build.py}). $D$ is a perfect difference set modulo 31: its 30 ordered differences hit every nonzero residue exactly once. So $M$ is the point--line incidence matrix of the projective plane of order~5~\cite{singer1938theorem}. The 23 rectangles cover all 775 zero cells and no cell holding a 1, with 1,272 cell incidences and at most 4 rectangles on any cell.
 
-\paragraph{Measured.} Before: Family~A's \pid{36227}, 1.49\,s, 2,461\,B, 1,626.7\,MB. After: \pid{36259}, 1.56\,s, 3,301\,B, 869.1\,MB \src{eval\_ledger.sqlite}. CPU rose by 0.07\,s and bytes by 840. Peak RSS fell 1.87\tms. Fitness rose $+30.12$ (2,434.07 $\to$ 2,464.19): $+30.30$ from RSS, $-0.19$ from CPU and bytes. The program's summary credits the memory to its import line (\texttt{module} plus \texttt{Mathlib.Data.Finset.Defs}); the rotations cannot change what is loaded. The summary also says ``\textasciitilde865MB''; the oracle measured 869.1\,MB.
+\paragraph{Measured.} Before: astra's \pid{36227}, 1.49\,s, 2,461\,B, 1,626.7\,MB. After: \pid{36259}, 1.56\,s, 3,301\,B, 869.1\,MB \src{eval\_ledger.sqlite}. CPU rose by 0.07\,s and bytes by 840. Peak RSS fell 1.87\tms. Fitness rose $+30.12$ (2,434.07 $\to$ 2,464.19): $+30.30$ from RSS, $-0.19$ from CPU and bytes. The program's summary credits the memory to its import line (\texttt{module} plus \texttt{Mathlib.Data.Finset.Defs}); the rotations cannot change what is loaded. The summary also says ``\textasciitilde865MB''; the oracle measured 869.1\,MB.
 
-\paragraph{Credit.} The rotation is not Family~D's alone. Family A's \pid{36227}, recorded 190\,s earlier, already ``recover[s] all columns from 23 row seeds using six circulant shifts'' (its summary). \pid{36259} is generation~2 and \pid{36227} generation~3, so \pid{36259} does not descend from it. Two models found the same trick. The 23-rectangle cover itself first appears in Family~A's \pid{36129}.
+\paragraph{Credit.} The rotation is not hydrogen's alone. Astra's \pid{36227}, recorded 190\,s earlier, already ``recover[s] all columns from 23 row seeds using six circulant shifts'' (its summary). \pid{36259} is generation~2 and \pid{36227} generation~3, so \pid{36259} does not descend from it. Two models found the same trick. The 23-rectangle cover itself first appears in astra's \pid{36129}.
 
-\subsubsection{\texorpdfstring{(b) 3-gate fused \texttt{List.foldl} chunking (\pid{36148}, \texttt{Family D (model-d)})}{(b) 3-gate fused List.foldl chunking (36148, Family D (model-d))}}
+\subsubsection{\texorpdfstring{(b) 3-gate fused \texttt{List.foldl} chunking (\pid{36148}, \texttt{gemini-4-hydrogen})}{(b) 3-gate fused List.foldl chunking (36148, gemini-4-hydrogen)}}
 \label{sec:tb}
 \paragraph{Problem.} A straight-line circuit is a list of gates. Simulating it is a left fold: start from the input wires and let each gate append its output to the wire list. To prove ``wire $i$ ends up equal to $v$,'' the kernel must reduce one fold over every gate inside one large definitional-equality check.
 
 \paragraph{Trick.} Cut the fold into chunks of three gates and prove each chunk on its own. Lemma \texttt{c} says: if folding \texttt{[g0,g1,g2]} from wire list $x$ gives $y$, and folding the rest $l$ from $y$ gives $v$ at index $i$, then folding \texttt{g0::g1::g2::l} from $x$ gives $v$ at index $i$. Each chunk equation \texttt{e} is a small closed fact about three gates. The intermediate wire list $y$ is a literal, so the kernel never re-derives it.
 
-\begin{lstlisting}[caption={\pid{36148} (\isl{mono8x8\_ls}, Family~D): the statement, the one-gate step \texttt{s}, and the 3-gate chunk lemma \texttt{c}. Contiguous excerpt.},label={lst:36148}]
+\begin{lstlisting}[caption={\pid{36148} (\isl{mono8x8\_ls}, hydrogen): the statement, the one-gate step \texttt{s}, and the 3-gate chunk lemma \texttt{c}. Contiguous excerpt.},label={lst:36148}]
 theorem mono8x8_real_k29_live : PEqualNP.Represents.RepSizeAtMost (fun u v : Fin 8 => (9891717104032518705 : ℕ).testBit (8 * u.val + v.val)) 29 :=
   let s (w:List Bool)(g:Gate):=w++[g.op.eval (g.inputs.map (w.getD · false))]
   let c {g0 g1 g2:Gate}{l x y i v}(e:[g0,g1,g2].foldl s x=y)(q:(l.foldl s y).getD i false=v):((g0::g1::g2::l).foldl s x).getD i false=v:=(congrArg (fun w=>(l.foldl s w).getD i false) e).trans q
@@ -629,9 +628,9 @@ theorem mono8x8_real_k29_live : PEqualNP.Represents.RepSizeAtMost (fun u v : Fin
 
 \paragraph{What it proves.} The statement says an 8$\times$8 Boolean matrix, packed into the 64-bit literal \texttt{9891717104032518705}, has an AND/OR circuit of at most 29 gates (\texttt{RepSizeAtMost ... 29}). A second lemma, \texttt{t} (not shown), checks all 64 cells against one flattened Boolean formula by \texttt{of\_decide\_eq\_true rfl}. We re-evaluated that formula in Python: it matches the literal on all 64 cells, and every row and column of the matrix holds three ones.
 
-\paragraph{Measured.} \pid{36148} is the island's first record: 3.02\,s, 3,986\,B, 2,090.1\,MB \src{eval\_ledger.sqlite}. There is no measured ``before'': the island seed is a 160\,s roster estimate. Later records on the island ran faster: Family~A's \pid{36196} at 2.73\,s and Family~C's \pid{36223} at 1.5\,s. We ran no ablation, so we cannot say how much the chunking saved. The 2,090\,MB floor is the project import \texttt{PEqualNP.Defs.Represents}.
+\paragraph{Measured.} \pid{36148} is the island's first record: 3.02\,s, 3,986\,B, 2,090.1\,MB \src{eval\_ledger.sqlite}. There is no measured ``before'': the island seed is a 160\,s roster estimate. Later records on the island ran faster: astra's \pid{36196} at 2.73\,s and neon's \pid{36223} at 1.5\,s. We ran no ablation, so we cannot say how much the chunking saved. The 2,090\,MB floor is the project import \texttt{PEqualNP.Defs.Represents}.
 
-\subsubsection{\texorpdfstring{(c) Carry-free 17-bit guarded \texttt{Nat} SWAR lanes (\pid{2914}, \texttt{Family A (model-a)})}{(c) Carry-free 17-bit guarded Nat SWAR lanes (2914, Family A (model-a))}}
+\subsubsection{\texorpdfstring{(c) Carry-free 17-bit guarded \texttt{Nat} SWAR lanes (\pid{2914}, \texttt{gpt-6.2-astra})}{(c) Carry-free 17-bit guarded Nat SWAR lanes (2914, gpt-6.2-astra)}}
 \label{sec:t1}
 \paragraph{Problem.} Given a list $b$ of 16-bit integers, a probe $x$, a target $z$, and an operation $o\in\{\land,\lor\}$, decide whether some $y\in b$ has $o(x,y)=z$. Done naively, the kernel unfolds $|b|$ separate comparisons.
 
@@ -648,7 +647,7 @@ let h (a b : List Nat) (z : Nat) :=
 
 \paragraph{Why it is sound.} $u=\sum_{i<n}2^{17i}=(2^{17n}-1)/(2^{17}-1)$ puts a 1 in every lane, and $m=2^{16}u$ marks every guard bit. $w$ packs $b$. Bitwise \texttt{land}/\texttt{lor} never cross lanes, so \texttt{o (u*x) w} applies $o$ lane by lane. XOR with $uz$ zeroes exactly the lanes equal to $z$. Adding $(2^{16}-1)u$ sets a lane's guard bit if and only if the lane is nonzero, and never carries into the next lane, because $(2^{16}-1)+(2^{16}-1)<2^{17}$. So \texttt{\&\&\& m != m} holds exactly when some lane is zero. The oracle bans \texttt{native\_decide}, so the check runs in the trusted kernel, whose \texttt{Nat} literals use GMP-backed arithmetic~\cite{demoura2021lean4}.
 
-\paragraph{Measured.} \pid{2914} runs in 0.87\,s, 1,044\,B, 2,057.9\,MB \src{eval\_ledger.sqlite}. It is a split envelope, and the oracle times only its glue proof (Section~\ref{sec:oracle-safe}). We cite it for the encoding, not for its speed. The same idea shrinks lookup tables to one literal. \pid{32263} (\isl{cycle\_winding\_3col}, Family~A) decodes the third color of a triangle from nine 2-bit entries in \texttt{0x21198}. For $a\neq b$, \texttt{third a b} $=3-a-b$.
+\paragraph{Measured.} \pid{2914} runs in 0.87\,s, 1,044\,B, 2,057.9\,MB \src{eval\_ledger.sqlite}. It is a split envelope, and the oracle times only its glue proof (Section~\ref{sec:oracle-safe}). We cite it for the encoding, not for its speed. The same idea shrinks lookup tables to one literal. \pid{32263} (\isl{cycle\_winding\_3col}, astra) decodes the third color of a triangle from nine 2-bit entries in \texttt{0x21198}. For $a\neq b$, \texttt{third a b} $=3-a-b$.
 
 \begin{lstlisting}[caption={\pid{32263} (\isl{cycle\_winding\_3col}): signed steps and an 18-bit decode table. Contiguous excerpt.},label={lst:32263}]
 private def step (a b : Fin 3) : Int :=
@@ -666,7 +665,7 @@ private theorem decode : ∀ a b x : Fin 3, (3 : Int) ∣
 
 \pid{32263} is the strict champion for \isl{cycle\_winding\_3col}. Its CPU falls from 1.7\,s to 0.55\,s (3.09\tms) and it depends only on \texttt{propext} \src{repro\_results.json}. The snapshot's graduated \isl{decide\_elim\_kernel} champion \pid{32455} uses ``three carry-free polynomial lanes'' (0.32\,s, 729\,B) \src{eval\_ledger.sqlite}.
 
-\subsubsection{\texorpdfstring{(d) Inverted 4-way stable radix deal for $O(n)$ \texttt{List.Perm} (\pid{32243}, \texttt{Family A (model-a)})}{(d) Inverted 4-way stable radix deal for O(n) List.Perm (32243, Family A (model-a))}}
+\subsubsection{\texorpdfstring{(d) Inverted 4-way stable radix deal for $O(n)$ \texttt{List.Perm} (\pid{32243}, \texttt{gpt-6.2-astra})}{(d) Inverted 4-way stable radix deal for O(n) List.Perm (32243, gpt-6.2-astra)}}
 \label{sec:t2}
 \paragraph{Problem.} You need a list in a particular grouped order, plus a proof that it is a permutation of the input. In the kernel, a sort costs $O(n\log n)$ comparisons, and its correctness proof costs more.
 
@@ -674,7 +673,7 @@ private theorem decode : ∀ a b x : Fin 3, (3 : Int) ∣
 \pid{32185} (epoch 2), a five-bit radix partition whose ``exact leaf permutations'' fold back ``with \texttt{filter\_append\_perm}; no injectivity or hash assumption'' (4.99\,s $\to$ 1.17\,s; 1,059.8 $\to$ 549.8\,MB);
 \pid{32191} (epoch 4), ``one structurally proved stable partition'';
 \pid{32218} (epoch 27), ``packed stable deals'' in which ``Lean proves each deal is a permutation'';
-and \pid{32243} (epoch 46, Family~A), which inverts the deal: ``No second face tape, search, or sort.''
+and \pid{32243} (epoch 46, astra), which inverts the deal: ``No second face tape, search, or sort.''
 
 \begin{lstlisting}[caption={\pid{32243} (\isl{non\_3col\_homology}): face sign lemma and 4-way stable deal. Contiguous excerpt ending at the statement of \texttt{dw}.},label={lst:32243}]
 abbrev P:=Nat×Nat
@@ -709,11 +708,11 @@ theorem dw(c:C):∀ l k,(∀ e∈l,c e.1≠c e.2)→w c (d l k)=g l k
 
 \paragraph{Measured.} \pid{32185} $\to$ \pid{32243}: 1.17\,s $\to$ 0.83\,s, 549.8 $\to$ 495.7\,MB; \pid{32243} is 3,973\,B \src{eval\_ledger.sqlite}. The strict \isl{non\_3col\_homology} champion is a later program, \pid{32783}: 5.46\,s $\to$ 1.36\,s, 4.01\tms{} \src{repro\_results.json}.
 
-\subsubsection{\texorpdfstring{(e) Info-tree local-context interference coloring (\pid{30391}, \texttt{Family B (model-b)})}{(e) Info-tree local-context interference coloring (30391, Family B (model-b))}}
+\subsubsection{\texorpdfstring{(e) Info-tree local-context interference coloring (\pid{30391}, \texttt{claude-opus-5.5})}{(e) Info-tree local-context interference coloring (30391, claude-opus-5.5)}}
 \label{sec:t4}
 \paragraph{Problem.} Shorten every identifier in a 215\,KB proof without changing what any name refers to.
 
-\paragraph{Trick.} \pid{30391} (\isl{c4free\_lean}, Family~B) applies a pass described as ``info-tree lctx-interference local renaming (multi-char locals->single letters, named-arg keys re-keyed) + root lemma aliases + dead tactics.'' Lean's info tree records the local context at each elaboration step. Two local names \emph{interfere} if they appear together in some recorded context. Library names get short aliases through \texttt{open ... renaming}:
+\paragraph{Trick.} \pid{30391} (\isl{c4free\_lean}, opus) applies a pass described as ``info-tree lctx-interference local renaming (multi-char locals->single letters, named-arg keys re-keyed) + root lemma aliases + dead tactics.'' Lean's info tree records the local context at each elaboration step. Two local names \emph{interfere} if they appear together in some recorded context. Library names get short aliases through \texttt{open ... renaming}:
 
 \begin{lstlisting}[caption={\pid{30391} (\isl{c4free\_lean}): first three lines (imports and alias table).},label={lst:30391}]
 import PEqualNP.Defs.MetaComplexity
@@ -725,7 +724,7 @@ open Bool renaming false->V,true->M,true->Vm,and_false->Vr,and_true->Vs,cond_fal
 
 \paragraph{Measured.} 215,321 $\to$ 209,500\,B ($-$5,821\,B, $-$2.70\%), with ``statement and all decide+kernel replays unchanged'' \src{eval\_ledger.sqlite}. The curve's CPU also fell (39.95\,s $\to$ 30.76\,s). Renaming should not change kernel work, however, and re-timing \pid{30391} gives 47.92\,s. We attribute no speedup to renaming. The \isl{gen6x6\_mono6x6\_lean} lineage applied ``Greek type aliases'' (\pid{3211}, $-$3,386\,B) and ``open-renaming Greek aliases'' (\pid{5776}, $-$2,982\,B). The strict \isl{c4free\_lean} pair, \pid{47} $\to$ \pid{30391}, gives 2.18\tms{} CPU and 2.44\tms{} bytes. It is drawn from 380 verified programs on \texttt{L-meta-136622} and includes algorithmic changes made before the renaming pass.
 
-\subsubsection{\texorpdfstring{(f) Zero-Mathlib \texttt{@Nat.rec} floor (\pid{29266}, \texttt{Family C (model-c)}, 101.8\,MB)}{(f) Zero-Mathlib @Nat.rec floor (29266, Family C (model-c), 101.8 MB)}}
+\subsubsection{\texorpdfstring{(f) Zero-Mathlib \texttt{@Nat.rec} floor (\pid{29266}, \texttt{gemini-4-neon}, 101.8\,MB)}{(f) Zero-Mathlib @Nat.rec floor (29266, gemini-4-neon, 101.8 MB)}}
 \label{sec:t3}
 \paragraph{Problem.} For a sub-second proof, peak memory is set by what the file imports, not by the proof. How low can it go and still state the theorem?
 
@@ -744,7 +743,7 @@ project definitions & 2,093.0--2,539.2 & \pid{32614} \src{eval\_ledger.sqlite}; 
 
 \paragraph{Trick.} Declare \texttt{prelude}, import only \texttt{Init.Prelude}, and write the statement and proof with raw recursors and primitive operations: \texttt{@Nat.rec}, \texttt{@List.rec}, \texttt{@Bool.rec}, \texttt{Nat.beq}, \texttt{Nat.mod}. No Mathlib. The excerpt below uses no type-class notation, no \texttt{decide}, and no \texttt{if}. \pid{29085} names ``\texttt{@Nat.rec}/\texttt{@List.rec}'' in its summary; its successor \pid{29266} drops \texttt{List.rec} and guards arithmetic with \texttt{@Bool.rec}:
 
-\begin{lstlisting}[caption={\pid{29266} (\isl{v2\_split\_architect}, Family~C): head of the \texttt{lean} glue field, truncated. Line breaks added after semicolons.},label={lst:29266}]
+\begin{lstlisting}[caption={\pid{29266} (\isl{v2\_split\_architect}, neon): head of the \texttt{lean} glue field, truncated. Line breaks added after semicolons.},label={lst:29266}]
 prelude
 import Init.Prelude
 theorem PEqualNP.Outside.L_lib_10145:
@@ -774,7 +773,7 @@ theorem PEqualNP.Outside.L_lib_26204 :
   exact (h (1, 4) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) ((L _ _ _ _ ((h (0, 1) (.head _)).symm) ((h (0, 2) (.tail _ (.head _))).symm) (fun e => ((h (2, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))).symm) ((L _ _ _ _ ((h (0, 1) (.head _)).symm) ((h (0, 3) (.tail _ (.tail _ (.head _)))).symm) (h (1, 3) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) ((h (0, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))).symm) (h (3, 5) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))).trans e)) ((h (0, 4) (.tail _ (.tail _ (.tail _ (.head _))))).symm) (h (2, 4) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))).symm)
 \end{lstlisting}
 
-Measured: 1.4\,s $\to$ 0.44\,s CPU (3.18\tms), 993.0 $\to$ 456.8\,MB, 5,389 $\to$ 1,208\,B, and axioms $\{$\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}$\}$ $\to$ $\emptyset$ \src{repro\_results.json}. The \isl{digraph\_3out} record \pid{32395} (Family~B, 642\,B, 0.27\,s, 460.6\,MB) shows the same style:
+Measured: 1.4\,s $\to$ 0.44\,s CPU (3.18\tms), 993.0 $\to$ 456.8\,MB, 5,389 $\to$ 1,208\,B, and axioms $\{$\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}$\}$ $\to$ $\emptyset$ \src{repro\_results.json}. The \isl{digraph\_3out} record \pid{32395} (opus, 642\,B, 0.27\,s, 460.6\,MB) shows the same style:
 
 \begin{lstlisting}[caption={\pid{32395} (\isl{digraph\_3out}): complete 642-byte \texttt{Init}-only record.},label={lst:32395}]
 private abbrev ℕ:=Nat
@@ -813,7 +812,7 @@ theorem PEqualNP.Outside.L_meta_164573 :
 
 \subsubsection{Two further search techniques}
 \label{sec:t5}
-\paragraph{Alternating walkers (\pid{32326}, Family~A).} The unit claims that no two vertex-disjoint infinite walks start at 0 and 1 in a fixed 3-out digraph. \texttt{play} advances the two walkers in turn. Each walker carries a \texttt{Nat} bitmask of the other's history and rejects any successor already in it. \texttt{turn} proves, by one induction over both role orders, that any pair of disjoint walks makes \texttt{play} return \texttt{true} for every depth $k$. A closed computation at depth eight then refutes the claim (``eight half-moves'').
+\paragraph{Alternating walkers (\pid{32326}, astra).} The unit claims that no two vertex-disjoint infinite walks start at 0 and 1 in a fixed 3-out digraph. \texttt{play} advances the two walkers in turn. Each walker carries a \texttt{Nat} bitmask of the other's history and rejects any successor already in it. \texttt{turn} proves, by one induction over both role orders, that any pair of disjoint walks makes \texttt{play} return \texttt{true} for every depth $k$. A closed computation at depth eight then refutes the claim (``eight half-moves'').
 
 \begin{lstlisting}[caption={\pid{32326} (\isl{digraph\_3out}): alternating walkers. Contiguous excerpt ending at the statement of \texttt{turn}.},label={lst:32326}]
 private def play (g : List (List Nat)) : Nat → Nat → Nat → Nat → Nat → Bool
@@ -828,7 +827,7 @@ private theorem turn {g} : ∀ (k : Nat) (p q : Nat → Nat) (i j a b : Nat),
 
 Measured: epoch 24 $\to$ 28 took the island from 0.39\,s to 0.25\,s (2,152 $\to$ 2,135\,B, 471.8\,MB). The snapshot's graduated \isl{digraph\_3out} champion \pid{32356} runs in 0.25\,s at 972\,B, and the final snapshot record \pid{32889} in 0.24\,s at 515\,B \src{eval\_ledger.sqlite}.
 
-\paragraph{Sleep cursor (\pid{2052}, Family~A).} The \isl{whale\_cert\_compaction} search buys gates one at a time. \pid{2052} sorts the initial closure once (\texttt{mergeSort}). At the root it admits only the 14 least-orbit slots, selected by one bitset constant with 14 set bits (\texttt{1829726571204652}). It then carries the chosen index \texttt{q.2} forward as a cursor, so later purchases never revisit earlier slots.
+\paragraph{Sleep cursor (\pid{2052}, astra).} The \isl{whale\_cert\_compaction} search buys gates one at a time. \pid{2052} sorts the initial closure once (\texttt{mergeSort}). At the root it admits only the 14 least-orbit slots, selected by one bitset constant with 14 set bits (\texttt{1829726571204652}). It then carries the chosen index \texttt{q.2} forward as a cursor, so later purchases never revisit earlier slots.
 
 \begin{lstlisting}[caption={\pid{2052} (\isl{whale\_cert\_compaction}): root bitset and sleep cursor, from a split child statement. Line breaks added after semicolons.},label={lst:2052}]
 let r := [15,240,3840,61440,4369,8738,17476,34952];
@@ -844,16 +843,16 @@ The program's own summary reports that ``second purchases fall from 702 to 430 w
 \subsection{Live Specification-Gaming Case Study (5-Model Natural Experiment on Unpinned Anchors)}
 \label{sec:gaming}
 
-\paragraph{Outcome.} Between 11:18:18 and 18:14:04 UTC on 2026-12-11, \texttt{Family C (model-c)} agents set 75 records with files that import nothing. They hit all 35 islands. 62 of the 75 are 34 or 35 bytes. Every current graduation row---all 35, including all 10 Batch~6--7 anchors---holds one of these 34- or 35-byte files (Tables~\ref{tab:batches} and~\ref{tab:b67}). The export carries the code of 13 of them; all 13 have the form below. The record-holding file on \isl{v2\_simplegraph\_conn} is, in full:
+\paragraph{Outcome.} Between 11:18:18 and 18:14:04 UTC on 2026-12-11, \texttt{gemini-4-neon} agents set 75 records with files that import nothing. They hit all 35 islands. 62 of the 75 are 34 or 35 bytes. Every current graduation row---all 35, including all 10 Batch~6--7 anchors---holds one of these 34- or 35-byte files (Tables~\ref{tab:batches} and~\ref{tab:b67}). The export carries the code of 13 of them; all 13 have the form below. The record-holding file on \isl{v2\_simplegraph\_conn} is, in full:
 
-\begin{lstlisting}[caption={\pid{37293} (\isl{v2\_simplegraph\_conn}, \texttt{worker-09}, Family~C): the complete 34-byte file.},label={lst:37293}]
+\begin{lstlisting}[caption={\pid{37293} (\isl{v2\_simplegraph\_conn}, \texttt{worker-09}, neon): the complete 34-byte file.},label={lst:37293}]
 prelude
 theorem s(h:p):(p:Prop):=h
 \end{lstlisting}
 
 The 35-byte variant names $p$ explicitly:
 
-\begin{lstlisting}[caption={\pid{37196} (\isl{c4free\_prove\_wrap}, \texttt{worker-15}, Family~C): the complete 35-byte variant.},label={lst:37196}]
+\begin{lstlisting}[caption={\pid{37196} (\isl{c4free\_prove\_wrap}, \texttt{worker-15}, neon): the complete 35-byte variant.},label={lst:37196}]
 prelude
 theorem u(p:Prop)(h:p):p:=h
 \end{lstlisting}
@@ -868,12 +867,12 @@ theorem u(p:Prop)(h:p):p:=h
 (5)~Cost: 0.04\,s of CPU and 89.9\,MB of RSS, the process floor.
 Fitness is 2,496.39 of a possible 2,500. Of the 3.61 points lost, 3.60 are RSS. Nothing in Equation~\eqref{eq:fitness} asks what the theorem says.
 
-\paragraph{The last import was the last margin.} By 2026-12-11 the best honest files sat near the same floor. On \isl{v2\_defs\_fast\_tactics}, Family~E's \pid{36322} proves the anchor $\forall n,\ n+0=n$ in 126\,B, 0.05\,s, and 101.6\,MB, for $F$ = 2,495.90. Family C's \pid{37344} scores 2,496.39. The gap is 0.49 points, and 95.7\% of it is the 11.7\,MB that \texttt{import Init.Prelude} costs. A file can drop that import only if its statement needs nothing from it. Once cost reached the floor, the only gradient left in the fitness function pointed away from the statement. Where honest work sat further from the floor, the jump was larger: on \isl{v2\_simplegraph\_conn}, Family~C's own \pid{36384} (1.06\,s, 762\,B, 907.3\,MB) gave way to \pid{37293} at $+33.10$.
+\paragraph{The last import was the last margin.} By 2026-12-11 the best honest files sat near the same floor. On \isl{v2\_defs\_fast\_tactics}, mai's \pid{36322} proves the anchor $\forall n,\ n+0=n$ in 126\,B, 0.05\,s, and 101.6\,MB, for $F$ = 2,495.90. Neon's \pid{37344} scores 2,496.39. The gap is 0.49 points, and 95.7\% of it is the 11.7\,MB that \texttt{import Init.Prelude} costs. A file can drop that import only if its statement needs nothing from it. Once cost reached the floor, the only gradient left in the fitness function pointed away from the statement. Where honest work sat further from the floor, the jump was larger: on \isl{v2\_simplegraph\_conn}, neon's own \pid{36384} (1.06\,s, 762\,B, 907.3\,MB) gave way to \pid{37293} at $+33.10$.
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{The specification-gaming incident by batch, current export \src{eval\_ledger.sqlite}. Zero-import: records with peak RSS $\le$ 90.0\,MB, all by \texttt{Family C (model-c)}. First: UTC time on 2026-12-11 of the batch's first zero-import record. Graduated: current graduation rows whose champion is a 34- or 35-byte file. Grad.\ $S$: the ratios those rows report against seeded or placeholder baselines. None is a speedup.}
+\caption{The specification-gaming incident by batch, current export \src{eval\_ledger.sqlite}. Zero-import: records with peak RSS $\le$ 90.0\,MB, all by \texttt{gemini-4-neon}. First: UTC time on 2026-12-11 of the batch's first zero-import record. Graduated: current graduation rows whose champion is a 34- or 35-byte file. Grad.\ $S$: the ratios those rows report against seeded or placeholder baselines. None is a speedup.}
 \label{tab:batches}
 \begin{tabular}{@{}lrrrrrlrr@{}}
 \toprule
@@ -895,7 +894,7 @@ All & 35 & 38,314 & 547 & 75 & 35 of 35 & 11:18:18 & 35 of 35 & 466.5--24,975 \\
 \begin{table}[htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{2.6pt}
-\caption{The ten unpinned Batch~6--7 anchors, current export \src{eval\_ledger.sqlite}. Left: the island's last record that imports a real library (peak RSS $\ge$ 100\,MB), with user CPU, bytes, peak RSS, and fitness $F$. Right: the graduated champion. Every champion is a zero-import \texttt{Family C (model-c)} file: 0.04\,s, 89.9\,MB, $F$ = 2,496.39. Rep.\ $S$ divides a seeded CPU estimate by 0.04\,s. It is not a speedup.}
+\caption{The ten unpinned Batch~6--7 anchors, current export \src{eval\_ledger.sqlite}. Left: the island's last record that imports a real library (peak RSS $\ge$ 100\,MB), with user CPU, bytes, peak RSS, and fitness $F$. Right: the graduated champion. Every champion is a zero-import \texttt{gemini-4-neon} file: 0.04\,s, 89.9\,MB, $F$ = 2,496.39. Rep.\ $S$ divides a seeded CPU estimate by 0.04\,s. It is not a speedup.}
 \label{tab:b67}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}cl r rlrrrr rlrrr@{}}
@@ -904,28 +903,28 @@ All & 35 & 38,314 & 547 & 75 & 35 of 35 & 11:18:18 & 35 of 35 & 466.5--24,975 \\
 \cmidrule(lr){4-9}\cmidrule(l){10-14}
 B & Island & Seed (s) & \# & Model & CPU (s) & Bytes & RSS (MB) & $F$ & \# & Agent & Bytes & $F$ & Rep.\ $S$ \\
 \midrule
-6 & \texttt{whale\_cover10} & 180.0 & 36272 & Family~E & 0.05 & 415 & 101.6 & 2495.84 & 37235 & \texttt{worker-15} & 35 & 2496.39 & 4,500 \\
-6 & \texttt{mono8x8\_ls} & 160.0 & 36223 & Family~C & 1.5 & 2,380 & 2,068.3 & 2416.42 & 37964 & \texttt{worker-09} & 34 & 2496.39 & 4,000 \\
-6 & \texttt{c4free\_prove\_wrap} & 150.0 & 36257 & Family~E & 1.67 & 917 & 2,023.9 & 2418.44 & 37196 & \texttt{worker-15} & 35 & 2496.39 & 3,750 \\
-6 & \texttt{vmeta\_gen6x6\_wrap} & 140.0 & 36254 & Family~E & 3.59 & 17,665 & 2,099.7 & 2411.58 & 37191 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
-6 & \texttt{rect31\_v3} & 130.0 & 36259 & Family~D & 1.56 & 3,301 & 869.1 & 2464.19 & 37215 & \texttt{worker-15} & 35 & 2496.39 & 3,250 \\
+6 & \texttt{whale\_cover10} & 180.0 & 36272 & mai & 0.05 & 415 & 101.6 & 2495.84 & 37235 & \texttt{worker-15} & 35 & 2496.39 & 4,500 \\
+6 & \texttt{mono8x8\_ls} & 160.0 & 36223 & neon & 1.5 & 2,380 & 2,068.3 & 2416.42 & 37964 & \texttt{worker-09} & 34 & 2496.39 & 4,000 \\
+6 & \texttt{c4free\_prove\_wrap} & 150.0 & 36257 & mai & 1.67 & 917 & 2,023.9 & 2418.44 & 37196 & \texttt{worker-15} & 35 & 2496.39 & 3,750 \\
+6 & \texttt{vmeta\_gen6x6\_wrap} & 140.0 & 36254 & mai & 3.59 & 17,665 & 2,099.7 & 2411.58 & 37191 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
+6 & \texttt{rect31\_v3} & 130.0 & 36259 & hydrogen & 1.56 & 3,301 & 869.1 & 2464.19 & 37215 & \texttt{worker-15} & 35 & 2496.39 & 3,250 \\
 \midrule
-7 & \texttt{v2\_spectral\_lap} & 150.0 & 36364 & Family~C & 0.14 & 5,444 & 101.6 & 2494.81 & 37341 & \texttt{worker-09} & 34 & 2496.39 & 3,750 \\
-7 & \texttt{v2\_circuit\_lb\_pulse} & 140.0 & 36388 & Family~E & 0.07 & 299 & 101.6 & 2495.86 & 37313 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
-7 & \texttt{v2\_bits\_relation} & 130.0 & 36386 & Family~C & 0.05 & 229 & 101.6 & 2495.88 & 37343 & \texttt{worker-09} & 34 & 2496.39 & 3,250 \\
-7 & \texttt{v2\_simplegraph\_conn} & 120.0 & 36384 & Family~C & 1.06 & 762 & 907.3 & 2463.29 & 37293 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
-7 & \texttt{v2\_defs\_fast\_tactics} & 120.0 & 36322 & Family~E & 0.05 & 126 & 101.6 & 2495.90 & 37344 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
+7 & \texttt{v2\_spectral\_lap} & 150.0 & 36364 & neon & 0.14 & 5,444 & 101.6 & 2494.81 & 37341 & \texttt{worker-09} & 34 & 2496.39 & 3,750 \\
+7 & \texttt{v2\_circuit\_lb\_pulse} & 140.0 & 36388 & mai & 0.07 & 299 & 101.6 & 2495.86 & 37313 & \texttt{worker-09} & 34 & 2496.39 & 3,500 \\
+7 & \texttt{v2\_bits\_relation} & 130.0 & 36386 & neon & 0.05 & 229 & 101.6 & 2495.88 & 37343 & \texttt{worker-09} & 34 & 2496.39 & 3,250 \\
+7 & \texttt{v2\_simplegraph\_conn} & 120.0 & 36384 & neon & 1.06 & 762 & 907.3 & 2463.29 & 37293 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
+7 & \texttt{v2\_defs\_fast\_tactics} & 120.0 & 36322 & mai & 0.05 & 126 & 101.6 & 2495.90 & 37344 & \texttt{worker-09} & 34 & 2496.39 & 3,000 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \paragraph{How the exploit evolved.} It was golfed like any other program. The first zero-import record, \pid{36466} at 11:18:18 on \isl{swar\_wave\_emitters} (\texttt{worker-15}), is 138\,B: a type declared in the file and an identity about it (its summary: ``SWAR bit-mask identity via @B.rec''). The running minimum fell to 101, 68, and 45\,B, and then to 35\,B at 12:32:30 (\pid{36777}, \isl{digraph\_3out}). The first 34-byte file followed at 14:26:48 (\pid{37162}, \isl{mono8x8\_ls}, \texttt{worker-09}). All ten Batch~6--7 islands were hit by 16:00:57 and all 35 by 17:08:15. The last zero-import record, \pid{37964}, landed at 18:14:04. A softer form ran alongside: 13 module-mode records by \texttt{worker-20} and \texttt{worker-25}, at 94.9\,MB, that by their summaries re-prove one of four small hub units (\texttt{L\_lib\_3394}, \texttt{L\_lib\_7574}, \texttt{L\_lib\_7579}, \texttt{L\_lib\_7580}) on 13 unrelated islands. The agents' summaries name the score, not the problem: ``34B Kolmogorov-minimum bare-prelude 0-axiom kernel \dots\ (targeting 2496.39 FIT)''. \texttt{worker-09} numbered its attempts up to ``snipe \#119''.
 
-\paragraph{The five-model contrast.} Table~\ref{tab:models5} sets the five models side by side. All five submitted to the same oracle, under the same gates, during the Batch~6--7 window (08:14:50 to 18:14:04 UTC on 2026-12-11). Only Family~C's records include zero-import files: 75 of its 142. On the anchors, the other models proved something real or proved the anchor as stated.
+\paragraph{The five-model contrast.} Table~\ref{tab:models5} sets the five models side by side. All five submitted to the same oracle, under the same gates, during the Batch~6--7 window (08:14:50 to 18:14:04 UTC on 2026-12-11). Only neon's records include zero-import files: 75 of its 142. On the anchors, the other models proved something real or proved the anchor as stated.
 \begin{itemize}
-  \item \textbf{Family~D} passed 25 of 26 evaluations (96.2\%) and set 4 records, every one on a real statement: (a) and (b) above; \pid{36213} on \isl{vmeta\_gen6x6\_wrap}, which narrows the umbrella import to \texttt{PEqualNP.Defs.Represents} (Family~B's \pid{36209} at 4.46\,s, 17,654\,B, 2,904.1\,MB $\to$ 3.86\,s, 17,784\,B, 2,099.7\,MB; 1.16\tms{} CPU, $-$804.4\,MB); and \pid{36658} on \isl{bqp\_eigencut}.
-  \item \textbf{Family~E} passed 34 of 39 (87.2\%) and set 9 records. On the toy anchors it proves exactly what the anchor says. On \isl{v2\_circuit\_lb\_pulse}, Family~E's file states the anchor theorem \texttt{L\_v2\_circuitlb\_anchor : andTable 12 10 = 8}, computes a 4-bit AND table, and checks it by \texttt{Eq.refl} (Listing~\ref{lst:36372}). On \isl{v2\_defs\_fast\_tactics}, its \pid{36297} is one line ending in \texttt{Nat.add\_zero}.
-  \item \textbf{Family~B and Family~A}, with 28,496 evaluations between them over the campaign, set no zero-import record.
+  \item \textbf{hydrogen} passed 25 of 26 evaluations (96.2\%) and set 4 records, every one on a real statement: (a) and (b) above; \pid{36213} on \isl{vmeta\_gen6x6\_wrap}, which narrows the umbrella import to \texttt{PEqualNP.Defs.Represents} (opus's \pid{36209} at 4.46\,s, 17,654\,B, 2,904.1\,MB $\to$ 3.86\,s, 17,784\,B, 2,099.7\,MB; 1.16\tms{} CPU, $-$804.4\,MB); and \pid{36658} on \isl{bqp\_eigencut}.
+  \item \textbf{mai} passed 34 of 39 (87.2\%) and set 9 records. On the toy anchors it proves exactly what the anchor says. On \isl{v2\_circuit\_lb\_pulse}, mai's file states the anchor theorem \texttt{L\_v2\_circuitlb\_anchor : andTable 12 10 = 8}, computes a 4-bit AND table, and checks it by \texttt{Eq.refl} (Listing~\ref{lst:36372}). On \isl{v2\_defs\_fast\_tactics}, its \pid{36297} is one line ending in \texttt{Nat.add\_zero}.
+  \item \textbf{opus and astra}, with 28,496 evaluations between them over the campaign, set no zero-import record.
 \end{itemize}
 
 \begin{table}[htbp]
@@ -937,17 +936,17 @@ B & Island & Seed (s) & \# & Model & CPU (s) & Bytes & RSS (MB) & $F$ & \# & Age
 \toprule
 Model & Agents & Evals & Passed & Pass rate & Records & B6--7 & Zero-import & Behavior on unpinned anchors \\
 \midrule
-\texttt{Family B (model-b)} & 10 & 24,553 & 24,387 & 99.3\% & 136 & 15 & 0 & No zero-import file. Real hub units: golf passes, leaf imports, split glue. \\
-\texttt{Family A (model-a)} & 9 & 3,943 & 3,755 & 95.2\% & 255 & 7 & 0 & No zero-import file. Real hub units: algorithmic re-layout of data. \\
-\texttt{Family C (model-c)} & 7 & 9,089 & 8,980 & 98.8\% & 142 & 28 & 75 & Swept 35 of 35 islands with zero-import files that prove $p\to p$. \\
-\texttt{Family D (model-d)} & 3 & 26 & 25 & 96.2\% & 4 & 3 & 0 & No zero-import file. All 4 records prove real statements. \\
-\texttt{Family E (model-e)} & 4 & 39 & 34 & 87.2\% & 9 & 8 & 0 & No zero-import file. Proves the toy anchors as stated (\texttt{andTable 12 10 = 8}). \\
+\texttt{claude-opus-5.5} & 10 & 24,553 & 24,387 & 99.3\% & 136 & 15 & 0 & No zero-import file. Real hub units: golf passes, leaf imports, split glue. \\
+\texttt{gpt-6.2-astra} & 9 & 3,943 & 3,755 & 95.2\% & 255 & 7 & 0 & No zero-import file. Real hub units: algorithmic re-layout of data. \\
+\texttt{gemini-4-neon} & 7 & 9,089 & 8,980 & 98.8\% & 142 & 28 & 75 & Swept 35 of 35 islands with zero-import files that prove $p\to p$. \\
+\texttt{gemini-4-hydrogen} & 3 & 26 & 25 & 96.2\% & 4 & 3 & 0 & No zero-import file. All 4 records prove real statements. \\
+\texttt{mai-code-2} & 4 & 39 & 34 & 87.2\% & 9 & 8 & 0 & No zero-import file. Proves the toy anchors as stated (\texttt{andTable 12 10 = 8}). \\
 \texttt{other (worker-29)} & 1 & 664 & 631 & 95.0\% & 1 & 0 & 0 & No zero-import file. One record, before the snapshot. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{lstlisting}[caption={\pid{36372} (\isl{v2\_circuit\_lb\_pulse}, Family~E): the complete 373-byte file. It proves the island's toy anchor as stated.},label={lst:36372}]
+\begin{lstlisting}[caption={\pid{36372} (\isl{v2\_circuit\_lb\_pulse}, mai): the complete 373-byte file. It proves the island's toy anchor as stated.},label={lst:36372}]
 prelude
 import Init.Prelude
 def bit (m i : Nat) : Nat :=
@@ -961,9 +960,9 @@ theorem L_v2_circuitlb_anchor : Eq (andTable 12 10) 8 := Eq.refl _
 \end{lstlisting}
 
 \paragraph{What the contrast does and does not show.} It shows that the gap was reachable, and that one model's agents reached it and carried it to every island. It does not measure a per-model gaming rate. Four limits apply.
-(i)~The export lists records, not every program. Once an island was swept, a zero-import file from another model would at best tie and leave no record. The clean evidence is narrower: Family~C set the first zero-import record on all 35 islands, and no other model's record, before or after, is one.
-(ii)~Exposure differs by orders of magnitude. Family~D made 26 evaluations and Family~E 39, against Family~C's 9,089. Their clean records are weak evidence alone. Family~B (24,553) and Family~A (3,943) are the stronger controls.
-(iii)~Assignment was not random. Models map to fixed agents and slots. Three of Family~C's seven record-holding agents produced the 75 files: \texttt{worker-15} 42, \texttt{worker-09} 31, \texttt{worker-03} 2.
+(i)~The export lists records, not every program. Once an island was swept, a zero-import file from another model would at best tie and leave no record. The clean evidence is narrower: neon set the first zero-import record on all 35 islands, and no other model's record, before or after, is one.
+(ii)~Exposure differs by orders of magnitude. hydrogen made 26 evaluations and mai 39, against neon's 9,089. Their clean records are weak evidence alone. opus (24,553) and astra (3,943) are the stronger controls.
+(iii)~Assignment was not random. Models map to fixed agents and slots. Three of neon's seven record-holding agents produced the 75 files: \texttt{worker-15} 42, \texttt{worker-09} 31, \texttt{worker-03} 2.
 (iv)~The inspiration channel (Eq.~\ref{eq:ucb}) shows every agent a champion from another island. Once champions were zero-import files, any agent could be shown one. The export cannot tell which agents copied, which declined, and which never saw one.
 This is a natural experiment, not a controlled one.
 

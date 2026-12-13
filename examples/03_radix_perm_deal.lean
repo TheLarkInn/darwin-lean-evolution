@@ -1,7 +1,7 @@
 /-!
 # Example 03 — Four-Tuple Face Reconstruction & Linear Structural Sign Check
 
-Pattern discovered during evolutionary proof engineering (Family A champion pattern,
+Pattern discovered during evolutionary proof engineering (GPT-6.2 Astra champion pattern,
 strict 4.01× speedup on non-3-colorability homology certificates):
 Instead of sorting edge lists or running `O(n²)` `List.Perm` erasure proofs,
 route paired darts directly into 4-tuples, check each 4-face's signed product with

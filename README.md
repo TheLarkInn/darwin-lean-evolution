@@ -11,11 +11,11 @@ Interactive public research observatory, animated breakthrough story, full prepr
 
 ## Repository Contents
 
-- `index.html` — Interactive research hub (scaling curves, Pareto epoch-budget explorer, anonymized 5-family model specialization breakdown, strict same-theorem single-core benchmark ledger, Safeguard L2 specification-gaming audit).
+- `index.html` — Interactive research hub (scaling curves, Pareto epoch-budget explorer, 6-model specialization breakdown across Astra 6.3 Max, Astra 6.2, Opus, Neon, Hydrogen, and MAI Code 2, strict same-theorem single-core benchmark ledger, Safeguard L2 specification-gaming audit).
 - `cinematic.html` — Animated visual story of the evolutionary runs and kernel optimizations.
 - `report.html` — Live evolution chamber telemetry summary and novel solver showcase.
 - `proofs.html` & `examples/*.lean` — Six standalone, zero-dependency Lean 4.36 proof examples (each verified with `lean -j 1` in under 0.7 s, standard axioms only).
 - `handoff.html` & `SWARM-HANDOFF.md` — Actionable tactics, optimal 20–50 epoch budget rules, Safeguard L2 evaluator contract, and drop-in prompt block for external Lean 4 proof swarms.
 - `paper/` — Complete sanitized preprint (`main.pdf`, `main.tex`, `paper.md`, `references.bib`).
 
-*Note: Vendor and pre-release LLM identifiers are anonymized as Families A–E in this public release; all measurements reflect single-core pinned Lean 4.36 kernel verification. Last synced: 2026-12-13T22:39Z.*
+*All measurements reflect single-core pinned Lean 4.36 kernel verification; local infrastructure and host sizing details are omitted. Last synced: 2026-12-13T22:47Z.*

@@ -1,7 +1,7 @@
 /-!
 # Example 04 — Two-Front Alternating Bitmask Walker (`play`)
 
-Pattern discovered during evolutionary proof engineering (Family A champion pattern,
+Pattern discovered during evolutionary proof engineering (GPT-6.2 Astra champion pattern,
 0.25 s single-core kernel check):
 To prove that a finite directed graph contains no pair of vertex-disjoint infinite walks,
 alternate advances between the two walkers while accumulating each walker's visited set

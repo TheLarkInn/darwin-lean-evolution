@@ -1,7 +1,7 @@
 /-!
 # Example 01 — Zero-Mathlib `Init` Fast-Path (Wheel Graph W5 Non-3-Colorability)
 
-Pattern discovered during evolutionary proof engineering (Family B champion pattern):
+Pattern discovered during evolutionary proof engineering (Claude Opus 5.5 champion pattern):
 When a theorem statement mentions only core types (`Nat`, `List`, `Fin`), dropping
 `import Mathlib` completely cuts single-core `lean -j 1` CPU time by up to ~40× and
 drops peak RSS from multi-gigabyte Mathlib floors to Lean's bare ~100–460 MB floor.

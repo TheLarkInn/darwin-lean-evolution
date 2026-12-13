@@ -1,7 +1,7 @@
 /-!
 # Example 02 — Carry-Free Guarded `Nat` SWAR Bit-Lanes
 
-Pattern discovered during evolutionary proof engineering (Family A champion pattern):
+Pattern discovered during evolutionary proof engineering (GPT-6.2/6.3 Astra champion pattern):
 Lean 4's kernel executes `Nat` arithmetic (`+`, `*`, `&&&`, `|||`, `^^^`, `<<<`, `>>>`)
 in native GMP C. By packing `k`-bit lanes inside `(k + 1)`-bit fields separated by one
 zero guard bit, parallel lane-wise broadcast, XOR comparison, and zero-lane detection

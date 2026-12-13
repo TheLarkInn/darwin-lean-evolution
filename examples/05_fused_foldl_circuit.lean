@@ -1,7 +1,7 @@
 /-!
 # Example 05 — 3-Gate Fused `List.foldl` Chunking + Circulant Bit-Matrix Compression
 
-Patterns discovered during evolutionary proof engineering (Family D champion patterns):
+Patterns discovered during evolutionary proof engineering (Gemini 4 Hydrogen champion patterns):
 1. **3-Gate Fused `foldl` Chunking:** Evaluate 3 sequential boolean gates per reduction
    step and close each hop with `rfl`, slashing kernel proof-term depth by 3×.
 2. **Circulant Column Derivation:** Instead of storing both row and column masks of a
