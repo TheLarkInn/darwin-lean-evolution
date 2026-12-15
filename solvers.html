@@ -53,59 +53,180 @@ table.reg th,table.reg td{padding:10px 11px;text-align:left;border-bottom:1px so
 table.reg th{background:var(--bg2);color:var(--tx3);font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 table.reg tr:hover td{background:rgba(0,240,255,.03)}
 
-.theatre-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.t-stage{background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 22px}
-.t-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--line2)}
-#theatreCanvas{width:100%;height:340px;display:block}
-.t-foot{display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;padding:16px 18px;border-top:1px solid var(--line2);background:var(--card)}
-.t-app{background:var(--well);border:1px solid var(--line2);border-radius:10px;padding:13px 15px}
-.t-app.rw{border-color:rgba(34,255,153,.48)}
-.t-app.pt{border-color:rgba(255,184,32,.48)}
-.t-app p{margin:6px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.52}
-@media (max-width:920px){.t-foot{grid-template-columns:1fr}}
+::selection{color:var(--stage);background:var(--cyan)}
+html{scrollbar-color:#45607a var(--bg2);scroll-padding-top:70px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{padding-top:0}
+.page-head,.scene-head,.act-controls,.player,.scope,.benchmarks{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.page-head,.scene-head{justify-content:space-between}
+.page-head{padding:15px 0}
+h1{font-size:clamp(26px,2.5vw,36px);margin:0}
+h1 i{font-weight:400;color:var(--cyan)}
+.registry-link{font:600 13px var(--mono);color:var(--tx2);text-underline-offset:5px}
+.registry-link strong,.positive{color:var(--emerald)}
+.registry-link:hover,.index{color:var(--cyan)}
+.t-stage{--accent:var(--emerald);border:1px solid #2b4058;background:var(--stage)}
+.t-stage[data-act=mathlib]{--accent:var(--amber)}
+.theatre-nav,.phase-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg2)}
+.t-stage button{cursor:pointer;border-radius:0;font:600 13px/1.3 var(--sans);min-height:34px;
+  padding:6px 12px;color:var(--tx);background:var(--well);border:1px solid #3d526a}
+.t-stage button:disabled{cursor:default;color:var(--tx3);background:none;border-color:var(--line2)}
+.t-stage button:not(:disabled):hover{color:var(--cyan);border-color:var(--cyan);background:#07212b}
+.t-stage button:focus-visible{outline-offset:-3px}
+.theatre-nav button,.phase-nav button{background:none;border:none;border-right:1px solid var(--line);margin:0;position:relative}
+.theatre-nav button{height:41px;font-size:14px}
+.theatre-nav button:last-child,.phase-nav button:last-child{border:0}
+.theatre-nav span{font:600 16px var(--serif);margin-right:8px;color:var(--cyan)}
+.theatre-nav button[aria-pressed=true],.theatre-nav button[aria-pressed=true]:hover,#tPause{
+  color:var(--stage);background:var(--cyan);border-color:var(--cyan)}
+.theatre-nav button[aria-pressed=true] span{color:inherit}
+.scene-head{padding:9px 17px;gap:10px 16px;background:var(--card);border-block:1px solid var(--line)}
+.scene-head h2{font:600 clamp(18px,1.57vw,23px)/1.25 var(--serif);margin:0;text-wrap:balance}
+#actBadge{color:var(--accent);font:700 11px/1.45 var(--mono);letter-spacing:.045em}
+[data-act=mathlib] #actBadge{background:var(--amber);color:var(--stage);padding:3px 8px}
+.scope{gap:9px 16px}
+.player{gap:6px}
+.player button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.player svg,.act-controls svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;flex:none}
+#tPause{min-width:91px}
+#tPause:hover{color:var(--stage);background:#8dfaff}
+#tPause .play,#tPause[data-running=false] .pause{display:none}
+#tPause[data-running=false] .play{display:inline}
+.phase-nav{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);background:#070b12}
+.phase-nav button{height:38px;color:var(--tx3);font:600 13px var(--sans)}
+.phase-nav [aria-current=step]{color:var(--cyan);background:#07212b}
+.phase-nav button:before{position:absolute;content:"";height:2px;bottom:0;left:0;right:0;transform-origin:left}
+.phase-nav [aria-current=step]:before{background:var(--cyan);transform:scaleX(var(--progress,1))}
+.phase-nav [data-done=true]{color:var(--tx2)}
+.phase-nav [data-done=true]:before{background:#209c7b}
+.act-controls{min-height:52px;padding:8px 18px;gap:9px 15px;background:#0a101b;border-bottom:1px solid var(--line)}
+.act-controls label,.act-controls button{display:inline-flex;gap:8px;align-items:center}
+.act-controls label,.act-controls .hint{font-size:13px;color:var(--tx2)}
+.act-controls label{cursor:pointer;min-height:34px;font-weight:600}
+.act-controls button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);background:#062029}
+.act-controls .hint{margin-left:auto}
+.act-controls input{cursor:pointer;accent-color:var(--cyan);margin:0}
+.act-controls input[type=range]{width:clamp(88px,10vw,153px);height:28px}
+.act-controls input[type=checkbox]{width:17px;height:17px}
+.act-controls output,.act-controls b{color:var(--cyan);font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+.act-controls output{min-width:3ch}
+.act-controls .wide{gap:14px;flex:1;max-width:61%}
+.act-controls .wide input{flex:1}
+.act-controls .wide output{min-width:6ch}
+.act-controls .bound{font:12px var(--mono);color:var(--tx3)}
+[data-act=forge] .act-controls,[data-act=mathlib] .act-controls{justify-content:space-between;gap:7px}
+[data-act=forge] .act-controls button{padding-inline:10px;flex:auto;justify-content:center}
+[data-act=forge] .act-controls button[data-tone=reject] svg,.negative{color:var(--rose)}
+[data-act=forge] .act-controls button[data-tone=route] svg,.width{color:var(--amber)}
+[data-act=forge] .act-controls button[data-tone=admit] svg{color:var(--emerald)}
+.viewport{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#45607a var(--bg2)}
+#theatreCanvas{width:100%;min-width:1200px;height:460px;display:block}
+.pan-note,.narrow-caption{display:none}
+.formula{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:12px;
+  padding:10px 18px;min-height:65px;border-block:1px solid var(--line);background:#080f1a}
+.formula code,.formula samp{font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.formula samp{font-weight:600;color:var(--tx2);border-left:1px solid var(--line);padding-left:18px;min-width:30ch}
+.formula strong{font:700 12px/1.4 var(--mono);color:var(--cyan)}
+.row{color:var(--violet)}
+.t-foot{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding:17px 20px;background:var(--card)}
+.t-foot h3{display:inline;font:600 18px/1.4 var(--serif)}
+.t-foot a{font-size:13px;margin-left:14px}
+.t-foot p{margin:5px 0 0;font-size:14px;line-height:1.5;color:var(--tx2);max-width:75ch}
+.t-foot #actAppHead{color:var(--accent)}
+[data-act=mathlib] .t-foot{border-bottom:2px solid var(--amber)}
+[data-act=mathlib] .t-foot #actAppText{color:#ffe2a0}
+.benchmarks{margin:0 0 16px;gap:12px 24px;color:var(--tx2);font-size:13px}
+.benchmarks b{font:700 13px var(--mono);color:var(--tx)}
+.reg-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
+.reg code{overflow-wrap:anywhere}
+@media(min-width:1240px) and (max-height:840px){
+  .topbar-in{padding-block:8px}.page-head{padding:10px 0}.theatre-nav button{height:37px}
+  .scene-head{padding-block:6px}.phase-nav button{height:34px}
+  .act-controls{padding-block:6px;min-height:47px}.formula{min-height:60px;padding-block:8px}
+}
+@media(max-width:1250px){
+  .wrap{padding-inline:12px}
+  .topbar{position:static}.topbar-in{padding:10px 12px;gap:10px}
+  .formula{grid-template-columns:1fr}.formula samp{border:0;padding:0;min-width:0}
+  .act-controls .wide{max-width:none;flex-basis:100%}.act-controls .hint{margin-left:0}
+  .theatre-nav button,.phase-nav button{height:auto;padding:10px 7px}
+}
+@media(max-width:1225px){
+  .pan-note,.narrow-caption{display:block;margin:0;padding:8px 12px;color:var(--tx2);font-size:13px}
+  .pan-note{background:var(--bg2)}
+  .narrow-caption{background:#08101a;font-size:15px;color:var(--tx)}
+  .narrow-caption b{display:block;color:var(--cyan);font:600 18px/1.3 var(--serif);margin-bottom:5px}
+  .viewport{height:387px;overflow-y:hidden}
+}
+@media(max-width:900px){
+  .theatre-nav{grid-template-columns:repeat(3,1fr)}.phase-nav{grid-template-columns:repeat(2,1fr)}
+  .t-foot{grid-template-columns:1fr;gap:15px}.toplinks{gap:8px 13px}
+  .act-controls,.scene-head,.formula,.t-foot{padding:12px}.t-stage button{min-height:40px}
+  .theatre-nav button{font-size:13px}.act-controls .wide{gap:6px}
+}
+@media(max-width:540px){
+  .toplinks{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .theatre-nav{grid-template-columns:repeat(2,1fr)}.player{width:100%}
+  .player button,#tPause{padding-inline:5px;flex:1;min-width:0;font-size:12px}
+  .act-controls .wide input{min-width:60px}.act-controls label{flex-wrap:wrap}
+  .act-controls label:not(.wide) input[type=range]{width:52vw}
+}
+@media(prefers-reduced-motion:reduce){.phase-nav [aria-current=step]:before{transform:none}}
+
 </style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="./index.html"><b>EPE</b> · Evolutionary Proof Engineering · Lean 4</a><nav class="toplinks"><a href="./index.html">Evolution Hub</a><a class="active" href="./solvers.html">Solvers & Theatre</a><a href="./scrubber.html">Proof Explorer</a><a href="./cinematic.html">Cinematic Story</a><a href="./report.html">Live Chamber Report</a><a href="./proofs.html">Lean 4 Proofs</a><a href="./handoff.html">Swarm Handoff</a><a href="./paper/main.pdf">Paper PDF</a></nav></div></header>
 <main class="wrap">
-  <h1>Forged Zero-Token Solvers &amp; Novel Technique Animation Theatre</h1>
-  <p class="dek">Every autonomous zero-token family solver, Darwin-evolved optimization, and graduated search kernel in production—paired with a 6-act animated theatre explaining the underlying math and honestly separating real-world transferable algorithms from Lean 4 platform-specific performance tricks.</p>
-
-  <section class="kpi-row">
-    <div class="kpi"><div class="k">Active Zero-Token Solvers</div><div class="v e">11 (0 Quarantined)</div></div>
-    <div class="kpi"><div class="k">Zero-Token Verified Points</div><div class="v e">22,776p (134x)</div></div>
-    <div class="kpi"><div class="k">Zero-Token Slot ROI</div><div class="v c">16.3x LLM (2,070p/S)</div></div>
-    <div class="kpi"><div class="k">Darwin Evaluated Programs</div><div class="v a">120,575</div></div>
-    <div class="kpi"><div class="k">Last Reassessment</div><div class="v" style="font-size:15px">2026-12-15T16:25Z</div></div>
-  </section>
-
-  <h2>Breakthrough Animation Theatre (6 Novel Techniques)</h2>
-  <div class="theatre-nav" id="theatreNav"></div>
-  <section class="t-stage">
-    <div class="t-head">
-      <div><strong id="actTitle" style="font-size:16px">--</strong> <span id="actBadge" style="margin-left:8px"></span></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn" id="tPause" type="button">&#9646;&#9646; Pause</button>
-        <a class="btn ok" href="./scrubber.html">Inspect Code Diffs &rarr;</a>
+  <header class="page-head">
+    <h1>Forged Solvers <i>&amp;</i> Breakthrough Theatre</h1>
+    <a class="registry-link" href="#registry">Solver registry: 11 active · <strong>22,776p</strong></a>
+  </header>
+  <section class="t-stage" id="theatre" aria-label="Six-act interactive animation theatre">
+    <noscript>Turn on JavaScript for the interactive proofs. The complete registry is below.</noscript>
+    <nav class="theatre-nav" id="theatreNav" aria-label="Choose an act"></nav>
+    <div class="scene-head">
+      <div class="scope"><h2 id="actTitle"></h2><span id="actBadge"></span></div>
+      <div class="player" role="group" aria-label="Guided playback">
+        <button id="tPrev" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg>Prev Phase</button>
+        <button id="tPause" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" stroke-width="3" d="M5 2v12m6-12v12"/><path class="play" fill="currentColor" d="M4 3l9 5-9 5Z"/></svg><span>Play</span></button>
+        <button id="tNext" type="button">Next Phase<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m9 3 5 5-5 5M14 8H2"/></svg></button>
       </div>
     </div>
-    <canvas id="theatreCanvas" aria-label="Animated technique theatre"></canvas>
+    <nav id="phaseNav" class="phase-nav" aria-label="Lesson phases"></nav>
+    <div class="act-controls" id="actControls" role="group" aria-label="Experiment controls"></div>
+    <p class="pan-note">Scroll sideways on the diagram to compare the full experiment.</p>
+    <div class="viewport" id="viewport" tabindex="0" role="region" aria-label="Interactive diagram">
+      <canvas id="theatreCanvas" role="img" height="460">The formula and results below mirror the experiment.</canvas>
+    </div>
+    <div class="narrow-caption" aria-hidden="true"><b id="narrowTitle"></b><span id="narrowDetail"></span></div>
+    <div class="formula" aria-label="Live math and Lean formula">
+      <strong id="formulaLabel"></strong>
+      <code id="formulaRule"></code>
+      <samp id="formulaValue" aria-live="polite" aria-atomic="true"></samp>
+    </div>
     <div class="t-foot">
       <div>
-        <div style="font:700 11px/1 var(--mono);color:var(--cyan);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">MECHANISM &amp; VERIFIED MEASURED OUTCOME</div>
-        <p id="actMech" style="margin:0 0 8px;color:var(--tx);font-size:14.5px">--</p>
-        <p id="actMetric" style="margin:0;color:var(--emerald);font:600 13px/1.4 var(--mono)">--</p>
+        <h3>Verified outcome</h3>
+        <a id="inspectAct" href="./scrubber.html">Inspect code diffs</a>
+        <p id="actMetric"></p>
       </div>
-      <div class="t-app" id="actAppBox">
-        <div id="actAppBadge"></div>
-        <strong id="actAppHead" style="display:block;margin-top:6px">--</strong>
-        <p id="actAppText">--</p>
+      <div>
+        <h3 id="actAppHead"></h3>
+        <p id="actAppText"></p>
       </div>
     </div>
   </section>
 
-  <h2>Complete Live Solver &amp; Kernel Registry</h2>
-  <section class="card" style="padding:0;overflow-x:auto">
+  <h2 id="registry">Live solver &amp; kernel registry</h2>
+  <p class="benchmarks">
+    <span><b>11</b> active · 0 quarantined</span>
+    <span><b>22,776p</b> in 134 zero-inference wins</span>
+    <span><b>16.3×</b> LLM slot ROI · 2,070p per solver</span>
+    <span><b>120,575</b> programs evaluated</span>
+    <span>Updated 2026-12-15T17:20Z</span>
+  </p>
+  <section class="reg-wrap" aria-labelledby="registry">
     <table class="reg">
       <thead>
         <tr>
@@ -234,221 +355,1113 @@ table.reg tr:hover td{background:rgba(0,240,255,.03)}
 <script>
 (function () {
   "use strict";
-  const ACTS = [
+  const $ = id => document.getElementById(id);
+  const cv = $("theatreCanvas"), ctx = cv.getContext("2d", {alpha: false});
+  const controls = $("actControls"), nav = $("theatreNav"), steps = $("phaseNav");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const phases = ["The Bottleneck", "The Core Insight", "Step-by-Step Mechanics", "Verified Proof & Payoff"];
+  const acts = [
     {
-      id: "cat", short: "I. W-Bit Word Packing",
-      title: "Act I · Packed W-Bit Word Bitsets (`cat W f n`) & Sub-ms Guard",
-      kind: "real_world", badge: "REAL-WORLD APPLICATION",
-      mech: "Packs multiple matrix rows into fixed W-bit fields inside a single big-integer word using `cat W f n`, then proves bit lookups in O(1) via `testBit_cat` reflection instead of unfolding nested Finset lists.",
-      metric: "Verified (`8e3c` Forge -> Darwin loop): 11.53s -> 5.17s live (3.12s isolated = 3.70x speedup) · coverage 690 -> 842/842 (+152 pieces, 0 false matches).",
-      appHead: "Real-World Applications: SIMD Packing, SAT Compression & Verified Compilers",
-      appText: "Exact word-level bit-packing and closed-form field indexing transfer directly to SIMD database engines, compressed SAT/SMT proof checkers, embedded state machines, and verified bitvector lowering in optimizing compilers."
+      id:"cat", name:"Word packing", title:"Packed W-bit words: cat W f n and testBit_cat",
+      mount:packingLesson, proof:"piece_of_of_an_attack_8e3c1f8f2ad2",
+      result:"8e3c went from 11.53s to 5.17s live and 3.12s on an isolated evaluator (3.70×). Coverage grew from 690 to 842/842 pieces with no false matches.",
+      use:"The same shift and mask operations pack SIMD columns, compress SAT/SMT certificates and lower bitvectors in verified compilers."
     },
     {
-      id: "swar", short: "II. 4-Bit SWAR & GF(2) Orbits",
-      title: "Act II · 4-Bit Nibble SWAR Popcount & Bit-Parallel GF(2) Orbit Filters",
-      kind: "real_world", badge: "REAL-WORLD APPLICATION",
-      mech: "Packs 16 independent 4-bit counters into one 64-bit word with guard bits between lanes so additions never carry across neighbors, filtering 1,444-4,032 symmetry orbits simultaneously in milliseconds.",
-      metric: "Verified (`swar_wave_emitters` / `rev3_blank_free`): 41.53x strict single-core speedup (18.66s -> 0.06s) · 1,444/1,444 GF(2) orbit cubes pruned.",
-      appHead: "Real-World Applications: Bitmap Databases, Bioinformatics & Hardware CP/SAT",
-      appText: "Carry-free SWAR (SIMD Within A Register) powers high-throughput columnar database filters, DNA/protein k-mer screening, network packet classification, and bit-parallel SAT/CP propagators on ordinary CPUs."
+      id:"swar", name:"SWAR popcount", title:"4-bit SWAR popcount and carry-free guard bits",
+      mount:swarLesson, proof:"swar_wave_emitters",
+      result:"The strict same-theorem run of swar_wave_emitters took 41.95s, then 1.01s (41.53×). Related GF(2) filters pruned 1,444 to 4,032 symmetry orbits in milliseconds.",
+      use:"SIMD within a register (SWAR) updates many small counters at once. Columnar bitmap indexes, bioinformatics k-mer screens and hardware CP/SAT propagators use this pattern."
     },
     {
-      id: "farkas", short: "III. Exact Farkas Certificates",
-      title: "Act III · Exact-Rational Farkas & Integer-Reserve Infeasibility Certificates",
-      kind: "real_world", badge: "REAL-WORLD APPLICATION",
-      mech: "Instead of forcing the verifier to replay an exponential branch-and-bound tree, an external solver finds a compact exact-rational dual vector y >= 0 whose dot product proves infeasibility in linear time.",
-      metric: "Verified (`efa4` 11,700p / 65 wins · `4261` 301/301 reserves · `b11d` 106/1,056 FALSE census): 6.5s-9.3s zero-token proofs, 17.5x LLM slot ROI.",
-      appHead: "Real-World Applications: Safety-Critical LP/ILP Verification",
-      appText: "Directly used in aerospace trajectory certification, power-grid dispatch, quantitative risk, and verified supply-chain optimization—allowing fast untrusted floating-point solvers to emit small, independently auditable exact proofs."
+      id:"farkas", name:"Farkas certificates", title:"Exact-rational Farkas and integer-reserve certificates",
+      mount:farkasLesson, proof:"v10_farkas_dual_kernel",
+      result:"efa4: 12,240p across 72 wins. 4261: 301/301 reserves. b11d: 106 FALSE cases in a census of 1,056. Integer-only contradictions can require additional rounding cuts.",
+      use:"An LP solver can propose weights without being trusted. Exact arithmetic checks them independently in aerospace planning, power-grid dispatch and financial risk models."
     },
     {
-      id: "bnb", short: "IV. Zero-Alloc Branch & Bound",
-      title: "Act IV · Zero-Allocation Branch-and-Bound Witness Search (BNBSRC)",
-      kind: "real_world", badge: "REAL-WORLD APPLICATION",
-      mech: "Replaces heap-allocated recursive states with a flat pre-allocated bitmask stack and incremental symmetry pruning, finding exact combinatorial witnesses orders of magnitude faster.",
-      metric: "Verified (`v10_bnb_witness_search` graduated search kernel): 52.32x measured wall-time speedup with exact witness equivalence.",
-      appHead: "Real-World Applications: VLSI Routing, Scheduling & Logistics",
-      appText: "Cache-resident, zero-allocation branch-and-bound with incremental bitmask bounds is directly reusable across chip floorplanning, airline/freight routing, bin packing, and industrial constraint solvers."
+      id:"bnb", name:"Branch and bound", title:"Zero-allocation witness search with BNBSRC",
+      mount:searchLesson,
+      result:"The graduated v10_bnb_witness_search kernel found an equivalent witness 52.32× faster in wall time. The small partition search illustrates the mechanics, not a browser benchmark.",
+      use:"Flat search stacks and symmetry cuts save repeated work in VLSI chip routing, scheduling, logistics, bin packing and industrial constraint solvers."
     },
     {
-      id: "forge", short: "V. 3-Gate Solver Forging",
-      title: "Act V · Zero-Lease Autonomous Solver Forging & 3-Gate Admission Crucible",
-      kind: "real_world", badge: "REAL-WORLD APPLICATION",
-      mech: "Separates stochastic LLM discovery from production execution: zero-lease agents synthesize parameterized deterministic solvers, a 3-gate crucible enforces <5ms matching + held-out proofs + 0 negative false positives, and SHA-256 manifests hot-reload all slots in 60s.",
-      metric: "Verified live: 11 active zero-token solvers (0 quarantined), 20,076+ zero-token points across 115+ wins, 7,838 vs 449 pts/hr/slot (17.5x).",
-      appHead: "Real-World Applications: Self-Compiling Verification & Automation Pipelines",
-      appText: "Any domain where LLMs repeatedly solve structured tasks (static analysis rules, SQL query optimizers, hardware assertions, compliance checks) can use this exact pattern to compile recurring LLM reasoning into audited deterministic code."
+      id:"forge", name:"Solver forging", title:"Zero-lease solver forging: three admission gates",
+      mount:forgeLesson, proof:"piece_of_of_an_attack_8e3c1f8f2ad2",
+      result:"Zero-inference solvers earned 22,776p+ across 134 wins. Comparing points per claim slot per hour with LLM slots gives 16.3× to 17.5× across snapshots.",
+      use:"Self-compiling verification pipelines turn repeated reasoning into audited deterministic services. Discovery uses examples without reserving a production claim slot."
     },
     {
-      id: "mathlib", short: "VI. Zero-Mathlib Kernel Squeeze",
-      title: "Act VI · Zero-Mathlib Core-Type Elaboration & Dead-Decl / simp Squeezing",
-      kind: "platform_trick", badge: "PLATFORM-SPECIFIC PERFORMANCE TRICK",
-      mech: "Strips heavy Mathlib imports down to core `Init` types (`Nat`, `Bool`, `Fin`), eliminates expensive typeclass synthesis, fuses `List.foldl` hops, and prunes unused declarations to slash kernel heartbeats.",
-      metric: "Verified (`adaptive_colouring` 80s -> 0.09s · `rev3_reject_three` 230.1 -> 141.1 Mhb · `c4free` 958s -> 0.07s).",
-      appHead: "Platform-Specific Performance Trick (Lean 4 Kernel & Elaborator Engineering)",
-      appText: "Honest classification: this is NOT a general-purpose real-world algorithm. It is a Lean 4 proof-assistant engineering trick targeting Lean's elaborator, import graph, and definitional-equality reducer (analogous tricks exist in Coq/Isabelle, but outside formal provers it does not apply)."
+      id:"mathlib", name:"Kernel X-ray", title:"Lean 4 kernel X-ray: Init, simp and dead declarations",
+      mount:kernelLesson, proof:"adaptive_colouring",
+      result:"adaptive_colouring went from 80.0s to 0.09s. rev3_reject_three fell from 230.1 to 141.1 million heartbeats. The model combines examples, not one measured run.",
+      use:"These changes target Lean 4 elaboration and kernel reduction. The idea transfers in spirit to Coq and Isabelle, but it is not a general-purpose software algorithm."
     }
   ];
 
-  let curAct = 0, paused = false, frame = 0;
-  const cv = document.getElementById("theatreCanvas");
-  const ctx = cv.getContext("2d");
+  const cyan = "#00f0ff", jade = "#22ff99", gold = "#ffb820", rose = "#ff3b7f", violet = "#b68aff";
+  const ink = "#020305", white = "#e8eef6", pale = "#c3cfdd", muted = "#9eb1c9", rule = "#273649";
+  const css = getComputedStyle(cv);
+  const mono = css.getPropertyValue("--mono"), serif = css.getPropertyValue("--serif"), sans = css.getPropertyValue("--sans");
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => 1 - Math.pow(1 - clamp(t), 3);
+  const bits = (n, length) => n.toString(2).padStart(length, "0");
+  let margin = 0, phase = 0, lesson, lastRule = "", lastValue = "", lastCaption = "";
 
-  function selectAct(i) {
-    curAct = i; frame = 0;
-    const a = ACTS[i];
-    document.querySelectorAll("#theatreNav .btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-    document.getElementById("actTitle").textContent = a.title;
-    document.getElementById("actBadge").innerHTML = a.kind === "real_world"
-      ? '<span class="badge e">REAL-WORLD APPLICATION</span>'
-      : '<span class="badge a">PLATFORM-SPECIFIC TRICK</span>';
-    document.getElementById("actMech").textContent = a.mech;
-    document.getElementById("actMetric").textContent = a.metric;
-    const box = document.getElementById("actAppBox");
-    box.className = "t-app " + (a.kind === "real_world" ? "rw" : "pt");
-    document.getElementById("actAppBadge").innerHTML = document.getElementById("actBadge").innerHTML;
-    document.getElementById("actAppHead").textContent = a.appHead;
-    document.getElementById("actAppText").textContent = a.appText;
+  // The six figures share a 1200 × 460 drawing space, including a reserved caption band.
+  function label(text, x, y, color = white, size = 14, align = "left", family = mono, weight = 600) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
   }
-
-  const nav = document.getElementById("theatreNav");
-  nav.innerHTML = ACTS.map((a, i) => `<button type="button" class="btn" data-a="${i}">${a.short}</button>`).join("");
-  nav.querySelectorAll(".btn").forEach((b) => b.addEventListener("click", () => selectAct(Number(b.dataset.a))));
-  document.getElementById("tPause").addEventListener("click", (e) => {
-    paused = !paused;
-    e.target.textContent = paused ? "▶ Resume" : "❚❚ Pause";
-  });
-
-  function render() {
-    requestAnimationFrame(render);
-    if (!paused) frame++;
-    const rect = cv.parentElement.getBoundingClientRect();
-    const W = Math.max(540, Math.floor(rect.width)), H = 340;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const t = frame * 0.03;
-    const id = ACTS[curAct].id;
-
-    // Subtle grid
-    ctx.strokeStyle = "rgba(0,240,255,0.045)";
-    for (let x = 32; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 32; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-    ctx.font = '700 11px ui-monospace, monospace';
-    if (id === "cat") {
-      // Animate 6 rows packing into single W-bit Nat word -> O(1) testBit_cat
-      const phase = (Math.sin(t * 0.8) + 1) * 0.5;
-      ctx.fillStyle = "#8ea1b8"; ctx.fillText("6 SEPARATE FINSET ROWS (11.53s)", 28, 34);
-      ctx.fillStyle = "#22ff99"; ctx.fillText("PACKED `cat W f n` SINGLE NAT WORD (3.12s · 3.70x)", W * 0.48, 34);
-      for (let r = 0; r < 6; r++) {
-        const slotW = (W * 0.46) / 6;
-        const sx = 34, sy = 62 + r * 40;
-        const tx = W * 0.48 + r * slotW + 3, ty = 152;
-        const x = sx + (tx - sx) * phase, y = sy + (ty - sy) * phase;
-        const w = 132 + ((slotW - 6) - 132) * phase;
-        ctx.fillStyle = "rgba(0,240,255,0.14)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 1.6;
-        ctx.fillRect(x, y, w, 26); ctx.strokeRect(x, y, w, 26);
-        ctx.fillStyle = "#e8eef6"; ctx.fillText(phase > 0.55 ? ("R" + r) : ("R" + r + " [W-bit]"), x + 8, y + 17);
-      }
-      ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 2;
-      ctx.strokeRect(W * 0.47, 142, W * 0.48, 46);
-      ctx.fillStyle = "#22ff99"; ctx.fillText("testBit_cat(p) = (f (p/W)).testBit (p%W) -> 842/842 PROVED", W * 0.48, 224);
-    } else if (id === "swar") {
-      // 12 parallel nibble lanes firing simultaneously
-      const lanes = 12, lw = (W - 80) / lanes;
-      ctx.fillStyle = "#00f0ff"; ctx.fillText("12 CARRY-FREE 4-BIT SWAR NIBBLE LANES (PARALLEL POPCOUNT + GF(2) MASK)", 40, 38);
-      for (let i = 0; i < lanes; i++) {
-        const x = 40 + i * lw;
-        const val = Math.floor((Math.sin(t * 1.6 + i * 0.7) + 1) * 7.5);
-        const h = 30 + val * 10;
-        ctx.fillStyle = "rgba(34,255,153,0.18)"; ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 1.5;
-        ctx.fillRect(x + 4, 240 - h, lw - 10, h); ctx.strokeRect(x + 4, 240 - h, lw - 10, h);
-        ctx.fillStyle = "#ffb820"; ctx.fillRect(x + lw - 6, 80, 3, 165); // guard bit!
-        ctx.fillStyle = "#e8eef6"; ctx.fillText(val.toString(16).toUpperCase(), x + lw * 0.35, 260);
-      }
-      ctx.fillStyle = "#ffb820"; ctx.fillText("Amber bars = guard bits (zero cross-lane carry) · 1,444-4,032 orbits pruned in ms", 40, 302);
-    } else if (id === "farkas") {
-      // Exponential tree on left collapsing to single green hyperplane dot-product on right!
-      ctx.fillStyle = "#ff3b7f"; ctx.fillText("EXPONENTIAL SEARCH TREE (TIMEOUT)", 40, 36);
-      ctx.fillStyle = "#22ff99"; ctx.fillText("FARKAS RATIONAL DUAL WITNESS (6.5s ZERO-TOKEN)", W * 0.54, 36);
-      const rootX = W * 0.22, rootY = 72;
-      for (let lvl = 0; lvl < 3; lvl++) {
-        const cnt = 1 << lvl;
-        for (let k = 0; k < cnt; k++) {
-          const px = rootX + (k - (cnt - 1) / 2) * (130 / cnt);
-          const py = rootY + lvl * 64;
-          for (let c = 0; c < 2; c++) {
-            const cx = rootX + (k * 2 + c - (cnt * 2 - 1) / 2) * (130 / (cnt * 2));
-            const cy = py + 64;
-            ctx.strokeStyle = "rgba(255,59,127,0.45)";
-            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, cy); ctx.stroke();
-          }
-          ctx.fillStyle = "#ff3b7f"; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      // Right: separating hyperplane + pulsing dot product
-      const rx = W * 0.54, rw = W * 0.40;
-      ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(rx, 240); ctx.lineTo(rx + rw, 100); ctx.stroke();
-      const pulse = (Math.sin(t * 2) + 1) * 0.5;
-      ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(rx + rw * (0.2 + 0.6 * pulse), 212 - 84 * pulse, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#22ff99"; ctx.fillText("y >= 0,  y^T A = 0,  y^T b < 0  =>  EXACT UNSAT IN O(n)", rx, 290);
-    } else if (id === "bnb") {
-      // Zero-alloc stack bars racing past slow heap-allocating bar
-      const pFast = (t * 0.55) % 1, pSlow = (t * 0.05) % 1;
-      ctx.fillStyle = "#8ea1b8"; ctx.fillText("BASELINE HEAP-ALLOC SEARCH (1.0x)", 48, 86);
-      ctx.strokeStyle = "#ff3b7f"; ctx.strokeRect(48, 100, W - 96, 36);
-      ctx.fillStyle = "rgba(255,59,127,0.35)"; ctx.fillRect(48, 100, (W - 96) * pSlow, 36);
-      ctx.fillStyle = "#22ff99"; ctx.fillText("GRADUATED BNBSRC ZERO-ALLOC BITMASK STACK (52.32x WALL SPEEDUP)", 48, 192);
-      ctx.strokeStyle = "#22ff99"; ctx.strokeRect(48, 206, W - 96, 36);
-      ctx.fillStyle = "rgba(34,255,153,0.45)"; ctx.fillRect(48, 206, (W - 96) * pFast, 36);
-      ctx.fillStyle = "#00f0ff"; ctx.fillText("Pre-allocated stack frames · incremental symmetry bounds · 0 heap churn", 48, 286);
-    } else if (id === "forge") {
-      // 4-stage pipeline with moving glowing packet
-      const boxes = [
-        { x: W * 0.06, lbl: "29 FORGE AGENTS", sub: "0-lease synthesis", col: "#b68aff" },
-        { x: W * 0.30, lbl: "GATE 1 & 2", sub: "<5ms · 4/4 · 0/5 neg", col: "#00f0ff" },
-        { x: W * 0.54, lbl: "SHA-256 MANIFEST", sub: "60s hot-reload", col: "#22ff99" },
-        { x: W * 0.78, lbl: "64 CLAIM SLOTS", sub: "17.5x LLM · 0 tokens", col: "#ffb820" }
-      ];
-      boxes.forEach((b, i) => {
-        ctx.fillStyle = "#0a0f18"; ctx.strokeStyle = b.col; ctx.lineWidth = 2;
-        ctx.fillRect(b.x, 125, W * 0.17, 74); ctx.strokeRect(b.x, 125, W * 0.17, 74);
-        ctx.fillStyle = b.col; ctx.fillText(b.lbl, b.x + 10, 154);
-        ctx.fillStyle = "#c3cfdd"; ctx.fillText(b.sub, b.x + 10, 176);
-        if (i < 3) {
-          ctx.strokeStyle = "#22ff99"; ctx.beginPath();
-          ctx.moveTo(b.x + W * 0.17, 162); ctx.lineTo(boxes[i + 1].x, 162); ctx.stroke();
-        }
-      });
-      const px = W * 0.06 + ((t * 0.35) % 1) * (W * 0.85);
-      ctx.fillStyle = "#ffffff"; ctx.shadowColor = "#22ff99"; ctx.shadowBlur = 14;
-      ctx.beginPath(); ctx.arc(px, 162, 6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-    } else {
-      // Act VI: Mathlib giant tree collapsing to tiny Init core
-      const p = (Math.sin(t * 0.85) + 1) * 0.5;
-      ctx.fillStyle = "#ffb820"; ctx.fillText("LEAN 4 PLATFORM TRICK: DROP MATHLIB IMPORT GRAPH -> CORE `Init` ONLY", 40, 36);
-      const cx = W * 0.5, cy = 180;
-      for (let i = 0; i < 28; i++) {
-        const a = (Math.PI * 2 * i) / 28 + t * 0.15;
-        const rad = (115 - 95 * p) * (0.6 + 0.4 * (i % 3) / 2);
-        const x = cx + Math.cos(a) * rad * 1.8, y = cy + Math.sin(a) * rad;
-        ctx.strokeStyle = `rgba(255,184,32,${0.55 - 0.42 * p})`;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = p > 0.7 ? "#22ff99" : "#ffb820";
-        ctx.beginPath(); ctx.arc(x, y, 4.5 - 2 * p, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#030508"; ctx.fillText("Init", cx - 12, cy + 4);
-      ctx.fillStyle = "#22ff99"; ctx.fillText(p > 0.5 ? "0.09s · 141 Mhb · 0 extra imports (Lean 4 specific!)" : "80.0s · heavy Mathlib elaboration & typeclass search", 40, 308);
+  function box(x, y, w, h, fill, stroke, width = 1) {
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.strokeRect(x, y, w, h); }
+  }
+  function path(points, stroke, width = 1, fill) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
+    if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = width; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function line(x1, y1, x2, y2, color = rule, width = 1) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  }
+  function circle(x, y, r, color, outline) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+    if (color) { ctx.fillStyle = color; ctx.fill(); }
+    if (outline) { ctx.lineWidth = 1.5; ctx.strokeStyle = outline; ctx.stroke(); }
+  }
+  function arrow(x, y, u, v, color, width = 2, tip = 8) {
+    const length = Math.hypot(u - x, v - y);
+    if (length < 1) return;
+    const a = (u - x) / length, b = (v - y) / length;
+    const d = Math.min(length, tip), tx = u - a * d, ty = v - b * d;
+    line(x, y, tx, ty, color, width);
+    path([[u,v], [tx-b*d*.55,ty+a*d*.55], [tx+b*d*.55,ty-a*d*.55]], null, 0, color);
+  }
+  function panel(x, title, detail, color) {
+    label(title, x, 28, white, 21, "left", serif);
+    label(detail, x + 548, 28, color, 15, "right");
+    line(x, 49.5, x + 548, 49.5);
+  }
+  function split() { line(600.5, 18, 600.5, 370); }
+  function caption(title, description, color = cyan) {
+    const platform = $("theatre").dataset.act === "mathlib";
+    box(-margin, 387, 1200 + margin * 2, 73, platform ? "#221b0c" : "#08101a");
+    line(-margin, 387.5, 1200 + margin, 387.5);
+    label(title, 16, 410, color, 20, "left", serif);
+    if (platform) label("Lean 4 engineering, not a general-purpose algorithm. Related ideas apply in Coq and Isabelle.", 1184, 410, gold, 14, "right", sans);
+    label(description, 16, 438, white, 15, "left", sans, 400);
+    const accessible = `${$("actTitle").textContent}. ${phases[phase]}. ${title} ${description}`;
+    if (accessible !== lastCaption) {
+      cv.setAttribute("aria-label", accessible);
+      $("narrowTitle").textContent = title;
+      $("narrowTitle").style.color = color;
+      $("narrowDetail").textContent = description;
+      lastCaption = accessible;
     }
   }
+  function formula(name, expression, value) {
+    if (lastRule !== expression) {
+      lastRule = expression;
+      $("formulaLabel").textContent = name;
+      $("formulaRule").innerHTML = expression;
+    }
+    if (lastValue !== value) {
+      lastValue = value;
+      $("formulaValue").innerHTML = value;
+    }
+  }
+  function toggle(id, active, text) {
+    $(id).setAttribute("aria-pressed", String(active));
+    $(id).textContent = text;
+  }
 
+  // Guided playback adds reading time to each illustration. A manual experiment runs once.
+  let elapsed = 0, duration = 0, span = 0, guided = false, playing = false, visible = true;
+  let frame = 0, timer = 0, previous = 0, autoStart = !reduced.matches;
+  const progress = () => duration ? clamp(elapsed / duration) : 1;
+  function paint() {
+    ctx.save();
+    ctx.translate(margin, 0);
+    box(-margin, 0, 1200 + 2 * margin, 460, ink);
+    lesson.draw(progress());
+    ctx.restore();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.round(r.width * dpr), h = Math.round(460 * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    ctx.setTransform(w / r.width, 0, 0, h / 460, 0, 0);
+    margin = (r.width - 1200) / 2;
+    if (lesson) paint();
+  }
+  function schedule() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    previous = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (reduced.matches) {
+      timer = setTimeout(finish, span - elapsed);
+    } else {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  function setPlaying(on) {
+    playing = on;
+    $("formulaValue").setAttribute("aria-live", on ? "off" : "polite");
+    $("tPause").dataset.running = String(on);
+    $("tPause").querySelector("span").textContent = on ? "Pause" : "Play";
+    schedule();
+  }
+  function finish() {
+    elapsed = span;
+    if (guided && phase < 3) enterPhase(phase + 1, true);
+    else setPlaying(false);
+  }
+  function tick(now) {
+    const prior = elapsed;
+    if (previous) elapsed = Math.min(span, elapsed + now - previous);
+    previous = now;
+    if (prior < duration) paint();
+    if (guided) steps.children[phase].style.setProperty("--progress", elapsed / span);
+    if (elapsed >= span) finish();
+    else frame = requestAnimationFrame(tick);
+  }
+  function run(ms = 0, guide = false) {
+    elapsed = 0;
+    duration = reduced.matches ? 0 : ms;
+    guided = guide;
+    span = guide ? Math.max(7600, duration + 3900) : duration;
+    steps.children[phase].style.setProperty("--progress", guide ? 0 : 1);
+    paint();
+    setPlaying(span > 0);
+  }
+  function enterPhase(i, guide = false) {
+    phase = i;
+    Array.from(steps.children).forEach((button, j) => {
+      button.setAttribute("aria-current", j === i ? "step" : "false");
+      button.dataset.done = String(j < i);
+    });
+    $("tPrev").disabled = !i;
+    $("tNext").disabled = i === 3;
+    run(lesson.prepare(i), guide);
+  }
+  function selectAct(i) {
+    const act = acts[i], platform = act.id === "mathlib";
+    $("theatre").dataset.act = act.id;
+    Array.from(nav.children).forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    $("actTitle").textContent = act.title;
+    $("actBadge").textContent = platform ? "PLATFORM-SPECIFIC PERFORMANCE TRICK" : "REAL-WORLD APPLICATION";
+    $("actMetric").textContent = act.result;
+    $("actAppHead").textContent = platform ? "Where this trick stops" : "Where it transfers";
+    $("actAppText").textContent = act.use;
+    $("inspectAct").href = "./scrubber.html" + (act.proof ? "#proof=" + act.proof : "");
+    $("inspectAct").textContent = act.proof ? "Inspect code diffs" : "Open Proof Explorer";
+    $("viewport").scrollLeft = 0;
+    cv.style.cursor = "default";
+    lesson = act.mount();
+    enterPhase(0, autoStart);
+  }
+
+  function packingLesson() {
+    controls.innerHTML = `
+      <label class="wide">Bit index <i>p</i> <span class="bound">0</span>
+        <input id="bitIndex" type="range" min="0" max="47" step="1" value="29" aria-label="Bit index p">
+        <span class="bound">47</span><output id="bitValue" for="bitIndex"></output>
+      </label><span class="hint">Click any matrix cell or move the slider. Bit 0 is on the left.</span>`;
+    const rows = [0x96, 0x4b, 0xd2, 0xac, 0x75, 0x3d];
+    const word = rows.reduce((acc, row, i) => acc | (BigInt(row) << BigInt(i * 8)), 0n);
+    const digit = pos => Number((word >> BigInt(pos)) & 1n);
+    const slider = $("bitIndex");
+    let p = 29, row, col, answer, cost, tracing;
+    const theorem = `<span class="row">theorem</span> testBit_cat {<span class="width">W</span> n : ℕ} {f : ℕ → ℕ} (hW : 0 &lt; W) (h : ∀ i &lt; n, f i &lt; 2^W) (<span class="index">p</span> : ℕ) :
+  (cat <span class="width">W</span> f n).testBit <span class="index">p</span> = (decide (p &lt; W*n) &amp;&amp; (f (<span class="row">p / W</span>)).testBit (<span class="index">p % W</span>))`;
+    function address() {
+      row = Math.floor(p / 8);
+      col = p % 8;
+      answer = digit(p);
+      cost = 2 * (row + 1) + col + 1;
+      slider.value = p;
+      $("bitValue").value = `p = ${p}`;
+      slider.setAttribute("aria-valuetext", `Bit ${p}, row ${row}, column ${col}, value ${answer}`);
+      formula("Lean 4.36", theorem,
+        `<span class="index">p = ${p}</span>   <span class="width">W = 8</span>   n = 6\nf <span class="row">${row}</span> · testBit <span class="index">${col}</span> = <span class="positive">${Boolean(answer)}</span>`);
+    }
+    function pick(index) {
+      p = index; tracing = true;
+      address();
+      run(850 + 42 * cost);
+    }
+    slider.oninput = () => pick(slider.valueAsNumber);
+    function hit(x, y) {
+      const c = Math.floor((x - 88) / 59), r = Math.floor((y - 82) / 39);
+      return c >= 0 && c < 8 && r >= 0 && r < 6 ? r * 8 + c : -1;
+    }
+    function prepare(i) {
+      tracing = !i;
+      address();
+      return [3100, 2200, 2100, 1200][i];
+    }
+    function draw(t) {
+      split();
+      panel(16, "Naive Finset traversal", "11.53s", rose);
+      panel(636, "Packed 48-bit word  ·  cat W f n", "3.12s  /  3.70×", jade);
+      const walk = tracing ? Math.min(cost, Math.floor(t * (cost + 1))) : cost;
+      const packedRows = phase === 1 && !tracing ? Math.min(6, 1 + Math.floor(6 * t)) : 6;
+      label("row", 16, 68, muted, 13);
+      for (let c = 0; c < 8; c++) label(c, 117 + c * 59, 68, c === col ? cyan : muted, 14, "center");
+      rows.forEach((value, r) => {
+        const y = 101 + r * 39, reached = r <= row && walk > 2 * r;
+        label(r, 28, y, r === row ? violet : reached ? rose : muted, 16, "center");
+        if (r) arrow(63, y - 30, 63, y - 10, reached ? rose : rule, 1.5, 6);
+        circle(63, y, 5, reached ? rose : ink, reached ? rose : muted);
+        if (reached) circle(63, y, 9, null, rose + "70");
+        if (r === row) arrow(73, y, 89, y, reached ? rose : muted, 1.5, 5);
+        for (let c = 0; c < 8; c++) {
+          const x = 117 + c * 59, bit = (value >> c) & 1;
+          const selected = r === row && c === col;
+          const scanned = r === row && walk > 2 * (row + 1) + c;
+          const field = phase === 1 && r === packedRows - 1;
+          const stroke = selected ? cyan : scanned ? rose : field ? violet : r === row ? "#73549d" : rule;
+          const fill = selected ? cyan : scanned ? "#341022" : r === row ? "#1b142f" : bit ? "#0d2533" : "#070d15";
+          box(x - 24, y - 15, 48, 30, fill, stroke);
+          label(bit, x, y + .5, selected ? ink : scanned ? "#ffacc9" : bit ? white : muted, 17, "center");
+          if (scanned && c < col) arrow(x + 25, y, x + 34, y, rose, 1.5, 5);
+        }
+      });
+      line(16, 321.5, 564, 321.5);
+      label("Kernel unfolding counter", 16, 341, pale, 14);
+      label("Model: 2 per row + 1 per cell visited", 16, 364, muted, 13);
+      label(`${walk} step${walk === 1 ? "" : "s"}`, 564, 351, rose, 24, "right");
+
+      const lock = phase === 2 && !tracing ? ease((t - .32) / .62) : ease(t * 3);
+      label(`p = ${p}`, 640, 85, cyan, 22);
+      arrow(743, 85, 773, 85, muted);
+      label(`row = ${p} / 8 = ${row}`, 790, 85, violet, 17);
+      label(`bit = ${p} % 8 = ${col}`, 1003, 85, cyan, 17);
+      if (phase === 2) {
+        line(790, 101, 790 + 160 * ease(t * 3), 101, violet, 2);
+        line(1003, 101, 1003 + 160 * ease((t - .3) * 3), 101, cyan, 2);
+      }
+      const start = 637, stride = 91, pitch = stride / 8;
+      const fieldX = start + row * stride, targetX = fieldX + pitch * (col + .5);
+      box(start, 154, 6 * stride, 40, "#060d16", "#365269");
+      for (let r = 0; r < 6; r++) {
+        const x = start + r * stride, active = r === row, ready = r < packedRows;
+        const color = !ready ? muted : active ? violet : cyan;
+        label(`r${r}`, x + stride / 2, 124, color, 14, "center");
+        const bracket = [[x+3,147],[x+3,138],[x+stride-3,138],[x+stride-3,147]];
+        if (ready) path(bracket, color + "25", 6);
+        path(bracket, color, 1.5);
+        if (active) box(x, 154, stride, 40, "#271c3a", violet, 1.5);
+        else if (r) line(x, 154, x, 194, rule);
+        for (let c = 0; c < 8; c++) {
+          const index = r * 8 + c, bit = digit(index), bx = x + c * pitch;
+          if (index === p) box(bx, 155, pitch, 38, cyan);
+          label(bit, bx + pitch / 2, 175, index === p ? ink : !ready ? "#8297ac" : bit ? white : muted, 14, "center");
+        }
+      }
+      const zoom = 718, step = 48;
+      path([[fieldX,196],[fieldX+stride,196],[zoom+8*step,246],[zoom,246]], violet + "65", 1, violet + "0d");
+      const beamX = mix(start + pitch / 2, targetX, lock), zoomX = zoom + (col + .5) * step;
+      line(beamX, 202, zoomX, 246, cyan + "30", 6);
+      line(beamX, 202, zoomX, 246, cyan, 1.5);
+      circle(beamX, 202, 4, cyan);
+      label(`f ${row}`, 640, 266, violet, 18);
+      for (let c = 0; c < 8; c++) {
+        const x = zoom + step * c, selected = c === col;
+        box(x, 246, step, 40, selected ? cyan : "#151126", selected ? cyan : "#654888");
+        label((rows[row] >> c) & 1, x + step / 2, 267, selected ? ink : white, 20, "center");
+        label(c, x + step / 2, 304, selected ? cyan : muted, 13, "center");
+      }
+      label(`= ${answer}`, 1180, 266, jade, 22, "right");
+      line(636, 321.5, 1184, 321.5);
+      label("1 kernel step", 636, 341, jade, 18);
+      label("One testBit_cat rewrite", 636, 364, pale, 13);
+      label("842/842 verified", 1184, 351, jade, 17, "right");
+      if (phase === 3) box(636, 378, 548 * ease(t), 2, jade);
+      const notes = [
+        ["First walk down, then across.", `Follow the red links to row ${row}, then scan up to column ${col}. A single lookup visits ${row + 1} row${row ? "s" : ""} and ${col + 1} cell${col ? "s" : ""}.`, rose],
+        ["One row, one field.", "Shift row r left by 8r positions, then OR it into the word. Each value is below 2⁸, so no field spills into the next.", violet],
+        ["Division locates the bit.", `${p} = ${row} × 8 + ${col}. The quotient selects violet field ${row}; the remainder selects cyan bit ${col}. Its value is ${answer}.`, cyan],
+        ["Same answer, no traversal.", `The bound ${p} < 8 × 6 holds. The lemma rewrites the packed lookup to row ${row}, bit ${col}, giving ${Boolean(answer)}. Out-of-range positions return false.`, jade]
+      ];
+      caption(...notes[phase]);
+    }
+    return {prepare, draw, hit, pick};
+  }
+
+  function swarLesson() {
+    controls.innerHTML = `<button type="button" id="toggleGuard"></button>
+      <button type="button" id="addOne">+1 Parallel Add</button>
+      <button type="button" id="resetSwar">Reset</button>
+      <span class="hint">Switching guard mode restores the same input. Add once in each mode.</span>`;
+    const seed = [15, 5, 10, 2, 7, 4, 6, 9, 3, 11, 8, 1, 6, 12, 1, 4];
+    let guard, stride, lanes, word, increment, mask, op, manual;
+    const pack = values => values.reduce((w, v, i) => w | (BigInt(v) << BigInt(i * stride)), 0n);
+    const unpack = (w, i) => Number((w >> BigInt(i * stride)) & ((1n << BigInt(stride)) - 1n));
+    const field = n => (guard ? `${n >> 4}|` : "") + bits(n & 15, 4);
+    const center = i => 1059 - 247 * i;
+    function reset(on) {
+      guard = on;
+      stride = on ? 5 : 4;
+      lanes = Math.floor(64 / stride);
+      word = pack(seed.slice(0, lanes));
+      increment = pack(Array(lanes).fill(1));
+      mask = pack(Array(lanes).fill(15));
+      op = null;
+      toggle("toggleGuard", on, `GUARD BIT: ${on ? "ON" : "OFF"}`);
+    }
+    function add() {
+      const before = word, raw = BigInt.asUintN(64, before + increment);
+      word = raw & mask;
+      const errors = [], overflows = [];
+      for (let i = 0; i < lanes; i++) {
+        const expected = (unpack(before, i) + 1) & 15;
+        if (unpack(word, i) !== expected) errors.push(i);
+        if (unpack(before, i) === 15) overflows.push(i);
+      }
+      op = {before, raw, errors, overflows};
+    }
+    $("toggleGuard").onclick = () => { manual = true; reset(!guard); run(); };
+    $("resetSwar").onclick = () => { manual = true; reset(guard); run(); };
+    $("addOne").onclick = () => { manual = true; add(); run(1250); };
+    function prepare(i) {
+      manual = false;
+      reset(i !== 1);
+      if (i) add();
+      return i ? 2400 : 0;
+    }
+    function digits(value, i, y, color) {
+      const x = center(i);
+      for (let b = 0; b < stride; b++) {
+        const bx = x + ((stride - 1) / 2 - b) * 37 - (b === 4 ? 6 : 0);
+        const digit = value === null ? "·" : (value >> b) & 1;
+        const accent = b === 4 ? gold : color;
+        const active = digit === 1 && b === 4;
+        box(bx - 16, y - 16, 32, 32, active ? gold : accent + "13", accent + (b === 4 ? "dd" : "65"));
+        label(digit, bx, y + .5, active ? ink : accent, 18, "center");
+      }
+    }
+    function draw(t) {
+      const before = op ? op.before : word, added = op && t >= .23, masked = added && (!guard || t >= .71);
+      const display = masked ? word : added ? op.raw : before;
+      const corrupted = added && op.errors.length > 0;
+      const over = added && op.overflows.length > 0;
+      label("64-bit register", 16, 27, white, 21, "left", serif);
+      label(guard ? "12 × (1 guard + 4 data)  ·  4 unused" : "16 × 4 data  ·  no guard", 1184, 27, guard ? gold : rose, 14, "right");
+      label("high bits", 16, 58, muted, 13);
+      const pitch = 1068 / 64;
+      for (let b = 0; b < 64; b++) {
+        const x = 1168 - b * pitch;
+        const error = corrupted && op.errors.includes(Math.floor(b / stride));
+        const color = error ? rose : b >= lanes * stride ? muted : guard && b % stride === 4 ? gold : b < 4 * stride ? cyan : pale;
+        box(x, 46, pitch - 1, 24, color + "1c");
+        label(Number((display >> BigInt(b)) & 1n), x + 7.5, 58, color, 13, "center");
+      }
+      const left = 1184 - 4 * stride * pitch;
+      path([[left,73],[1184,73],[1178,84],[205,84]], cyan + "63", 1, cyan + "09");
+      label("Low 4 lanes", 16, 100, muted, 14);
+      label("Count so far", 16, 134, white);
+      label("+ Next bit", 16, 178, cyan);
+      label("Raw sum", 16, 241, white);
+      label(guard ? "After mask" : "No guard", 16, 290, guard ? gold : muted);
+      line(16, 207.5, 1184, 207.5);
+      for (let i = 3; i >= 0; i--) {
+        const x = center(i), input = unpack(before, i);
+        const error = added && op.errors.includes(i);
+        label(`Lane ${i + 1} · ${input}`, x, 100, error ? rose : pale, 13, "center");
+        digits(input, i, 134, white);
+        digits(1, i, 178, cyan);
+        digits(added ? unpack(op.raw, i) : null, i, 241, error ? rose : added ? white : muted);
+        digits(masked ? unpack(word, i) : null, i, 290, error ? rose : masked ? jade : muted);
+        if (added && guard && op.overflows.includes(i)) {
+          const bx = x - 80;
+          arrow(bx, 200, bx, 222, gold, 2.5);
+          if (masked) arrow(bx, 259, bx, 271, gold, 1.5, 5);
+        }
+        if (error && i) {
+          const bx = center(i - 1) - 76, end = x + 76;
+          const bolt = [[bx,240],[bx-13,222],[bx-24,230],[bx-33,213],[bx-43,232],[end+11,225],[end,240]];
+          path(bolt, rose + "40", 9);
+          path(bolt, rose, 3);
+          if (t < .72) path(bolt, "#ffe6ee", 1.3);
+          arrow(end+10, 230, end, 240, rose, 2, 9);
+        }
+      }
+      let status = "Ready: lane 1 is full", detail = "Count one more set bit in each lane.", color = cyan;
+      if (op && !added) { status = "One word addition"; detail = "Every increment is 0001."; }
+      else if (corrupted) {
+        const i = op.errors[0];
+        status = "DATA CORRUPTED!";
+        detail = `Lane ${i} carried into lane ${i + 1}. Expected ${(unpack(before, i) + 1) & 15}, got ${unpack(word, i)}.`;
+        color = rose;
+      } else if (over && guard) {
+        status = masked ? "Carry isolated and cleared" : "Guard absorbs the carry";
+        detail = `Lane ${op.overflows[0] + 1} wraps to 0. The adjacent counter receives only its own +1.`;
+        color = masked ? jade : gold;
+      } else if (added) {
+        status = "Counters agree"; detail = "No carry entered an adjacent lane on this add."; color = jade;
+      }
+      label(status, 16, 350, color, 23, "left", serif);
+      label(detail, 1184, 350, pale, 15, "right", sans, 500);
+      const facts = [
+        ["What happens after fifteen?", "Popcount adds one for each set bit. An ordinary integer does not know the lane boundaries: the next digit after 1111 needs a fifth bit."],
+        ["A carry can cross a boundary.", "Without a spacer, the fifth bit of lane 1 is the first bit of lane 2. Watch the sum in the neighboring lane, not just the one that wraps."],
+        ["Catch the carry, then clear it.", "A zero guard gives 15 + 1 room to become 16. Keep only each low nibble before adding again. The counts here wrap modulo 16."],
+        ["One addition updates every lane.", "A CPU or GMP word holds 12 guarded or 16 bounded counters per 64 bits. Without guards, prove every sum fits in four bits first."]
+      ];
+      const note = !manual ? phase : !op ? 0 : guard ? 2 : 1;
+      caption(...facts[note], color);
+      const term = `${field(unpack(before, 0))} + ${field(1)}`;
+      formula("SWAR",
+        guard ? `Dense 5-bit lanes: sum &amp; 0x${mask.toString(16).toUpperCase().padStart(16, "0")}\nByte-aligned equivalent: sum &amp; 0x0F0F0F0F` :
+          "Packed nibbles: sum = word + 0x1111111111111111\nIndependent only if each lane stays below 16.",
+        `Lane 1: ${term}\n<span class="${corrupted ? "negative" : "positive"}">${added ? `= ${field(unpack(op.raw, 0))}${masked && guard ? " → " + bits(unpack(word, 0), 4) : ""}` : op ? "Adding…" : "Awaiting +1"}${corrupted ? ` · lane ${op.errors[0]+1} corrupted` : ""}</span>`);
+    }
+    return {prepare, draw};
+  }
+
+  function farkasLesson() {
+    const colors = [cyan, violet, gold], names = ["y₁", "y₂", "y₃"];
+    controls.innerHTML = names.map((name, i) => `<label><b style="color:${colors[i]}">${name}</b>
+      <input type="range" id="y${i+1}" min="0" max="2" step="0.25" aria-label="Dual weight y${i+1}" style="accent-color:${colors[i]}">
+      <output id="weight${i}" for="y${i+1}" style="color:${colors[i]}"></output></label>`).join("") +
+      `<button type="button" id="snapFarkas">Snap to Exact Farkas Solution</button>
+       <button type="button" id="compareTree">Compare vs Branch-and-Bound Tree</button>`;
+    const sliders = Array.from(controls.querySelectorAll("input"));
+    // Every weight is a numerator over four. Zero tests never use a tolerance.
+    const fraction = n => n % 4 === 0 ? String(n / 4) : n % 2 === 0 ? `${n / 2}/2` : `${n}/4`;
+    let weights, from, tree, last;
+    sliders.forEach((slider, i) => slider.oninput = () => {
+      from = null; weights[i] = Math.round(4 * slider.valueAsNumber);
+      run();
+    });
+    $("snapFarkas").onclick = () => { from = weights.slice(); run(780); };
+    $("compareTree").onclick = () => { from = null; tree = !tree; run(tree ? 1400 : 0); };
+    function prepare(i) {
+      weights = [[4,1,2], [4,3,2], [4,3,2], [4,4,4]][i];
+      from = i === 2 ? weights.slice() : null;
+      tree = i === 3;
+      return i === 2 ? 1750 : tree ? 2100 : 0;
+    }
+    function geometry() {
+      panel(16, "Three half-spaces", "shading = forbidden", muted);
+      box(36, 66, 288, 288, "#060d16", rule);
+      path([[36,162],[36,66],[324,66],[324,354],[228,354]], null, 0, cyan + "1d");
+      box(36, 66, 144, 288, violet + "24");
+      box(36, 210, 288, 144, gold + "20");
+      for (let i = 0; i <= 6; i++) {
+        line(36 + 48 * i, 66, 36 + 48 * i, 354, "#d8eaff21");
+        line(36, 66 + 48 * i, 324, 66 + 48 * i, "#d8eaff21");
+      }
+      arrow(36, 306, 326, 306, pale, 1.5);
+      arrow(84, 354, 84, 64, pale, 1.5);
+      label("x", 339, 306, pale);
+      label("y", 97, 72, pale);
+      for (let i = 0; i < 3; i++) {
+        label(i, 84 + 96 * i, 367, muted, 12, "center");
+        label(i, 22, 306 - 96 * i, muted, 12, "center");
+      }
+      path([[84,210],[180,210],[180,306]], null, 0, rose + "35");
+      for (let i = 10; i < 96; i += 9) line(84+i, 210, 180, 306-i, rose + "80");
+      line(36, 162, 228, 354, cyan, 2);
+      line(180, 66, 180, 354, violet, 2);
+      line(36, 210, 324, 210, gold, 2);
+      const normals = [[132,258,1,-1], [180,132,-1,0], [258,210,0,1]];
+      const rules = ["x + y ≤ 1", "−x ≤ −1", "−y ≤ −1"];
+      normals.forEach(([x, y, dx, dy], i) => {
+        const s = weights[i] * 7, c = colors[i], ty = 84 + i * 68;
+        arrow(x, y, x + s * dx, y + s * dy, c, 3, 10);
+        circle(x, y, 3.5, c);
+        label(rules[i], 365, ty, c, 19);
+        label(`${names[i]} a${"₁₂₃"[i]} = ${fraction(weights[i])}·(${dx},${-dy})`, 365, ty + 26, pale, 13);
+      });
+      line(365, 271.5, 564, 271.5);
+      label("No common point", 365, 298, rose, 18, "left", serif);
+      label("x ≥ 1 and y ≥ 1", 365, 327, pale);
+      label("force x + y ≥ 2.", 365, 349, pale);
+    }
+    function comparison(t) {
+      panel(16, "Branch-and-bound tree", "illustrative worst case", rose);
+      const depth = Math.min(7, Math.floor(t * 8));
+      for (let d = 0; d <= depth; d++) {
+        const n = 2 ** d, y = 75 + d * 33;
+        for (let k = 0; k < n; k++) {
+          const x = 17 + 546 * (k + .5) / n;
+          if (d) line(17 + 546 * (2 * Math.floor(k / 2) + 1) / n, y - 33, x, y, rose + "85");
+          circle(x, y, d > 5 ? 1.8 : 3.5, rose);
+        }
+      }
+      label(`Depth ${depth}  ·  ${2 ** (depth + 1) - 1} node${depth ? "s" : ""}`, 290, 341, rose, 16, "center");
+      label("A verifier need not repeat this search.", 290, 366, pale, 14, "center", sans);
+    }
+    function gauge(y, n, extent, color) {
+      const x = 1050, end = x + 119 * n / extent;
+      line(x - 119, y, x + 119, y, rule, 6);
+      line(x, y, end, y, color, 6);
+      line(x, y - 10, x, y + 10, pale);
+      circle(end, y, 5, color);
+    }
+    function draw(t) {
+      if (from) weights = from.map(v => Math.round(mix(v, 4, clamp(t * 1.15))));
+      const [a,b,c] = weights, x = a - b, y = a - c, rhs = a - b - c;
+      const closed = !x && !y, valid = closed && rhs < 0;
+      const fx = fraction(x), fy = fraction(y), fb = fraction(rhs);
+      const key = [a,b,c,tree].join();
+      if (last !== key) {
+        last = key;
+        sliders.forEach((s, i) => {
+          s.value = weights[i] / 4;
+          s.setAttribute("aria-valuetext", fraction(weights[i]));
+          $("weight" + i).value = fraction(weights[i]);
+        });
+        $("compareTree").setAttribute("aria-pressed", String(tree));
+        formula("Farkas", `y ≥ 0,  yᵀA = (y₁ − y₂, y₁ − y₃),  yᵀb = y₁ − y₂ − y₃\nWeighted sum: (${fx})x + (${fy})y ≤ ${fb}`,
+          `yᵀA = (${fx}, ${fy})   yᵀb = ${fb}\n${valid ? `<span class="positive">0 ≤ ${fb} · contradiction</span>` : closed ? "Zero is not negative" : "The variables have not cancelled"}`);
+      }
+      split();
+      if (tree) comparison(t); else geometry();
+      panel(636, "Farkas balance", "exact quarters", cyan);
+      const ox = 764, oy = 186, k = 13;
+      for (let i = -2; i <= 2; i++) {
+        line(ox - 114, oy + i * 52, ox + 114, oy + i * 52, i ? "#1a2a3c" : "#395267");
+        line(ox + i * 52, oy - 114, ox + i * 52, oy + 114, i ? "#1a2a3c" : "#395267");
+      }
+      const points = [[ox,oy],[ox+k*a,oy-k*a],[ox+k*x,oy-k*a],[ox+k*x,oy-k*y]];
+      path(points, null, 0, valid ? jade + "1b" : cyan + "0c");
+      if (!closed) {
+        ctx.setLineDash([4, 4]);
+        line(...points[3], ox, oy, rose, 2);
+        ctx.setLineDash([]);
+      }
+      colors.forEach((color, i) => arrow(...points[i], ...points[i+1], color, 3, 10));
+      circle(ox, oy, 7, ink, closed ? jade : white);
+      circle(...points[3], 3.5, closed ? jade : rose);
+      label(closed ? "Polygon closed" : "Red gap = residual", ox, 311, closed ? jade : pale, 13, "center");
+      label(`yᵀA = (${fx}, ${fy})`, 922, 85, closed ? jade : white, 17);
+      label(`x coefficient: ${fx}`, 922, 122, pale);
+      gauge(145, x, 8, x ? rose : jade);
+      label(`y coefficient: ${fy}`, 922, 179, pale);
+      gauge(202, y, 8, y ? rose : jade);
+      label(`yᵀb = ${fb}${rhs < 0 ? " < 0" : " ≥ 0"}`, 922, 246, rhs < 0 ? jade : gold, 17);
+      gauge(276, rhs, 16, rhs < 0 ? jade : gold);
+      label("negative", 930, 302, muted, 12);
+      label("0", 1050, 302, muted, 12, "center");
+      label("positive", 1170, 302, muted, 12, "right");
+      const verdict = valid ? `0 ≤ ${fb}  →  CONTRADICTION PROVED IN O(m) TIME!` :
+        closed ? "0 ≤ 0 is true. Try positive weights." : "Close the gap and make the bound negative.";
+      const pulse = valid && from && t < 1;
+      box(636, 332, 548, 40, valid ? pulse ? "#114134" : "#08291f" : "#0b121d", valid ? jade : rule);
+      label(verdict, 910, 353, valid ? jade : white, 16, "center");
+      const notes = [
+        ["The shaded regions leave nowhere to stand.", "The last two inequalities force a sum of at least 2, but the first allows at most 1. Can you make the variables disappear?"],
+        ["Scale, then add the inequalities.", "Nonnegative weights preserve the inequality signs. Place the three scaled normals head to tail. The gap is the coefficient still left over."],
+        ["Closing the polygon is only half the proof.", "Equal weights cancel both variables. Try all zeros: the polygon closes, but only a strictly negative right-hand side proves impossibility."],
+        ["Check a certificate instead of replaying a tree.", "For two variables the verifier needs one pass over m inequalities. Integer reserves may first need a cut: 2x ≤ 3 gives x ≤ 1 for integer x."]
+      ];
+      caption(...notes[phase], valid ? jade : cyan);
+    }
+    return {prepare, draw};
+  }
+
+  function searchLesson() {
+    controls.innerHTML = `<button type="button" id="togglePrune"></button>
+      <button type="button" id="stepSearch">Step Search</button>
+      <button type="button" id="raceSearch">Race Live</button>
+      <span class="hint">Split 8, 7, 6, 5, 4 into two groups of 15. A set and its complement are equivalent.</span>`;
+    const weights = [8,7,6,5,4], target = 15, speed = 52.32;
+    // Trace the same depth-first search with and without a root symmetry cut and sum bounds.
+    function trace(cut) {
+      const frames = [], stack = [], seen = new Set(), skipped = new Set(), wins = [];
+      let freed = 0;
+      function record(event, id) {
+        frames.push({event, id, freed, stack:stack.slice(), seen:new Set(seen), skipped:new Set(skipped), wins:wins.slice()});
+      }
+      function visit(id, depth, sum, rest, mask) {
+        if (cut && (sum > target || sum + rest < target)) {
+          skipped.add(id);
+          record("bound", id);
+          return;
+        }
+        stack.push({id, mask, sum});
+        seen.add(id);
+        if (depth === weights.length && sum === target) wins.push(id);
+        record("push", id);
+        if (depth < weights.length) {
+          const w = weights[depth];
+          if (cut && !depth) { skipped.add(3); record("orbit", 3); }
+          visit(id * 2, depth + 1, sum + w, rest - w, mask | (1n << BigInt(depth)));
+          if (!cut || depth) visit(id * 2 + 1, depth + 1, sum, rest - w, mask);
+        }
+        stack.pop();
+        freed++;
+        record("pop", id);
+      }
+      record("ready", 0);
+      visit(1, 0, 0, weights.reduce((a,b) => a + b), 0n);
+      return frames;
+    }
+    const full = trace(false), pruned = trace(true), end = full.length - 1;
+    let cut, fast, mode, hi = 0, fi = 0;
+    function setCut(value) {
+      cut = value;
+      fast = value ? pruned : full;
+      toggle("togglePrune", value, `Prune threshold / symmetry cut: ${value ? "ON" : "OFF"}`);
+    }
+    $("togglePrune").onclick = () => {
+      setCut(!cut);
+      mode = "step";
+      fi = Math.min(fast.length - 1, hi);
+      run();
+    };
+    $("stepSearch").onclick = () => {
+      if (hi === end && fi === fast.length - 1) { hi = 0; fi = 0; }
+      hi = Math.min(end, hi + 1);
+      fi = Math.min(fast.length - 1, fi + 1);
+      mode = "step";
+      run();
+    };
+    $("raceSearch").onclick = () => { mode = "race"; run(cut ? 9200 : 6200); };
+    function prepare(i) {
+      setCut(i !== 1);
+      mode = i === 3 ? "race" : "demo";
+      return [3500, 2800, 3700, 9200][i];
+    }
+    const address = id => 37 * id % 89;
+    function heap(s) {
+      const occupied = new Set(s.stack.map(f => address(f.id)));
+      const used = new Set(Array.from(s.seen, address));
+      for (let i = 0; i < 90; i++) {
+        const x = 17 + (i % 18) * 17, y = 47 + 14 * Math.floor(i / 18);
+        const active = occupied.has(i), flash = s.id && address(s.id) === i;
+        box(x, y, 14, 11, flash ? rose : active ? "#b73567" : used.has(i) ? "#311527" : "#0a1019",
+          active || flash ? "#ff91b8" : rule);
+      }
+      label(`${s.seen.size} malloc  /  ${s.freed} free`, 16, 140, pale, 14);
+      label("L3 cache-miss model", 901, 25, pale, 14);
+      const signal = [];
+      for (let i = 0; i < 40; i++) {
+        const event = full[hi + i - 39];
+        const spike = event && event.event === "push" ? 20 + address(event.id) % 34 : 0;
+        signal.push([904 + i * 7, 111 - spike]);
+      }
+      path([...signal,[1177,116],[904,116]], null, 0, rose + "20");
+      path(signal, rose, 1.7);
+      label(s.event === "push" ? `malloc · cell ${address(s.id)}` : s.event === "pop" ? `free · cell ${address(s.id)}` : "Ready", 901, 140, rose);
+    }
+    function stack(s) {
+      const sp = s.stack.length, top = s.stack[sp - 1];
+      for (let i = 0; i < 6; i++) {
+        const y = 47 + 14 * i;
+        const cell = s.stack[i];
+        box(45, y, 274, 12, cell ? "#0a2c33" : "#09121b", cell ? "#208497" : rule);
+        for (let b = 0; b < 64; b++) {
+          const on = cell && ((cell.mask >> BigInt(b)) & 1n);
+          box(50 + b * 4.12, y + 2, 2.8, 8, on ? jade : cell ? "#166878" : "#172331");
+        }
+      }
+      arrow(15, 53 + Math.max(0, sp - 1) * 14, 41, 53 + Math.max(0, sp - 1) * 14, sp ? jade : muted);
+      label(`sp = ${sp}  ·  64-bit masks in L1`, 16, 145, cyan, 14);
+      label("0 heap allocations", 901, 25, jade, 14);
+      label(`0x${(top ? top.mask : 0n).toString(16).padStart(16, "0")}`, 901, 66, white, 17);
+      label(`partial sum = ${top ? top.sum : 0}`, 901, 95, pale, 14);
+      label(`event: ${s.event}`, 901, 132, s.event === "bound" || s.event === "orbit" ? gold : cyan, 14);
+    }
+    function tree(s, color) {
+      function xy(id) {
+        const depth = Math.floor(Math.log2(id)), n = 2 ** depth;
+        return [363 + (id - n + .5) * 496 / n, 45 + 16 * depth];
+      }
+      for (let id = 1; id < 64; id++) {
+        const [x,y] = xy(id), hit = s.seen.has(id), won = s.wins.includes(id);
+        let ancestor = id;
+        while (ancestor && !s.skipped.has(ancestor)) ancestor >>= 1;
+        if (id > 1) line(...xy(id >> 1), x, y, hit ? color + "b0" : ancestor ? "#101a23" : rule, hit ? 1.4 : 1);
+        circle(x, y, won ? 5 : 3, won ? jade : hit ? color : ancestor ? "#15212a" : "#34465d");
+        if (s.skipped.has(id)) {
+          line(x-3,y-3,x+3,y+3,jade,1.5);
+          line(x-3,y+3,x+3,y-3,jade,1.5);
+        }
+        if (id === s.id) circle(x,y,6,null,white);
+      }
+      if (s.skipped.has(3)) {
+        ctx.beginPath(); ctx.moveTo(617, 44); ctx.quadraticCurveTo(690, 26, 734, 55);
+        ctx.strokeStyle = jade; ctx.lineWidth = 1.6; ctx.stroke();
+        label("PRUNED (orbit)", 853, 145, jade, 13, "right");
+      }
+      label(`${s.seen.size}/63 visited · ${s.wins.length} witness${s.wins.length === 1 ? "" : "es"}`, 364, 145, pale, 13);
+    }
+    function lane(y, s, bottom, fraction) {
+      ctx.save(); ctx.translate(0,y);
+      const color = bottom ? jade : rose;
+      label(bottom ? "Graduated BNBSRC" : "Naive heap search", 16, 24, white, 20, "left", serif);
+      label(bottom ? cut ? "52.32×" : "uncut" : "1.0×", 320, 24, color, 16, "right");
+      label(bottom ? "Bitmask stack" : "Unpruned tree", 364, 24, muted, 13);
+      label(fraction >= 1 ? "FINISH" : `${(fraction * 100).toFixed(2)}%`, 1184, 25, color, 15, "right");
+      line(343.5, 17, 343.5, 153);
+      line(879.5, 17, 879.5, 153);
+      if (bottom) stack(s); else heap(s);
+      tree(s, color);
+      box(16, 167, 1168, 5, rule);
+      box(16, 167, 1168 * fraction, 5, color);
+      line(1184, 161, 1184, 178, pale);
+      ctx.restore();
+    }
+    function draw(t) {
+      const last = fast.length - 1;
+      let h = hi / end, f = fi / last;
+      if (mode === "race") {
+        // Hold the instant the faster run finishes, then time-compress only the long tail.
+        const clock = t < .54 ? t / .54 : 1 + (speed - 1) * clamp((t - .74) / .26);
+        h = cut ? clamp(clock / speed) : t;
+        f = cut ? clamp(clock) : t;
+        hi = Math.floor(h * end);
+        fi = Math.floor(f * last);
+      } else if (mode === "demo") {
+        hi = Math.round([12,19,48][phase] * t);
+        fi = Math.min(hi, last);
+        h = hi / end; f = fi / last;
+      }
+      const upper = full[hi], lower = fast[fi];
+      lane(0, upper, false, h);
+      line(16, 189.5, 1184, 189.5);
+      lane(193, lower, true, f);
+      const timing = mode === "race" && cut;
+      const notes = [
+        ["Why does a search touch so much memory?", "Every fork copies a partial choice. In the upper grid each push takes a scattered heap cell; each pop frees it. The spikes illustrate possible cache misses."],
+        ["Reuse the same six frames.", "Each bit says whether a weight is in the first group. Push the updated 64-bit mask or pop the stack pointer. No new heap object is needed."],
+        ["Skip the mirror image.", "Require 8 in the first group: swapping groups gives the other case. Also cut any sum above 15, or any branch that cannot reach 15 with what remains."],
+        ["Verify the witness, then compare the clocks.", "Both paths find 8 + 7 = 6 + 5 + 4. Only the cut-enabled race uses the measured speedup. With cuts off the animation compares equal search steps."]
+      ];
+      if (timing) {
+        caption(t < .54 ? "Race the measured wall times." : t < .74 ? "BNBSRC crosses first." : "Time-lapse of the remaining heap search.",
+          "At the first finish, the heap search is only 1 / 52.32 = 1.91% through its run. Both solutions split the same five weights into equal sums.", jade);
+      } else if (mode === "race") {
+        caption("Same branches, different storage.", "Without cuts, both searches visit all 63 nodes. This view advances one step per lane because there is no measured speed ratio for this configuration.");
+      } else caption(...notes[phase], cut ? jade : cyan);
+      formula("Search",
+        `Keep if sum ≤ 15 ≤ sum + remaining${cut ? "   ∧   8 ∈ first group" : "     (cuts disabled)"}\n` +
+        `Push: mask ∨ (1 &lt;&lt; depth)    Pop: sp ← sp − 1`,
+        `${upper.seen.size} heap visits · ${lower.seen.size} stack visits\n` +
+        (lower.wins.length ? `<span class="positive">8 + 7 = 6 + 5 + 4 = 15</span>` : `Finding a witness · sp = ${lower.stack.length}`));
+    }
+    return {prepare, draw};
+  }
+
+  function forgeLesson() {
+    const candidates = [
+      {id:"fast", name:"Valid Fast Solver (4.8s)", sec:4.8, tone:"admit"},
+      {id:"heavy", name:"Valid Heavy Solver (18s → Darwin)", sec:18, tone:"route"},
+      {id:"slow", name:"Slow Matcher (7ms)", ms:7, tone:"reject"},
+      {id:"elab", name:"Forbidden Token (elab)", token:"elab", tone:"reject"},
+      {id:"negative", name:"Negative-Control False Positive", neg:1, tone:"reject"}
+    ];
+    const icons = {
+      admit:'<path d="m2 8 4 4 8-9"/>',
+      route:'<circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/>',
+      reject:'<path d="m3 3 10 10M3 13 13 3"/>'
+    };
+    controls.innerHTML = candidates.map(c => `<button type="button" data-candidate="${c.id}" data-tone="${c.tone}">
+      <svg viewBox="0 0 16 16" aria-hidden="true">${icons[c.tone]}</svg>${c.name}</button>`).join("");
+    const rail = [57,223,441,659,888,1033], y = 149;
+    const titles = ["1. Matcher", "2. Held-out proofs", "3. Negative controls"];
+    const limits = ["< 5ms · clean source", "Lean 4.36 · std axioms", "0 false positives"];
+    let item, failure, heavy, units;
+    function load(i) {
+      item = {ms:.7, sec:4.8, token:"", held:4, std:true, neg:0, ...candidates[i]};
+      const tests = [item.ms < 5 && !item.token, item.held === 4 && item.std, item.neg === 0];
+      failure = tests.indexOf(false);
+      heavy = failure < 0 && item.sec > 15;
+      units = failure >= 0 ? failure + 1.25 : heavy ? 10 : 5;
+      Array.from(controls.children).forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      return units * 830;
+    }
+    Array.from(controls.children).forEach((b,i) => b.onclick = () => run(load(i)));
+    function prepare(i) { return load([2,4,1,0][i]); }
+    function ingot(x, y, color) {
+      path([[x-23,y+9],[x-14,y-12],[x+14,y-12],[x+23,y+9]],color,1.5,color+"70");
+      path([[x-14,y-12],[x+14,y-12],[x+10,y-5],[x-10,y-5]],null,0,white);
+      path([[x-10,y-4],[x+10,y-4],[x+14,y+8],[x-14,y+8]],null,0,color);
+      line(x-6,y+2,x+6,y+2,ink,2);
+    }
+    function gate(i, local, stopped) {
+      const x = rail[i + 1], scan = clamp((local - i - .58) / .42);
+      const here = local >= i + .58 && local < i + 1;
+      const done = local >= i + 1, failed = done && i === failure;
+      const color = failed ? rose : done ? jade : here ? cyan : "#637890";
+      label(titles[i], x, 26, white, 19, "center", serif);
+      label(limits[i], x, 54, pale, 13, "center");
+      path([[x-38,86],[x+38,86],[x+29,210],[x-29,210]], color+"99", 1.5, color+"0f");
+      for (const top of [81,210]) {
+        box(x-44,top,88,9,"#0d1825",color);
+        box(x-30,top+3,60,3,color);
+      }
+      for (const side of [-1,1]) {
+        const dx = x + 46 * side;
+        path([[dx,93],[dx+9*side,103],[dx+9*side,196],[dx,206]],color+"b0",1.5);
+        for (let j = 0; j < 7; j++) line(dx,106+j*14,dx+5*side,106+j*14,color);
+      }
+      if (here || failed) {
+        const scanY = failed ? 149 : 94 + 108 * scan;
+        line(x-49,scanY,x+49,scanY,color+"40",9);
+        line(x-49,scanY,x+49,scanY,color,2);
+        if (failed) path([[x+49,scanY],[x+93,195],[x+93,285],[x,285]],rose,2);
+      }
+      const telemetry = [
+        [`matches_ms: ${item.ms}`, item.token ? "blocked: " + item.token : "source: clean"],
+        [`heldout: ${Math.floor(item.held * scan)}/4`, "axioms: std"],
+        [`neg_fp: ${scan >= 1 ? item.neg : 0}/${Math.floor(scan*5)}`, "control cohort"]
+      ];
+      const reached = done || here;
+      label(reached ? telemetry[i][0] : stopped ? "not run" : "pending", x, 241, reached ? color : muted, 14, "center");
+      label(reached ? telemetry[i][1] : "—", x, 263, reached ? pale : muted, 13, "center");
+    }
+    function manifest(loaded, wave) {
+      const c = loaded ? jade : muted;
+      label("SHA-256 manifest", 888, 26, white, 19, "center", serif);
+      label("60s reload", 888, 54, pale, 13, "center");
+      for (let i = 2; i >= 0; i--) box(841+i*6,104-i*6,84,98,"#0a131e",c);
+      for (let r = 0; r < 6; r++) {
+        for (let b = 0; b < 14; b++) {
+          box(850 + b * 4.8, 116 + r * 7, 3.4, 4, (b + r * 3) % 5 < 3 ? c : rule);
+        }
+      }
+      label(loaded ? "sealed" : "hash", 883, 181, c, 14, "center");
+      label("64 claim slots", 1102, 26, white, 19, "center", serif);
+      label("zero-inference", 1102, 54, pale, 13, "center");
+      let ready = 0;
+      for (let i = 0; i < 64; i++) {
+        const col = i % 8, row = Math.floor(i / 8);
+        const arrival = wave * 13 - col - Math.abs(row - 3.5);
+        const on = arrival > 0;
+        if (on) ready++;
+        box(1031 + 18 * col, 79 + 18 * row, 14, 14, on ? arrival < 1 ? jade : "#0a4733" : "#09101b", on ? jade : rule);
+      }
+      label(loaded ? "verified" : "waiting", 888, 245, c, 14, "center");
+      label(`${ready}/64 active`, 1102, 245, ready ? jade : muted, 14, "center");
+      return ready;
+    }
+    function loop(age, roundTwo) {
+      const route = [[659,y],[790,y],[790,303],[421,303],[57,303],[57,y]];
+      path(route,gold+"85",2);
+      arrow(620,303,580,303,gold);
+      arrow(57,278,57,245,gold);
+      path([[383,292],[451,292],[446,301],[429,306],[429,315],[440,321],[398,321],[409,313],[409,306],[389,301]],gold,1.5,"#503415");
+      label("Darwin evolution anvil", 167, 340, gold, 18, "left", serif);
+      label("18s → 3.12s", 389, 340, gold, 16);
+      label(roundTwo ? "Recheck all three gates" : "Valid, but above 15s", 554, 340, pale, 14);
+      if (age >= 3 && !roundTwo) {
+        const d = (age - 3) * 2.5, i = Math.min(4, Math.floor(d));
+        const a = route[i], b = route[i + 1];
+        ingot(mix(a[0],b[0],d-i),mix(a[1],b[1],d-i),gold);
+      }
+    }
+    function draw(t) {
+      const age = units * t, roundTwo = heavy && age >= 5, returning = heavy && age >= 3 && !roundTwo;
+      const local = roundTwo ? age - 5 : returning ? 3 : age;
+      const stopped = failure >= 0 && local >= failure + 1;
+      const signed = local >= 3.65 && !stopped, leanSeconds = roundTwo ? 3.12 : item.sec;
+      label("Solver", 57, 26, white, 19, "center", serif);
+      label(`${leanSeconds}s`, 57, 54, heavy && !roundTwo ? gold : pale, 15, "center");
+      line(28,y,1028,y,rule,5);
+      for (let x = 30; x < 1025; x += 15) line(x,y-6,x,y+6,"#24394c");
+      const span = Math.min(4, stopped ? failure : Math.floor(local));
+      const pos = stopped ? rail[failure + 1] : mix(rail[span], rail[span+1], ease((local - span) / .58));
+      line(28,y,pos,y,stopped ? rose : jade,1.5);
+      for (let i = 0; i < 3; i++) gate(i, local, stopped);
+      const ready = manifest(signed, clamp((local - 4.35) / .65));
+      if (heavy && age >= 3) loop(age, roundTwo);
+      if (!returning && local < 4.35) ingot(pos, y, stopped ? rose : heavy && !roundTwo ? gold : cyan);
+      let state = local < 3 ? `Testing gate ${Math.floor(local) + 1} of 3` : "Sealing manifest";
+      let why = "Match quickly, prove the held-out cases, then reject every near miss.";
+      let color = cyan;
+      if (stopped) {
+        color = rose;
+        state = `REJECTED · GATE ${failure + 1}`;
+        why = item.token ? "Forbidden token: elab. Generated proofs cannot extend the elaborator." :
+          item.ms >= 5 ? "matches_ms: 7 ≥ 5. Reject before the matcher delays every claim." :
+          "neg_fp: 1/5. The matcher accepted a case outside its family.";
+      } else if (returning) { state = "ROUTED TO DARWIN"; color = gold; }
+      else if (ready === 64) { state = roundTwo ? "RE-ADMITTED" : "FAST-TRACKED"; color = jade; }
+      else if (signed) { state = "Dispatching"; color = jade; }
+      if (heavy && age >= 3) {
+        label(state, 1010, 339, color, 18, "center");
+      } else {
+        label(state, 16, 332, color, 20);
+        label(ready ? "A signed digest lets each slot load the same checked code." : why, 1184, 332, pale, 15, "right", sans);
+      }
+      const notes = [
+        ["One proof becomes a reusable solver.", "A generator specializes to each matching claim. The three checks keep the fast path narrow, and a digest pins exactly the code that passed."],
+        ["An improvement needs fresh evidence.", "An 18s solver passes all checks but exceeds the 15s Lean threshold. Darwin optimizes it to 3.12s, then sends it through every gate again."],
+        ["The matcher runs on every claim.", "A 7ms match breaks the strict 5ms budget before Lean even starts. Zero-lease discovery cannot slow the shared admission path."],
+        ["Filter source before elaboration.", "Gate 1 rejects the forbidden elab token even when matching is fast. Passing a timing test is not permission to extend Lean."],
+        ["Passing examples can hide a bad matcher.", "Four held-out proofs succeed, yet one near miss also matches. Gate 3 requires zero false positives across five negative controls."]
+      ];
+      caption(...notes[candidates.findIndex(c => c.id === item.id)], color);
+      formula("Admission",
+        "matches_ms &lt; 5  ∧  clean source  ∧  heldout = 4/4  ∧  axioms = std  ∧  neg_fp = 0/5\nAdmitted Lean time &gt; 15s → evolve → repeat every check",
+        `<span class="${stopped ? "negative" : ready ? "positive" : "index"}">${state}</span>\n${roundTwo ? "18s → 3.12s · " : ""}${ready}/64 claim slots`);
+    }
+    return {prepare, draw};
+  }
+
+  function kernelLesson() {
+    const options = ["Drop Mathlib → Init", "Raw Nat recursors (0 typeclass search)", "Fuse 3-gate List.foldl", "Prune dead declarations"];
+    controls.innerHTML = options.map((text,i) => `<label><input type="checkbox" id="opt${i}">${text}</label>`).join("");
+    const switches = Array.from(controls.querySelectorAll("input"));
+    let values = [0,0,0,0], start, targetFlags;
+    const time = sec => sec.toFixed(sec < 1 ? 2 : 1) + "s";
+    const mb = value => Math.round(value).toLocaleString("en-US") + " MB";
+    // An illustrative budget between reference endpoints, not four inferred measurements.
+    function model(flags) {
+      const [library, classes, folds, unused] = flags.map(f => 1 - f);
+      const load = .02 + 53 * library;
+      const synth = 13 * classes;
+      const kernel = .07 + 8 * folds + 5.91 * unused;
+      const rss = 90 + 1600 * library + 200 * classes + 135 * folds + 75 * unused;
+      const hb = Math.round(141 + 12 * library + 16 * classes + 36 * folds + 25 * unused);
+      return {costs:[load,synth,kernel,rss], seconds:load+synth+kernel, rss, hb};
+    }
+    function change(flags) {
+      start = values.slice();
+      targetFlags = flags;
+      switches.forEach((s,i) => s.checked = Boolean(flags[i]));
+      const target = model(flags);
+      const [core,raw,fuse,prune] = flags;
+      formula("Lean 4 model",
+        `import ${core ? "Init" : "Mathlib"}    ·    ${raw ? "Nat.rec" : "resolve typeclass instances"}    ·    ${prune ? "live declarations only" : "full simp set"}\n` +
+        (fuse ? "List.foldl s x [a,b,c] = s (s (s x a) b) c   (one chunk)" : "List.foldl s x (a :: as) = List.foldl s (s x a) as   (one gate)"),
+        `80.0s / 2,100 MB / 230 Mhb\n<span class="positive">${time(target.seconds)} / ${mb(target.rss)} / ${target.hb} Mhb</span>`);
+    }
+    switches.forEach(s => s.onchange = () => {
+      change(switches.map(input => Number(input.checked)));
+      run(670);
+    });
+    function prepare(i) {
+      change([[0,0,0,0],[1,0,0,0],[1,1,1,0],[1,1,1,1]][i]);
+      return i === 1 ? 1300 : 750;
+    }
+    const nodes = [{x:290, y:201, depth:0}];
+    const rings = [[8,98,51],[32,166,90],[96,246,124]];
+    rings.forEach(([count,rx,ry], ring) => {
+      const parentStart = [0,1,9][ring], branch = [8,4,3][ring];
+      for (let i = 0; i < count; i++) {
+        const angle = (i + .5) * 2 * Math.PI / count;
+        const s = ring === 2 ? 1 + .045 * Math.sin(17 * angle) : 1;
+        nodes.push({x:290 + rx * Math.cos(angle) * s, y:201 + ry * Math.sin(angle) * s,
+          parent:parentStart + Math.floor(i / branch), depth:ring + 1});
+      }
+    });
+    function graph(amount) {
+      if (amount < 1) {
+        ctx.save();
+        ctx.globalAlpha = clamp((1 - amount) * 2.5);
+        const positions = nodes.map(n => {
+          const collapse = clamp(amount * 1.3 - .1 * (3 - n.depth));
+          return [mix(n.x,290,collapse),mix(n.y,201,collapse)];
+        });
+        for (let i = nodes.length - 1; i > 0; i--) {
+          const n = nodes[i], p = positions[i], parent = positions[n.parent];
+          const c = [null,gold,violet,cyan][n.depth];
+          line(...parent,...p,c+"70",1.2);
+          if (n.depth === 2) line(...p, ...positions[9+(i-8)%32], violet+"30");
+          circle(...p, 9-n.depth,c+"20");
+          circle(...p, 6.2-n.depth,c);
+        }
+        ctx.restore();
+      }
+      circle(290,201,36,ink,cyan+"70");
+      circle(290,201,29,cyan);
+      label("Init",290,202,ink,17,"center");
+      label(amount === 1 ? "Only core definitions remain" : "Mathlib and transitive dependencies",
+        290,355,amount === 1 ? jade : pale,15,"center",sans);
+    }
+    function flame(y, width, color) {
+      box(636,y,548,28,"#101824");
+      if (width <= 0) return;
+      box(636,y,width,9,color);
+      let x = 636;
+      for (const part of [.42,.27,.19,.12]) {
+        const size = width * part;
+        if (size > 2) box(x,y+10,size-1,9,color+"ab");
+        if (size > 5) {
+          box(x,y+20,size*.63-1,8,color+"75");
+          box(x+size*.63,y+20,size*.37-1,8,color+"4d");
+        }
+        x += size;
+      }
+    }
+    const base = model([0,0,0,0]).costs;
+    function draw(t) {
+      const u = t === 1 ? 1 : 1 - Math.pow(2, -8 * t);
+      values = start.map((v,i) => mix(v,targetFlags[i],u));
+      const m = model(values);
+      split();
+      panel(16,"Import dependency graph", values[0] === 1 ? "1 node" : "137-node model", values[0] === 1 ? jade : gold);
+      graph(values[0]);
+      panel(636,"Elaborator and kernel", "modeled cost", gold);
+      ["Import load","Typeclass synthesis","Kernel reduction","Peak RSS"].forEach((name,i) => {
+        const y = 72 + i * 64, color = [violet,gold,cyan,jade][i];
+        label(name,636,y,white,15,"left",sans);
+        label(i === 3 ? mb(m.rss) : time(m.costs[i]),1184,y,color,15,"right");
+        flame(y + 13,548 * m.costs[i] / base[i],color);
+      });
+      line(636,324.5,1184,324.5);
+      label(`${time(m.seconds)}  /  ${mb(m.rss)}  /  ${m.hb} Mhb`,910,353,jade,21,"center");
+      const notes = [
+        ["A small proof can load a large library.", "The outer nodes represent transitive imports. The bars show a composite budget: each track starts at its own baseline, not a shared time scale."],
+        ["Keep only the dependency you use.", "For this goal Init already supplies Nat, Bool and Fin. Dropping Mathlib collapses the import graph, but does not remove typeclass search."],
+        ["Do less elaboration and reduction.", "Raw Nat recursors avoid instance search on this path. Fuse three List.foldl gates into one lemma so the kernel can reuse the intermediate result."],
+        ["Trim simp and dead declarations, not the theorem.", "Discard unused lemmas, then check the same statement and axioms. Mhb counts millions of Lean heartbeats, a measure of computational work."]
+      ];
+      caption(...notes[phase],gold);
+    }
+    return {prepare, draw};
+  }
+
+  const numerals = ["I", "II", "III", "IV", "V", "VI"];
+  nav.innerHTML = acts.map((a, i) =>
+    `<button type="button" data-a="${i}"><span>${numerals[i]}</span>${a.name}</button>`).join("");
+  steps.innerHTML = phases.map((name, i) =>
+    `<button type="button" data-phase="${i}">${i + 1}. ${name}</button>`).join("");
+  Array.from(nav.children).forEach((b, i) => b.onclick = () => selectAct(i));
+  Array.from(steps.children).forEach((b, i) => b.onclick = () => enterPhase(i));
+  $("tPrev").onclick = () => enterPhase(phase - 1);
+  $("tNext").onclick = () => enterPhase(phase + 1);
+  $("tPause").onclick = () => {
+    if (playing) { autoStart = false; setPlaying(false); }
+    else if (elapsed < span) setPlaying(true);
+    else enterPhase(phase === 3 ? 0 : phase, true);
+  };
+  function hit(ev) {
+    if (!lesson.hit) return -1;
+    const r = cv.getBoundingClientRect();
+    return lesson.hit(ev.clientX - r.left - margin, ev.clientY - r.top);
+  }
+  cv.addEventListener("pointermove", ev => { cv.style.cursor = hit(ev) >= 0 ? "pointer" : "default"; });
+  cv.addEventListener("click", ev => {
+    const index = hit(ev);
+    if (index >= 0) lesson.pick(index);
+  });
+  reduced.addEventListener("change", () => { autoStart = !reduced.matches; run(); });
+  document.addEventListener("visibilitychange", schedule);
+  if (window.IntersectionObserver) new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(cv);
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  resize();
   selectAct(0);
-  requestAnimationFrame(render);
 })();
 </script>
 </body>
