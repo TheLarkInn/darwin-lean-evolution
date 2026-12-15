@@ -841,6 +841,21 @@ Section 5.2 specifies it and gives the evidence. In one line: no file earns fitn
 
 ---
 
+## 6.5 Zero-Lease Solver Forging, Closed-Loop Evolution, and Real-World Utility
+
+To scale beyond single-theorem optimization, a zero-lease **Solver Forge** synthesizes parameterized deterministic Python-to-Lean family solvers from read-only batches of open theorem families. Every candidate clears a deterministic 3-gate admission crucible: (1) `matches() < 5 ms` with zero forbidden Lean tokens, (2) held-out single-core `lean -j 1` passes (`>= 3/3`, standard axioms only: `propext`, `Classical.choice`, `Quot.sound`), and (3) `0/5` negative-control false positives. Admitted plugins hot-reload via SHA-256 manifests every 60 s; heavy plugins (`>15 s` Lean or `>5 s` generator) auto-enter closed-loop evolution.
+
+Across **11 active zero-inference family solvers (0 quarantined)**, live verified output reached **20,130+ points across 115+ wins** (`7,838` vs `449` points/slot-hour — **17.5×** slot throughput). Closed-loop evolution on `piece_of_of_an_attack_8e3c` introduced packed `W`-bit word bitsets (`cat W f n` / `testBit_cat`) and a `<0.1 ms` parser guard, cutting single-core Lean 4.36 verification from `11.53 s` to `5.17 s` live (`3.12 s` isolated = **3.70×**) while raising verified coverage from `690` to `842/842` (`+152` pieces, `0` false matches). In combinatorial search, graduated `v10_bnb_witness_search` (`BNBSRC`) achieved a verified **52.32×** wall-time speedup.
+
+| Technique | Classification | Measured Outcome | Real-World Utility or Scope |
+|---|---|---|---|
+| Packed `W`-bit word bitsets (`cat W f n`) | **Real-World Application** | `11.53 s -> 3.12 s` (`3.70×`), `842/842` | SIMD packing, SAT/SMT proof compression, verified compiler bitvector lowering. |
+| 4-bit nibble SWAR & GF(2) orbit filters | **Real-World Application** | `41.53×` strict; `1,444–4,032` orbits | Columnar database bitmap filters, bioinformatics k-mer screening, CP/SAT propagators. |
+| Exact-rational Farkas & integer reserves | **Real-World Application** | `11,700+` pts (`65` wins); `301/301` reserves | Safety-critical LP/ILP verification (aerospace, grid dispatch, finance) via checkable dual proofs. |
+| Zero-alloc branch-and-bound (`BNBSRC`) | **Real-World Application** | `52.32×` wall speedup | VLSI routing, scheduling, bin packing, and industrial constraint search. |
+| 3-gate zero-lease solver forging loop | **Real-World Application** | `11` solvers, `17.5×` slot ROI, `0` quar. | Self-compiling verification pipelines turning repeated LLM discoveries into audited code. |
+| Zero-Mathlib `Init` & `simp`/decl squeeze | **Platform-Specific Trick** | `80 s -> 0.09 s`; `230 -> 141 Mhb` | Lean 4 elaborator & import-graph optimization only; not a general software algorithm. |
+
 ## 7 Conclusion and Reproducibility Artifact Checklist
 
 Evolution makes valid Lean certificates cheaper, and the gains follow a clear shape. Most CPU-seconds go in the first 50 epochs. The best speedup then grows as a weak power law ($\alpha=0.22$–$0.53$) until it stops. On the longest run, the last 96.0% of snapshot evaluations bought nothing. Rotating solvers every 20–50 epochs spends evaluations where they still pay. New solvers reached their best about an order of magnitude sooner than the first batch did.

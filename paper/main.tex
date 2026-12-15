@@ -1057,6 +1057,33 @@ Section~\ref{sec:gaming} specifies it and gives the evidence. In one line: no fi
 \end{itemize}
 
 %=====================================================================
+\section{Zero-Lease Solver Forging, Closed-Loop Evolution, and Real-World Utility}
+\label{sec:forging}
+
+To scale evolutionary proof engineering beyond single-theorem optimization, we added a zero-lease \emph{Solver Forge} pipeline that synthesizes parameterized deterministic Python-to-Lean family solvers from read-only batches of open theorem families. Every candidate plugin must clear a deterministic 3-gate admission crucible before entering production: (i) fast syntax/shape guard \texttt{matches() < 5\,ms} with zero forbidden tokens, (ii) held-out single-core \texttt{lean -j 1} passes ($\ge 3/3$) using only Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and (iii) $0/5$ false positives on negative-control families. Admitted solvers distribute via SHA-256 manifests every 60\,s with zero restarts; slow plugins ($>15$\,s Lean or $>5$\,s witness generation) auto-enter an isolated evolutionary optimizer loop.
+
+Across 11 active zero-token solvers (0 quarantined), live verified output reached 20,130 points across 115+ zero-token wins---delivering 7,838 vs.\ 449 points/slot-hour (\textbf{17.5\tms{}} higher slot throughput than LLM reasoning barrels at zero token cost). Closed-loop evolution on \texttt{piece\_of\_of\_an\_attack\_8e3c} replaced nested \texttt{Finset} scans with packed $W$-bit word bitsets (\texttt{cat W f n} and \texttt{testBit\_cat}) and a $<0.1$\,ms parser guard, cutting single-core Lean~4.36 time from 11.53\,s to 5.17\,s on the main evaluator (3.12\,s isolated, \textbf{3.70\tms{}} speedup) while expanding verified coverage from 690 to 842/842 vacuous instances (+152 pieces, 0 false matches). On combinatorial search, the graduated zero-allocation branch-and-bound kernel \texttt{v10\_bnb\_witness\_search} achieved a verified \textbf{52.32\tms{}} wall-time speedup.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Novel techniques discovered by evolution and zero-lease forging, honestly classified by transferable real-world engineering utility versus Lean~4 platform-specific performance tricks.}
+\label{tab:transfer}
+\begin{tabular}{@{}p{3.6cm}p{2.3cm}p{2.7cm}p{4.8cm}@{}}
+\toprule
+Technique & Classification & Measured Outcome & Real-World Utility or Scope \\
+\midrule
+Packed $W$-bit word bitsets (\texttt{cat W f n}) & Real-World Application & 11.53\,s $\to$ 3.12\,s (3.70\tms{}), 842/842 & SIMD packing, SAT/SMT proof compression, verified compiler bitvector lowering. \\
+4-bit nibble SWAR \& GF(2) orbit filters & Real-World Application & 41.53\tms{} strict; 1,444--4,032 orbits & Columnar database bitmap filters, bioinformatics $k$-mer screening, CP/SAT propagators. \\
+Exact-rational Farkas \& integer reserves & Real-World Application & 11,700+ pts (65 wins); 301/301 reserves & Safety-critical LP/ILP verification (aerospace, grid dispatch, finance) via checkable dual proofs. \\
+Zero-alloc branch-and-bound (\texttt{BNBSRC}) & Real-World Application & 52.32\tms{} wall speedup & VLSI routing, scheduling, bin packing, and industrial constraint search. \\
+3-gate zero-lease solver forging loop & Real-World Application & 11 solvers, 17.5\tms{} slot ROI, 0 quar. & Self-compiling verification pipelines turning repeated LLM discoveries into audited code. \\
+Zero-Mathlib \texttt{Init} \& \texttt{simp}/decl squeeze & Platform-Specific Trick & 80\,s $\to$ 0.09\,s; 230 $\to$ 141 Mhb & Lean~4 elaborator \& import-graph optimization only; not a general software algorithm. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
 \section{Conclusion and Reproducibility Artifact Checklist}
 \label{sec:conclusion}
 

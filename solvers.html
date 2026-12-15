@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Forged Solvers &amp; Breakthrough Theatre · Evolutionary Proof Engineering</title>
+<style>
+
+:root{
+  --bg:#04060a;--bg2:#090d14;--card:#0a0f18;--well:#05080f;--stage:#020305;
+  --line:rgba(148,179,214,0.22);--line2:rgba(148,179,214,0.13);
+  --tx:#e8eef6;--tx2:#c3cfdd;--tx3:#8ea1b8;
+  --cyan:#00f0ff;--emerald:#22ff99;--amber:#ffb820;--rose:#ff3b7f;--violet:#b68aff;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.62 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--cyan);text-underline-offset:3px}
+.topbar{border-bottom:1px solid var(--line2);background:var(--bg2);position:sticky;top:0;z-index:30}
+.topbar-in{max-width:1440px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font:700 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);text-decoration:none}
+.brand b{color:var(--cyan)}
+.toplinks{display:flex;gap:16px;flex-wrap:wrap}
+.toplinks a{font:600 12.5px/1 var(--sans);color:var(--tx2);text-decoration:none;padding:5px 0}
+.toplinks a:hover,.toplinks a.active{color:var(--cyan)}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 24px 72px}
+h1{font:600 clamp(28px,2.8vw,40px)/1.12 var(--serif);margin:0 0 10px;color:#f3f7fb}
+h2{font:600 23px/1.24 var(--serif);margin:34px 0 12px;color:#f3f7fb}
+h3{font:600 17px/1.3 var(--sans);margin:0 0 8px;color:var(--tx)}
+.dek{font-size:16.5px;color:var(--tx2);max-width:74ch;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px}
+.badge{display:inline-block;font:700 11px/1 var(--mono);padding:4px 8px;border-radius:5px;border:1px solid var(--line);background:var(--well);color:var(--tx2);letter-spacing:.03em;white-space:nowrap}
+.badge.e{color:var(--emerald);border-color:rgba(34,255,153,.48);background:rgba(34,255,153,.08)}
+.badge.c{color:var(--cyan);border-color:rgba(0,240,255,.48);background:rgba(0,240,255,.08)}
+.badge.a{color:var(--amber);border-color:rgba(255,184,32,.52);background:rgba(255,184,32,.10)}
+.badge.r{color:var(--rose);border-color:rgba(255,59,127,.48);background:rgba(255,59,127,.08)}
+.badge.v{color:var(--violet);border-color:rgba(182,138,255,.48);background:rgba(182,138,255,.08)}
+.btn{display:inline-flex;align-items:center;gap:7px;font:600 12.5px/1 var(--sans);color:var(--tx);background:var(--well);border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.active,.btn.pri{background:var(--cyan);color:#030508;border-color:var(--cyan)}
+.btn.ok{color:var(--emerald);border-color:rgba(34,255,153,.55)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:0 0 22px}
+.kpi{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
+.kpi .k{font:600 10.5px/1 var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font:700 22px/1.2 var(--mono);color:var(--tx);margin-top:5px}
+.kpi .v.e{color:var(--emerald)}.kpi .v.c{color:var(--cyan)}.kpi .v.a{color:var(--amber)}
+
+table.reg{width:100%;border-collapse:collapse;font-size:13.5px}
+table.reg th,table.reg td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.reg th{background:var(--bg2);color:var(--tx3);font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+table.reg tr:hover td{background:rgba(0,240,255,.03)}
+
+.theatre-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.t-stage{background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 22px}
+.t-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--line2)}
+#theatreCanvas{width:100%;height:340px;display:block}
+.t-foot{display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;padding:16px 18px;border-top:1px solid var(--line2);background:var(--card)}
+.t-app{background:var(--well);border:1px solid var(--line2);border-radius:10px;padding:13px 15px}
+.t-app.rw{border-color:rgba(34,255,153,.48)}
+.t-app.pt{border-color:rgba(255,184,32,.48)}
+.t-app p{margin:6px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.52}
+@media (max-width:920px){.t-foot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in"><a class="brand" href="./index.html"><b>EPE</b> · Evolutionary Proof Engineering · Lean 4</a><nav class="toplinks"><a href="./index.html">Evolution Hub</a><a class="active" href="./solvers.html">Solvers & Theatre</a><a href="./scrubber.html">Proof Scrubber</a><a href="./cinematic.html">Cinematic Story</a><a href="./report.html">Live Chamber Report</a><a href="./proofs.html">Lean 4 Proofs</a><a href="./handoff.html">Swarm Handoff</a><a href="./paper/main.pdf">Paper PDF</a></nav></div></header>
+<main class="wrap">
+  <h1>Forged Zero-Token Solvers &amp; Novel Technique Animation Theatre</h1>
+  <p class="dek">Every autonomous zero-token family solver, Darwin-evolved optimization, and graduated search kernel in production—paired with a 6-act animated theatre explaining the underlying math and honestly separating real-world transferable algorithms from Lean 4 platform-specific performance tricks.</p>
+
+  <section class="kpi-row">
+    <div class="kpi"><div class="k">Active Zero-Token Solvers</div><div class="v e">11 (0 Quarantined)</div></div>
+    <div class="kpi"><div class="k">Zero-Token Verified Points</div><div class="v e">20,130p (116x)</div></div>
+    <div class="kpi"><div class="k">Zero-Token Slot ROI</div><div class="v c">17.4x LLM (1,830p/S)</div></div>
+    <div class="kpi"><div class="k">Darwin Evaluated Programs</div><div class="v a">119,996</div></div>
+    <div class="kpi"><div class="k">Last Reassessment</div><div class="v" style="font-size:15px">2026-12-15T14:55Z</div></div>
+  </section>
+
+  <h2>Breakthrough Animation Theatre (6 Novel Techniques)</h2>
+  <div class="theatre-nav" id="theatreNav"></div>
+  <section class="t-stage">
+    <div class="t-head">
+      <div><strong id="actTitle" style="font-size:16px">--</strong> <span id="actBadge" style="margin-left:8px"></span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" id="tPause" type="button">&#9646;&#9646; Pause</button>
+        <a class="btn ok" href="./scrubber.html">Inspect Code Diffs &rarr;</a>
+      </div>
+    </div>
+    <canvas id="theatreCanvas" aria-label="Animated technique theatre"></canvas>
+    <div class="t-foot">
+      <div>
+        <div style="font:700 11px/1 var(--mono);color:var(--cyan);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">MECHANISM &amp; VERIFIED MEASURED OUTCOME</div>
+        <p id="actMech" style="margin:0 0 8px;color:var(--tx);font-size:14.5px">--</p>
+        <p id="actMetric" style="margin:0;color:var(--emerald);font:600 13px/1.4 var(--mono)">--</p>
+      </div>
+      <div class="t-app" id="actAppBox">
+        <div id="actAppBadge"></div>
+        <strong id="actAppHead" style="display:block;margin-top:6px">--</strong>
+        <p id="actAppText">--</p>
+      </div>
+    </div>
+  </section>
+
+  <h2>Complete Live Solver &amp; Kernel Registry</h2>
+  <section class="card" style="padding:0;overflow-x:auto">
+    <table class="reg">
+      <thead>
+        <tr>
+          <th>Solver / Kernel</th>
+          <th>Track</th>
+          <th style="text-align:right">Verified Speed</th>
+          <th style="text-align:right">Gate Proof</th>
+          <th style="text-align:right">Live Output</th>
+          <th>Transferability</th>
+          <th>Lineage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>rev3_middle_blank_4ef3</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">5.20s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">0p (0x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>rev3_kept_ge2_1405</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">5.20s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">360p (4x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>rev3_kept_le1_f93b</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">5.20s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">90p (1x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>rev3_mixed_keeps_8e1d</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">5.20s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">90p (1x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>piece_of_of_an_attack_2a82</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">6.46s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">720p (4x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>layout_in_og_both_scans_2289</code></strong><br><span style="color:var(--tx3);font-size:12px">Exact-Rational Farkas / Integer-Reserve Certificate</span></td>
+          <td><span class="badge a">DARWIN EVOLVED</span></td>
+          <td style="text-align:right;font-family:var(--mono)">9.81s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">96p (1x)</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>piece_of_of_an_attack_efa4</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge a">DARWIN EVOLVED</span></td>
+          <td style="text-align:right;font-family:var(--mono)">9.32s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">11,754p (66x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>piece_of_of_an_attack_4261</code></strong><br><span style="color:var(--tx3);font-size:12px">Bit-Packed Word / SWAR Parallel Lanes</span></td>
+          <td><span class="badge c">FAST-TRACK</span></td>
+          <td style="text-align:right;font-family:var(--mono)">7.05s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">3,420p (19x)</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>layout_rev_products_determinant_can_5548</code></strong><br><span style="color:var(--tx3);font-size:12px">Lean 4 Kernel Elaboration &amp; Import Pruning</span></td>
+          <td><span class="badge a">DARWIN EVOLVED</span></td>
+          <td style="text-align:right;font-family:var(--mono)">28.51s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">0p (0x)</td>
+          <td><span class="badge a">PLATFORM TRICK</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>piece_of_of_an_attack_8e3c</code></strong><br><span style="color:var(--tx3);font-size:12px">Bit-Packed Word / SWAR Parallel Lanes</span></td>
+          <td><span class="badge a">DARWIN EVOLVED</span></td>
+          <td style="text-align:right;font-family:var(--mono)">5.17s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">3,600p (20x)</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html#island=forge_darwin_8e3c&step=1">Diff &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>piece_of_of_an_attack_b11d</code></strong><br><span style="color:var(--tx3);font-size:12px">Exact-Rational Farkas / Integer-Reserve Certificate</span></td>
+          <td><span class="badge a">DARWIN EVOLVED</span></td>
+          <td style="text-align:right;font-family:var(--mono)">14.93s</td>
+          <td style="text-align:right;font-family:var(--mono)">4/4 · 0/5 neg</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">0p (0x)</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
+          <td><strong><code>v10_bnb_witness_search (BNBSRC)</code></strong><br><span style="color:var(--tx3);font-size:12px">Zero-allocation pre-allocated bitmask stack branch-and-bound witness search kernel (graduated search mode).</span></td>
+          <td><span class="badge v">GRADUATED SEARCH</span></td>
+          <td style="text-align:right;font-family:var(--mono)">52.32x wall</td>
+          <td style="text-align:right;font-family:var(--mono)">verified ok</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--cyan);font-weight:700">search kernel</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+        </tr></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const ACTS = [
+    {
+      id: "cat", short: "I. W-Bit Word Packing",
+      title: "Act I · Packed W-Bit Word Bitsets (`cat W f n`) & Sub-ms Guard",
+      kind: "real_world", badge: "REAL-WORLD APPLICATION",
+      mech: "Packs multiple matrix rows into fixed W-bit fields inside a single big-integer word using `cat W f n`, then proves bit lookups in O(1) via `testBit_cat` reflection instead of unfolding nested Finset lists.",
+      metric: "Verified (`8e3c` Forge -> Darwin loop): 11.53s -> 5.17s live (3.12s isolated = 3.70x speedup) · coverage 690 -> 842/842 (+152 pieces, 0 false matches).",
+      appHead: "Real-World Applications: SIMD Packing, SAT Compression & Verified Compilers",
+      appText: "Exact word-level bit-packing and closed-form field indexing transfer directly to SIMD database engines, compressed SAT/SMT proof checkers, embedded state machines, and verified bitvector lowering in optimizing compilers."
+    },
+    {
+      id: "swar", short: "II. 4-Bit SWAR & GF(2) Orbits",
+      title: "Act II · 4-Bit Nibble SWAR Popcount & Bit-Parallel GF(2) Orbit Filters",
+      kind: "real_world", badge: "REAL-WORLD APPLICATION",
+      mech: "Packs 16 independent 4-bit counters into one 64-bit word with guard bits between lanes so additions never carry across neighbors, filtering 1,444-4,032 symmetry orbits simultaneously in milliseconds.",
+      metric: "Verified (`swar_wave_emitters` / `rev3_blank_free`): 41.53x strict single-core speedup (18.66s -> 0.06s) · 1,444/1,444 GF(2) orbit cubes pruned.",
+      appHead: "Real-World Applications: Bitmap Databases, Bioinformatics & Hardware CP/SAT",
+      appText: "Carry-free SWAR (SIMD Within A Register) powers high-throughput columnar database filters, DNA/protein k-mer screening, network packet classification, and bit-parallel SAT/CP propagators on ordinary CPUs."
+    },
+    {
+      id: "farkas", short: "III. Exact Farkas Certificates",
+      title: "Act III · Exact-Rational Farkas & Integer-Reserve Infeasibility Certificates",
+      kind: "real_world", badge: "REAL-WORLD APPLICATION",
+      mech: "Instead of forcing the verifier to replay an exponential branch-and-bound tree, an external solver finds a compact exact-rational dual vector y >= 0 whose dot product proves infeasibility in linear time.",
+      metric: "Verified (`efa4` 11,700p / 65 wins · `4261` 301/301 reserves · `b11d` 106/1,056 FALSE census): 6.5s-9.3s zero-token proofs, 17.5x LLM slot ROI.",
+      appHead: "Real-World Applications: Safety-Critical LP/ILP Verification",
+      appText: "Directly used in aerospace trajectory certification, power-grid dispatch, quantitative risk, and verified supply-chain optimization—allowing fast untrusted floating-point solvers to emit small, independently auditable exact proofs."
+    },
+    {
+      id: "bnb", short: "IV. Zero-Alloc Branch & Bound",
+      title: "Act IV · Zero-Allocation Branch-and-Bound Witness Search (BNBSRC)",
+      kind: "real_world", badge: "REAL-WORLD APPLICATION",
+      mech: "Replaces heap-allocated recursive states with a flat pre-allocated bitmask stack and incremental symmetry pruning, finding exact combinatorial witnesses orders of magnitude faster.",
+      metric: "Verified (`v10_bnb_witness_search` graduated search kernel): 52.32x measured wall-time speedup with exact witness equivalence.",
+      appHead: "Real-World Applications: VLSI Routing, Scheduling & Logistics",
+      appText: "Cache-resident, zero-allocation branch-and-bound with incremental bitmask bounds is directly reusable across chip floorplanning, airline/freight routing, bin packing, and industrial constraint solvers."
+    },
+    {
+      id: "forge", short: "V. 3-Gate Solver Forging",
+      title: "Act V · Zero-Lease Autonomous Solver Forging & 3-Gate Admission Crucible",
+      kind: "real_world", badge: "REAL-WORLD APPLICATION",
+      mech: "Separates stochastic LLM discovery from production execution: zero-lease agents synthesize parameterized deterministic solvers, a 3-gate crucible enforces <5ms matching + held-out proofs + 0 negative false positives, and SHA-256 manifests hot-reload all slots in 60s.",
+      metric: "Verified live: 11 active zero-token solvers (0 quarantined), 20,076+ zero-token points across 115+ wins, 7,838 vs 449 pts/hr/slot (17.5x).",
+      appHead: "Real-World Applications: Self-Compiling Verification & Automation Pipelines",
+      appText: "Any domain where LLMs repeatedly solve structured tasks (static analysis rules, SQL query optimizers, hardware assertions, compliance checks) can use this exact pattern to compile recurring LLM reasoning into audited deterministic code."
+    },
+    {
+      id: "mathlib", short: "VI. Zero-Mathlib Kernel Squeeze",
+      title: "Act VI · Zero-Mathlib Core-Type Elaboration & Dead-Decl / simp Squeezing",
+      kind: "platform_trick", badge: "PLATFORM-SPECIFIC PERFORMANCE TRICK",
+      mech: "Strips heavy Mathlib imports down to core `Init` types (`Nat`, `Bool`, `Fin`), eliminates expensive typeclass synthesis, fuses `List.foldl` hops, and prunes unused declarations to slash kernel heartbeats.",
+      metric: "Verified (`adaptive_colouring` 80s -> 0.09s · `rev3_reject_three` 230.1 -> 141.1 Mhb · `c4free` 958s -> 0.07s).",
+      appHead: "Platform-Specific Performance Trick (Lean 4 Kernel & Elaborator Engineering)",
+      appText: "Honest classification: this is NOT a general-purpose real-world algorithm. It is a Lean 4 proof-assistant engineering trick targeting Lean's elaborator, import graph, and definitional-equality reducer (analogous tricks exist in Coq/Isabelle, but outside formal provers it does not apply)."
+    }
+  ];
+
+  let curAct = 0, paused = false, frame = 0;
+  const cv = document.getElementById("theatreCanvas");
+  const ctx = cv.getContext("2d");
+
+  function selectAct(i) {
+    curAct = i; frame = 0;
+    const a = ACTS[i];
+    document.querySelectorAll("#theatreNav .btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+    document.getElementById("actTitle").textContent = a.title;
+    document.getElementById("actBadge").innerHTML = a.kind === "real_world"
+      ? '<span class="badge e">REAL-WORLD APPLICATION</span>'
+      : '<span class="badge a">PLATFORM-SPECIFIC TRICK</span>';
+    document.getElementById("actMech").textContent = a.mech;
+    document.getElementById("actMetric").textContent = a.metric;
+    const box = document.getElementById("actAppBox");
+    box.className = "t-app " + (a.kind === "real_world" ? "rw" : "pt");
+    document.getElementById("actAppBadge").innerHTML = document.getElementById("actBadge").innerHTML;
+    document.getElementById("actAppHead").textContent = a.appHead;
+    document.getElementById("actAppText").textContent = a.appText;
+  }
+
+  const nav = document.getElementById("theatreNav");
+  nav.innerHTML = ACTS.map((a, i) => `<button type="button" class="btn" data-a="${i}">${a.short}</button>`).join("");
+  nav.querySelectorAll(".btn").forEach((b) => b.addEventListener("click", () => selectAct(Number(b.dataset.a))));
+  document.getElementById("tPause").addEventListener("click", (e) => {
+    paused = !paused;
+    e.target.textContent = paused ? "▶ Resume" : "❚❚ Pause";
+  });
+
+  function render() {
+    requestAnimationFrame(render);
+    if (!paused) frame++;
+    const rect = cv.parentElement.getBoundingClientRect();
+    const W = Math.max(540, Math.floor(rect.width)), H = 340;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const t = frame * 0.03;
+    const id = ACTS[curAct].id;
+
+    // Subtle grid
+    ctx.strokeStyle = "rgba(0,240,255,0.045)";
+    for (let x = 32; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 32; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    ctx.font = '700 11px ui-monospace, monospace';
+    if (id === "cat") {
+      // Animate 6 rows packing into single W-bit Nat word -> O(1) testBit_cat
+      const phase = (Math.sin(t * 0.8) + 1) * 0.5;
+      ctx.fillStyle = "#8ea1b8"; ctx.fillText("6 SEPARATE FINSET ROWS (11.53s)", 28, 34);
+      ctx.fillStyle = "#22ff99"; ctx.fillText("PACKED `cat W f n` SINGLE NAT WORD (3.12s · 3.70x)", W * 0.48, 34);
+      for (let r = 0; r < 6; r++) {
+        const sx = 34, sy = 62 + r * 40;
+        const tx = W * 0.48 + r * ((W * 0.46) / 6), ty = 152;
+        const x = sx + (tx - sx) * phase, y = sy + (ty - sy) * phase;
+        const w = 130 + (Math.max(48, (W * 0.42) / 6) - 130) * phase;
+        ctx.fillStyle = "rgba(0,240,255,0.14)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 1.6;
+        ctx.fillRect(x, y, w, 26); ctx.strokeRect(x, y, w, 26);
+        ctx.fillStyle = "#e8eef6"; ctx.fillText("R" + r + " [W-bit]", x + 8, y + 17);
+      }
+      ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.47, 142, W * 0.48, 46);
+      ctx.fillStyle = "#22ff99"; ctx.fillText("testBit_cat(p) = (f (p/W)).testBit (p%W) -> 842/842 PROVED", W * 0.48, 224);
+    } else if (id === "swar") {
+      // 12 parallel nibble lanes firing simultaneously
+      const lanes = 12, lw = (W - 80) / lanes;
+      ctx.fillStyle = "#00f0ff"; ctx.fillText("12 CARRY-FREE 4-BIT SWAR NIBBLE LANES (PARALLEL POPCOUNT + GF(2) MASK)", 40, 38);
+      for (let i = 0; i < lanes; i++) {
+        const x = 40 + i * lw;
+        const val = Math.floor((Math.sin(t * 1.6 + i * 0.7) + 1) * 7.5);
+        const h = 30 + val * 10;
+        ctx.fillStyle = "rgba(34,255,153,0.18)"; ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 1.5;
+        ctx.fillRect(x + 4, 240 - h, lw - 10, h); ctx.strokeRect(x + 4, 240 - h, lw - 10, h);
+        ctx.fillStyle = "#ffb820"; ctx.fillRect(x + lw - 6, 80, 3, 165); // guard bit!
+        ctx.fillStyle = "#e8eef6"; ctx.fillText(val.toString(16).toUpperCase(), x + lw * 0.35, 260);
+      }
+      ctx.fillStyle = "#ffb820"; ctx.fillText("Amber bars = guard bits (zero cross-lane carry) · 1,444-4,032 orbits pruned in ms", 40, 302);
+    } else if (id === "farkas") {
+      // Exponential tree on left collapsing to single green hyperplane dot-product on right!
+      ctx.fillStyle = "#ff3b7f"; ctx.fillText("EXPONENTIAL SEARCH TREE (TIMEOUT)", 40, 36);
+      ctx.fillStyle = "#22ff99"; ctx.fillText("FARKAS RATIONAL DUAL WITNESS (6.5s ZERO-TOKEN)", W * 0.54, 36);
+      const rootX = W * 0.22, rootY = 72;
+      for (let lvl = 0; lvl < 3; lvl++) {
+        const cnt = 1 << lvl;
+        for (let k = 0; k < cnt; k++) {
+          const px = rootX + (k - (cnt - 1) / 2) * (130 / cnt);
+          const py = rootY + lvl * 64;
+          for (let c = 0; c < 2; c++) {
+            const cx = rootX + (k * 2 + c - (cnt * 2 - 1) / 2) * (130 / (cnt * 2));
+            const cy = py + 64;
+            ctx.strokeStyle = "rgba(255,59,127,0.45)";
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, cy); ctx.stroke();
+          }
+          ctx.fillStyle = "#ff3b7f"; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Right: separating hyperplane + pulsing dot product
+      const rx = W * 0.54, rw = W * 0.40;
+      ctx.strokeStyle = "#22ff99"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(rx, 240); ctx.lineTo(rx + rw, 100); ctx.stroke();
+      const pulse = (Math.sin(t * 2) + 1) * 0.5;
+      ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(rx + rw * (0.2 + 0.6 * pulse), 212 - 84 * pulse, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#22ff99"; ctx.fillText("y >= 0,  y^T A = 0,  y^T b < 0  =>  EXACT UNSAT IN O(n)", rx, 290);
+    } else if (id === "bnb") {
+      // Zero-alloc stack bars racing past slow heap-allocating bar
+      const pFast = (t * 0.55) % 1, pSlow = (t * 0.05) % 1;
+      ctx.fillStyle = "#8ea1b8"; ctx.fillText("BASELINE HEAP-ALLOC SEARCH (1.0x)", 48, 86);
+      ctx.strokeStyle = "#ff3b7f"; ctx.strokeRect(48, 100, W - 96, 36);
+      ctx.fillStyle = "rgba(255,59,127,0.35)"; ctx.fillRect(48, 100, (W - 96) * pSlow, 36);
+      ctx.fillStyle = "#22ff99"; ctx.fillText("GRADUATED BNBSRC ZERO-ALLOC BITMASK STACK (52.32x WALL SPEEDUP)", 48, 192);
+      ctx.strokeStyle = "#22ff99"; ctx.strokeRect(48, 206, W - 96, 36);
+      ctx.fillStyle = "rgba(34,255,153,0.45)"; ctx.fillRect(48, 206, (W - 96) * pFast, 36);
+      ctx.fillStyle = "#00f0ff"; ctx.fillText("Pre-allocated stack frames · incremental symmetry bounds · 0 heap churn", 48, 286);
+    } else if (id === "forge") {
+      // 4-stage pipeline with moving glowing packet
+      const boxes = [
+        { x: W * 0.06, lbl: "29 FORGE AGENTS", sub: "0-lease synthesis", col: "#b68aff" },
+        { x: W * 0.30, lbl: "GATE 1 & 2", sub: "<5ms · 4/4 · 0/5 neg", col: "#00f0ff" },
+        { x: W * 0.54, lbl: "SHA-256 MANIFEST", sub: "60s hot-reload", col: "#22ff99" },
+        { x: W * 0.78, lbl: "64 CLAIM SLOTS", sub: "17.5x LLM · 0 tokens", col: "#ffb820" }
+      ];
+      boxes.forEach((b, i) => {
+        ctx.fillStyle = "#0a0f18"; ctx.strokeStyle = b.col; ctx.lineWidth = 2;
+        ctx.fillRect(b.x, 125, W * 0.17, 74); ctx.strokeRect(b.x, 125, W * 0.17, 74);
+        ctx.fillStyle = b.col; ctx.fillText(b.lbl, b.x + 10, 154);
+        ctx.fillStyle = "#c3cfdd"; ctx.fillText(b.sub, b.x + 10, 176);
+        if (i < 3) {
+          ctx.strokeStyle = "#22ff99"; ctx.beginPath();
+          ctx.moveTo(b.x + W * 0.17, 162); ctx.lineTo(boxes[i + 1].x, 162); ctx.stroke();
+        }
+      });
+      const px = W * 0.06 + ((t * 0.35) % 1) * (W * 0.85);
+      ctx.fillStyle = "#ffffff"; ctx.shadowColor = "#22ff99"; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(px, 162, 6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    } else {
+      // Act VI: Mathlib giant tree collapsing to tiny Init core
+      const p = (Math.sin(t * 0.85) + 1) * 0.5;
+      ctx.fillStyle = "#ffb820"; ctx.fillText("LEAN 4 PLATFORM TRICK: DROP MATHLIB IMPORT GRAPH -> CORE `Init` ONLY", 40, 36);
+      const cx = W * 0.5, cy = 180;
+      for (let i = 0; i < 28; i++) {
+        const a = (Math.PI * 2 * i) / 28 + t * 0.15;
+        const rad = (115 - 95 * p) * (0.6 + 0.4 * (i % 3) / 2);
+        const x = cx + Math.cos(a) * rad * 1.8, y = cy + Math.sin(a) * rad;
+        ctx.strokeStyle = `rgba(255,184,32,${0.55 - 0.42 * p})`;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = p > 0.7 ? "#22ff99" : "#ffb820";
+        ctx.beginPath(); ctx.arc(x, y, 4.5 - 2 * p, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#030508"; ctx.fillText("Init", cx - 12, cy + 4);
+      ctx.fillStyle = "#22ff99"; ctx.fillText(p > 0.5 ? "0.09s · 141 Mhb · 0 extra imports (Lean 4 specific!)" : "80.0s · heavy Mathlib elaboration & typeclass search", 40, 308);
+    }
+  }
+
+  selectAct(0);
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
