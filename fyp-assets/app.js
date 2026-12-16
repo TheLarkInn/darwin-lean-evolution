@@ -514,11 +514,18 @@
     if (!playing || reduced.matches || !visible || document.hidden) return;
     layer.width = canvas.width;
     layer.height = canvas.height;
-    layer.style.clipPath = `inset(${compact ? 36 : 46}px ${width - end + 22}px 0 ${start + 10}px)`;
     const snapshot = layer.getContext("2d");
     snapshot.drawImage(canvas, 0, 0);
+    snapshot.setTransform(ctx.getTransform());
+    const field = snapshot.createLinearGradient(start + 9, 0, end - 20, 0);
+    field.addColorStop(0, "transparent");
+    field.addColorStop(.08, "black");
+    field.addColorStop(.92, "black");
+    field.addColorStop(1, "transparent");
+    snapshot.globalCompositeOperation = "destination-in";
+    snapshot.fillStyle = field;
+    snapshot.fillRect(0, compact ? 36 : 46, width, height);
     if (next === 1) {
-      snapshot.setTransform(ctx.getTransform());
       snapshot.globalCompositeOperation = "destination-out";
       snapshot.beginPath();
       snapshot.arc((start + end) / 2, middle, hubRadius() + 2, 0, tau);
