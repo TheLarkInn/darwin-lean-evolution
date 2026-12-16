@@ -99,6 +99,7 @@
   const glows = new Map();
   const traces = [];
   const row = i => middle + gap * (i - 2);
+  const hubRadius = () => Math.min(49, (end - start) * .15);
   const selected = (post, team) => focus === post || (team != null && focus === team + 5);
 
   function label(text, x, y, color, size, face = sans, align = "left", weight = 600) {
@@ -268,7 +269,7 @@
   }
 
   function branchFilter() {
-    const radius = Math.min(49, (end - start) * .15);
+    const radius = hubRadius();
     for (let i = 0; i < 5; i++) {
       const pull = (y, t) => lerp(y, middle, Math.pow(Math.sin(t * Math.PI), 5) * .73);
       const lane = t => pull(row(i), t) + wave(t, i * .84, 29, .84);
@@ -508,13 +509,21 @@
   }
 
   // Wipe the outgoing field from board to readers, without moving the controls or captions.
-  function sweep() {
+  function sweep(next) {
     handoff?.cancel();
     if (!playing || reduced.matches || !visible || document.hidden) return;
     layer.width = canvas.width;
     layer.height = canvas.height;
-    layer.style.clipPath = `inset(${compact ? 36 : 46}px ${width - end + 10}px 0 ${start + 9}px)`;
-    layer.getContext("2d").drawImage(canvas, 0, 0);
+    layer.style.clipPath = `inset(${compact ? 36 : 46}px ${width - end + 22}px 0 ${start + 10}px)`;
+    const snapshot = layer.getContext("2d");
+    snapshot.drawImage(canvas, 0, 0);
+    if (next === 1) {
+      snapshot.setTransform(ctx.getTransform());
+      snapshot.globalCompositeOperation = "destination-out";
+      snapshot.beginPath();
+      snapshot.arc((start + end) / 2, middle, hubRadius() + 2, 0, tau);
+      snapshot.fill();
+    }
     handoff = layer.animate({ maskPosition: ["100% 0", "0% 0"] }, {
       duration: 460, easing: "cubic-bezier(.25,.75,.3,1)"
     });
@@ -528,7 +537,7 @@
   buttons.forEach(button => button.addEventListener("click", () => {
     const next = Number(button.dataset.phase);
     if (phase === next) return;
-    sweep();
+    sweep(next);
     phase = next;
     focus = -1;
     time = [0, 4.1, 8.9][phase];
@@ -1132,6 +1141,11 @@
     `;
 
     const ranked = rankedFeed(activeAlgoId, cadence, K);
+    const copies = ranked.filter(p => p.dupCluster).length;
+    const branches = new Set(ranked.map(p => p.branch)).size;
+    const checked = ranked.filter(p => p.verified).length;
+    document.getElementById("sample-stats").textContent =
+      `This feed: ${ranked.length} posts from ${branches} teams · ${checked} verified · ${copies} ${copies === 1 ? "near-copy" : "near-copies"}`;
 
     const tbl = document.getElementById("sim-slate-table");
     let html = `<thead><tr>

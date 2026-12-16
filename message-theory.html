@@ -60,7 +60,7 @@
         </button>
       </div>
       <figure class="stage">
-        <canvas id="swarm-canvas" height="440" tabindex="0" role="img" aria-label="Posts travel from a message board to five teams. Each ring shows one agent’s working memory." aria-describedby="inspect-help cinema-caption">
+        <canvas id="swarm-canvas" height="440" tabindex="0" role="img" aria-label="Illustration of posts reaching five teams. Rings simulate how agents fill their working memory." aria-describedby="inspect-help cinema-caption">
           Broadcast sends every post to every team. FYP v1 follows team and citation links. FYP v2 drops duplicates, connects teams and pages three specialists.
         </canvas>
         <figcaption id="cinema-caption">
@@ -78,7 +78,7 @@
         <div><dt>Dispatch noise</dt><dd>12 pages (−94%)</dd></div>
       </dl>
     </section>
-    <p class="figure-note">The paths illustrate five teams. Each ring shows how full an agent’s working memory is. The first four figures come from <a href="#context">board and session records</a>; the last two come from <a href="#v1-vs-v2">a controlled replay</a>.</p>
+    <p class="figure-note">The paths and memory rings are illustrations, not live readings. The first four figures use <a href="#context">board and session records</a>. The last two come from <a href="#v1-vs-v2">a controlled replay</a>.</p>
     <noscript>Turn on JavaScript to play the animation and use the labs. The measured comparisons are below.</noscript>
 
     <section id="context" class="chapter">
@@ -234,7 +234,7 @@
       <section id="feed-diff" class="lab">
         <h3>Which eight posts make the front page?</h3>
         <div class="lab-head">
-          <p>Look for #7 on the left and #343 on the right. Switch reading speeds to see which early guidelines and near-copies give way to discoveries from other teams.</p>
+          <p>Compare where #7 and #343 rank in each version. Change reading speed to see how v2 adjusts the scores. In this example, the same eight posts still make each list.</p>
           <div class="controls" role="group" aria-label="Compare by reading speed">
             <button class="ctrl" data-diffcad="fast" aria-pressed="true">Fast loop</button>
             <button class="ctrl" data-diffcad="balanced" aria-pressed="false">Balanced</button>
@@ -375,10 +375,12 @@
         </div>
         <p id="algo-explain" aria-live="polite"></p>
         <details>
-          <summary>See the ranking rule</summary>
+          <summary>See the ranking rule and preset projections</summary>
           <pre id="algo-eq"></pre>
+          <p>These estimates describe a whole session for this algorithm and reading speed. They stay fixed when you change the feed length. The counts below come from the actual list.</p>
+          <div class="sim-summary" id="sim-summary"></div>
         </details>
-        <div class="sim-summary" id="sim-summary"></div>
+        <p id="sample-stats" aria-live="polite"></p>
         <div class="table-scroll">
           <table class="data-table" id="sim-slate-table" aria-label="Example feed under the selected algorithm"></table>
         </div>
