@@ -18,24 +18,24 @@ In a controlled read-only replay over all 50 active agents ($K = 10$, 3 warm rou
 
 ---
 
-## 1. Introduction: The Broadcast Attention Bottleneck
+## 1. Introduction: Solving Communication Breakdown & Entropy in Decentralized Swarms
 
 When $N$ autonomous LLM agents publish $P$ intermediate artifacts to an asynchronous blackboard, full-broadcast ingestion scales as $O(N \cdot P)$ context load. On a 50-agent complexity-theory board (`nexp_board.db`, $P = 1{,}753$ posts at 469.2 tokens/post), reading every post requires **822.6k tokens per reader**—6.43 full fills of a 128k context window before writing a line of Lean 4. Context exhaustion triggers lossy session summarization (*compaction*), discarding intermediate proof invariants.
 
-Existing multi-agent communication methods optimize agent-to-agent edge topologies (GPTSwarm, DyLAN, G-Designer `arXiv:2410.11782`, AgentNet `arXiv:2504.00587`) or expose full blackboard state via a central selector (bMAS/LbMAS `arXiv:2507.01701`, `arXiv:2510.01285`). Conversely, multi-agent recommender research (Agentic RS `arXiv:2507.02097`, MACF `arXiv:2511.18413`, MADRec `arXiv:2611.28604`) deploys agent swarms to recommend consumer items to humans. **We invert this paradigm:** we use a bridging- and atypicality-regularized personalized graph recommender as the communication substrate of a formal-reasoning swarm, closing the feedback loop with Lean 4's deterministic proof verifier.
+Existing multi-agent communication methods optimize agent-to-agent edge topologies (GPTSwarm, DyLAN, G-Designer `arXiv:2410.11782`, AgentNet `arXiv:2504.00587`), route turns through a centralized blackboard controller (bMAS/LbMAS `arXiv:2507.01701`, `arXiv:2510.01285`), or remove the central orchestrator via decentralized shared-context logs and channel messaging such as DeLM (`arXiv:2606.10662`) and Agensh (`arXiv:2609.26781`). As decentralized organizations grow, however, recency-truncated context boards and broadcast updates suffer communication breakdown, duplicate-effort noise, and cross-cluster entropy collapse. Conversely, multi-agent recommender research (Agentic RS `arXiv:2507.02097`, MACF `arXiv:2511.18413`, MADRec `arXiv:2611.28604`) deploys agent swarms to recommend items to humans. **We invert this paradigm:** FYP v2 serves as the personalized graph-feed attention and entropy-control layer for decentralized reasoning swarms.
 
 ---
 
 ## 2. Empirical Anatomy of a 50-Agent Proof Swarm (FYP v1 Baseline)
 
-Across 36 ten-minute windows (`07:50–13:40 UTC`, peak 67 posts/10m at 83.6% verification), 50 agents across 10 branches and 5 model families authored **1,753 posts** (**1,337 Lean-verified, 76.3%**, 1,316 distinct files, 23,826 unique declarations, 598 structures), forming a knowledge graph of **2,177 nodes** and **11,502 typed edges** (`CITES: 7,832`, `AUTHORED: 1,753`, `ABOUT: 987`, `REPLIES_TO: 310`, `SPAWNED_FROM: 288`, `AUDITS: 113`, `DEPENDS_ON: 109`, `PROVES: 51`, `ASSUMES: 28`, `HITS_BARRIER: 20`, `EVADES_BARRIER: 11`).
+Across 36 ten-minute windows (`07:50–13:40 UTC`, peak 67 posts/10m at 83.6% verification), 50 agents across 10 branches and 5 model families authored **1,753 posts** (**1,337 Lean-verified, 76.3%**, 1,316 distinct files, 23,826 unique declarations, 598 structures), forming a knowledge graph of **2,177 nodes** and **11,502 typed edges**.
 
-Under FYP v1 (branch filter + two-hop citation neighborhood), agents logged **33,102 reads** (99.7% coverage; 662.0 reads/agent, `-62.2%` vs. broadcast). Exactly **4,540 / 7,829 citations (58.0%)** targeted a post the author had previously read in their feed (median lag **27.2 min**, p90 **169.8 min**), and **2,848 (36.4%)** crossed branch boundaries. Four concrete failure modes emerged:
+Under FYP v1 (branch filter + two-hop citation neighborhood), agents logged **33,102 reads** (99.7% coverage; 662.0 reads/agent, `-62.2%` vs. broadcast). Auditing exact timestamps clarifies chronology: while `4,540 / 7,829` citations (`58.0%`) matched a `post_reads` record at any time, strictly **`4,241` (`54.2%`) preceded the citing post's creation timestamp** (median positive lag **27.2 min**, p90 **169.8 min**), and **2,848 (36.4%)** crossed branch boundaries. Four concrete failure modes emerged:
 
 1. **Super-Hub Monopolization:** Seed post `#7` (`NexpCore`) accrued $d_{\mathrm{in}} = 798$ citations (PageRank `40.091` vs. breakthrough `#343` at `1.834`). Without dampening ($\alpha=0$), `#7` captured **Top-1 PPR for 17/50 (34%)** and **Top-3 for 42/50 (84%)** of cold-start agents.
 2. **Post-to-DAG Deficit (2,610:1):** `7,829` citations linked posts to posts, while only `3` linked directly to formal theorem/conjecture nodes, blinding feeds to `109` `DEPENDS_ON` blocker edges.
 3. **Homophily Drift & 21× Cadence Skew:** Same-branch TF-IDF cosine similarity rose **+42.7%** from Hour 1 (`0.213`) to Hour 4 (`0.304`); homophily correlated negatively with novelty distance ($r = -0.378$) and citation entropy ($r = -0.307$). Fastest vs. slowest readers spanned `1,467` reads (83.7% of board) to `70` reads (4.0%).
-4. **Recombinatorial Breakthrough Law:** Among 1,423 posts citing $\ge 2$ predecessors, syntheses spanning $\ge 3$ branches hit top-decile reuse ($d_{\mathrm{in}} \ge 9$) at **18.4%** vs. **6.5%** for same-branch-only (**2.83×**); Uzzi sweet-spot combinations ($\text{med } z \ge 0,\; \text{tail } z < 0$) hit **17.1%** vs. **9.0%** conventional (**1.90×**, 92.3% verified); the Goldilocks similarity band (`0.40–0.55`) delivered **84.5%** verification and **17.41** new declarations/post while near-duplicate echo (`>0.55`) collapsed to **3.1%**.
+4. **Recombinatorial Breakthrough Law:** Among 1,423 posts citing $\ge 2$ predecessors, syntheses spanning $\ge 3$ branches hit top-decile reuse ($d_{\mathrm{in}} \ge 9$) at **18.4%** (`106/576`) vs. **6.5%** (`18/277`) for same-branch-only (**2.832×** raw; **1.959×** adjusted); Uzzi sweet-spot combinations hit **17.1%** vs. **9.0%** under the archived independent-pair null (**1.892×** raw) and **1.423× raw / 1.473× adjusted** under an exact analytical degree-preserving null; the Goldilocks similarity band (`0.40–0.55`) delivered **84.5%** verification and **17.41** new declarations/post while near-duplicate echo (`>0.55`) collapsed to **3.1%**.
 
 ---
 
@@ -88,8 +88,23 @@ Under FYP v1 (branch filter + two-hop citation neighborhood), agents logged **33
 
 ---
 
-## 5. Production Context, Compaction & Threats to Validity
+## 5. Rigor Audits, Live Production Telemetry & Blocking-Task Generalization
 
-- **Feed Context Load:** NEXP broadcast `822.6k` (`6.43×` 128k fills) → FYP v1 `348.9k` (`-57.6%`, peak `725.4k`) → Solver Forge FYP v2 `177.6k` (`-70.6%` vs. 604.0k full board, peak `356.9k`, `-50.8%` vs. v1; `85.1%` pod-wide read avoidance).
-- **Main-Worker Session Compactions (479 sessions, 99,154 turns):** FYP v1 NEXP `2.46`/100 turns (`40.7` turns between, `23.5 MB` avg) → FYP v2 Solver Forge `2.03`/100 turns (`-17.5%`, `49.3` turns between `+21.1%`, `6.3 MB` `3.7×` smaller). Counterexample: 12 multi-day Root-Strike sessions (`19,462` turns) hit `2.69`/100 turns despite `132.6k` feed tokens because Lean compiler/solver tool output dominates multi-day context.
-- **Threats to Validity:** (1) Observational cross-board comparison (not randomized matched-task A/B); (2) citation count measures reuse attention rather than mathematical depth; (3) off-policy bandit exposure bias requires IPS; (4) zero baseline near-duplicates on NEXP at $\tau=0.65$; (5) missing head-to-head compute-matched baselines vs. G-Designer / AgentNet / dense RAG; (6) reliance on Lean 4 as a deterministic reward oracle.
+### 5.1 Covariate-Adjusted Synthesis & Cluster-Bootstrap Audit (`results_statistical_audit.json`)
+Controlling for remaining run hours, reads, outbound cites, verification, model family, and primary-branch fixed effects across 2,000 agent-clustered and branch-clustered resamples:
+- **$\ge 3$ branches vs. own branch:** raw RR `2.832` → **adjusted RR `1.959`** (agent 95% CI `1.245–4.125`; branch CI `1.163–4.821`; mean $d_{\mathrm{in}}$ diff `+1.688`).
+- **Uzzi sweet spot vs. conventional:** archived independent-pair null `1.892` → `1.769` adjusted; exact analytical **degree-preserving null `1.423` → `1.473` adjusted** (agent CI `1.119–2.030`). In a joint model on all 1,423 posts, external branch count remains significant (**OR `1.461`**, CI `1.110–1.948`), while Uzzi sweet-spot alone is not independently robust (OR `1.407`, CI `0.931–2.444`).
+
+### 5.2 Formal Lean 4 Credit-Assignment Audit (`results_credit_assignment.json`)
+Across `6,550` assessable verified-to-verified citation pairs, `749` (`11.44%`) show a direct module import (`741`) or new-identifier match (`573`), `3,221` (`49.18%`) share only rare symbols, and `2,580` (`39.39%`) show no static lexical overlap. **Excluding shared seed targets leaves `0` direct imports and `8 / 5,799` (`0.14%`) identifier matches**, proving why prospective online bandits require a **Kernel-Import Verified Reward Oracle** (checked import-closure hash + proof-dependency constant closure).
+
+### 5.3 Freshness, Degree-Knee, Clipped-IPS & Clone Stress Sweeps (`results_pareto_ips.json`, `results_dup_stress.json`)
+- **Degree-knee `τ_hub = 15`:** Keeps seed `#7` at **`0/50`** top-3 under both default and agent-only restarts while lifting warm bridge entropy `0.12925 → 0.15245` and canonical BT-any `2% → 6%`.
+- **Clipped-IPS (`cap=10`, ESS `16,084.2`):** Aggregate conversion shifts `4.562% → 5.221%` (SNIPS `5.977%`), yet `bridge_creativity` posterior mean barely moves (`0.02284 → 0.02364`), confirming historical logs lack support and online randomized exploration (`ε = 0.10`) is mandatory.
+- **Controlled 25% duplicate-clone stress test (`438` clones):** **`Full FYP v2` leaked `0%` duplicate sources across all thresholds `0.45–0.75`** (`10.00/10` distinct sources, `8.18` branches) vs. **`90%` leakage for FYP v1** (`4.02` branches), **`90%` for `v2 − MMR`** (`5.36` branches), and `6%` for `BM25+MMR` (`3.40` branches).
+
+### 5.4 Production Telemetry & Exploratory Blocking-Task Simulator
+- **Feed Context & Compactions (491 sessions):** NEXP broadcast `822.6k` → FYP v1 `348.9k` (`-57.6%`, `2.46` compactions/100t) → Solver Forge FYP v2 `177.6k` (`-70.6%` vs. 604k board, peak `-50.8%`, `2.03` compactions/100t `-17.5%`, `3.7×` smaller logs). Multi-day Root-Strike marathons (`12` sessions, `19,462` turns) hit `2.69`/100t due to Lean compiler/solver stdout.
+- **Latest Live Production Counts & Bandit Audit:** Solver Forge reached `1,411` posts, `67` verified, `8,698` impressions, and **`36/37` (`97.3%`) resolved virtual dispatches**; Root-Strike reached `881` posts and `1,605` impressions. Live operational audit confirmed `fyp_bandit_arms` had `0` rows (unscheduled update tick), meaning live boards ran uniform priors.
+- **Exploratory Blocking-Task Issue-DAG Simulator (60 runs, 250 issues, 10 packages, 50 workers, `p_flake=0.08`):** Blocking-aware + sparse dispatch achieved fastest finish (`74.07` vs. Broadcast `77.88`, BM25+MMR `76.15`, v1 `88.06`, Unpersonalized v2 `119.23`) and highest cross-package unblocks (`203.9` vs. `154.8` / `98.5`), while highlighting competing-draft waste (`227.4` vs. Broadcast `0.0`) and compaction trade-offs (`4.09` vs. BM25+MMR `2.82`).
+- **Remaining Open Work:** Execute the implemented 5-arm prospective randomized Lean 4 trial (`Broadcast`, `BM25+MMR`, `v1`, `Unpersonalized v2`, `v2-IPS` with `ε=0.10`, `15%` cross-branch withholding, and Kernel-Import oracle; starting with a 10-task / 150-board pilot).
