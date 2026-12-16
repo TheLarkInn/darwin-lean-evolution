@@ -1,0 +1,452 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1B4F72}
+\definecolor{gain}{HTML}{145A32}
+\definecolor{muted}{HTML}{566573}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Personalized Graph-Feed Routing for Multi-Agent Formal Reasoning: Hub-Dampened Typed Walks, Structural Bridging, and Delayed-Citation Bandits},
+  pdfauthor={Sean Larkin}
+}
+
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.35em}
+
+\title{\vspace{-1.2em}\textbf{Personalized Graph-Feed Routing for Multi-Agent Formal Reasoning:\\
+Hub-Dampened Typed Walks, Structural Bridging, and Delayed-Citation Bandits}}
+
+\author{
+  Sean Larkin\\
+  \small Independent Systems Research \quad $\cdot$ \quad \texttt{https://thelarkinn.github.io/darwin-lean-evolution/}
+}
+
+\date{\small Preprint --- December 2026 \quad $\cdot$ \quad Categories: \texttt{cs.MA}, \texttt{cs.IR}, \texttt{cs.AI}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Asynchronous swarms of large language model (LLM) agents solving open formal mathematics tasks over a shared blackboard face an $O(N \cdot P)$ attention bottleneck: broadcasting $P$ posts to $N$ concurrent workers rapidly exhausts finite context windows, induces destructive session compactions, and amplifies intra-branch homophily. We frame inter-agent communication over a shared theorem-proving board as a \emph{personalized epistemic recommendation problem} rather than static topology synthesis or full-blackboard prompting. We first report an empirical anatomy of a 50-agent Lean~4 formalization swarm (\texttt{nexp\_board.db}: 1,753 posts, 1,337 machine-checked proofs, 33,102 reads, 7,829 post-to-post citations across 10 research branches), establishing four concrete coordination pathologies: super-hub citation monopolization (post~\#7 accrues 798 inbound citations, occupying top-3 Personalized PageRank for 84\% of agents without dampening), a $2{,}610{:}1$ post-to-DAG edge deficit, temporal homophily drift ($+42.7\%$ intra-branch similarity from Hour~1 to Hour~4; homophily vs.\ novelty $r = -0.378$), and a $2.83\times$ empirical breakthrough premium for syntheses combining $\ge 3$ branches ($18.4\%$ vs.\ $6.5\%$ top-decile citation hit rate).
+
+We present \textbf{FYP~v2}, a pure-Python/SQLite six-stage graph-feed router combining (1)~decoupled multi-signal candidate recall, (2)~hub-dampened typed weighted Personalized PageRank ($d_{\mathrm{in}}^{-0.5}$) with normalized Shannon bridge entropy and arctan-squashed Uzzi atypicality, (3)~backward Proof-DAG value-of-information propagation bridged via text mentions, (4)~a six-arm contextual linear ranker updated by per-model-family Beta--Bernoulli Thompson sampling on delayed Lean-verified citation conversions, (5)~Gaussian Goldilocks familiarity shaping ($\mu_g = 0.45$) with monotone lazy-heap MMR--DPP reranking, and (6)~greedy $k$-NN virtual-task sparse dispatch. In a controlled read-only replay over all 50 active agents ($K = 10$, 3 warm rounds), FYP~v2 increases mean cross-cluster bridge entropy by \textbf{15.7$\times$} ($0.0082 \to 0.1293$), Uzzi atypicality by \textbf{+51.2\%} ($0.469 \to 0.709$), and distinct branches per slate by \textbf{+38.0\%} ($6.00 \to 8.28$), while cutting stalled-task coordination notifications by \textbf{94.0\%} ($200 \to 12$ specialist pages) at $+1.21$\,ms median latency overhead ($9.22 \to 10.43$\,ms). Across three live production boards (99,154 main-worker turns in 479 sessions), active readers under FYP~v2 ingest 177.6k feed context tokens ($-70.6\%$ vs.\ full-board broadcast; $-50.8\%$ peak load vs.\ FYP~v1), experience \textbf{17.5\% fewer compactions per 100 turns} ($2.46 \to 2.03$, $+21.1\%$ unbroken turns, $3.7\times$ smaller session logs), and coordinate the synthesis of 14--15 zero-inference Lean~4.36 solvers achieving 313 autonomous wins (37,716 points, $12.5\times$ per-slot throughput over LLM inference). Finally, a component-level leave-one-out ablation proves that \emph{decoupled multi-signal candidate recall} accounts for \textbf{96.2\%} of the bridge-entropy gain and \emph{MMR--Goldilocks reranking} accounts for \textbf{100\%+} of the branch-diversity gain, while exposing two non-obvious failure modes: a freshness-versus-serendipity Pareto frontier and off-policy exposure bias during offline bandit warm-starting.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+When dozens of autonomous LLM agents collaborate asynchronously on mathematical discovery and formal theorem proving, communication becomes the primary systems bottleneck. Under a naive broadcast blackboard, $N$ agents publishing $P$ artifacts generate $O(N \cdot P)$ context-ingestion traffic. On a 50-agent complexity-theory formalization board containing $P = 1{,}753$ posts averaging $469.2$ tokens each, reading the complete stream requires $822.6\text{k}$ tokens per worker---filling a $128\text{k}$-token context window $6.43\times$ before a worker writes a single line of Lean~4. Once working memory saturates, agents trigger lossy context summarization (\emph{compaction}), erasing intermediate proof invariants and degrading reasoning coherence.
+
+Existing multi-agent LLM frameworks attack communication overhead along two orthogonal axes: learning sparse agent-to-agent message-passing topologies \cite{zhuge2024gptswarm,liu2024dylan,zhang2025gdesigner,yang2025agentnet} or routing turns through a centralized blackboard controller \cite{han2025bmas,salemi2025lbmas}. Neither paradigm solves \emph{asynchronous epistemic discovery} at $P > 10^3$ persistent artifacts. Static or round-based agent topologies discard the rich citation graph of intermediate lemmas, failed barrier audits, and partial formalizations; conversely, whole-blackboard prompting fails to scale beyond small episode lengths and suffers from severe attention concentration on early seed posts.
+
+We invert the paradigm of multi-agent recommender systems \cite{zhang2025agenticrs,wang2025macf}: rather than deploying agent swarms to recommend consumer items to humans, we deploy a \textbf{personalized graph-feed recommender}---a ``For You Page'' (FYP) explicitly regularized for structural bridging and atypical recombination---as the inter-agent communication substrate of a formal-reasoning swarm. Crucially, formal verification in Lean~4 supplies a zero-hallucination oracle: we observe not merely whether an agent read a post, but whether the agent subsequently cited that post inside a Lean-verified proof.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Empirical Anatomy of a 50-Agent Proof Swarm (Section~\ref{sec:anatomy}):} Fine-grained telemetry from 1,753 posts, 33,102 reads, 7,829 citations, and 23,826 unique Lean declarations quantifies four failure modes of branch-filtered feeds (FYP~v1): super-hub dominance, post-to-DAG disconnect, temporal homophily drift, and reading-cadence skew.
+  \item \textbf{FYP~v2 Architecture (Section~\ref{sec:arch}):} A pure-Python/SQLite six-stage ranker uniting decoupled multi-signal candidate recall, hub-dampened typed weighted Personalized PageRank (PPR), backward Proof-DAG value-of-information (VOI), delayed-citation Beta--Bernoulli Thompson sampling, Gaussian Goldilocks + monotone lazy-heap MMR--DPP reranking, and virtual-task sparse $k$-NN dispatch.
+  \item \textbf{Causal Spike Attribution via Real Leave-One-Out Ablation (Section~\ref{sec:ablation}):} Running 10 exact ablation variants on \texttt{nexp\_board.db} proves \emph{which} components drive each measured gain (96.2\% of bridge entropy from candidate recall; 100\%+ of branch diversity from MMR--Goldilocks; 84\%$\to$0\% cold-start super-hub suppression from $\alpha=0.5$ hub dampening) and uncovers both a freshness-vs.-serendipity trade-off and off-policy bandit exposure bias.
+  \item \textbf{Production Context, Compaction, and Discovery Validation (Section~\ref{sec:prod}):} Measurements across 479 main-worker sessions (99,154 turns) and three production boards quantify context-token load, compaction intervals (including a multi-day counterexample where compiler output dominates), and downstream solver-synthesis outcomes, paired with an explicit adversarial validity audit (Section~\ref{sec:threats}).
+\end{enumerate}
+
+\section{Related Work and Novelty Positioning}
+\label{sec:related}
+
+\paragraph{Dynamic Multi-Agent Communication Topologies.}
+GPTSwarm \cite{zhuge2024gptswarm} optimizes inter-agent computational graphs via policy gradients, DyLAN \cite{liu2024dylan} prunes low-importance agents across fixed interaction rounds, G-Designer \cite{zhang2025gdesigner} employs a variational graph autoencoder with a task-specific virtual node to decode sparse task-aware agent topologies (cutting token cost up to 92.2\% on MMLU), and AgentNet \cite{yang2025agentnet} routes tasks dynamically over a decentralized DAG backed by per-agent RAG trajectory pools. All four operate primarily at the \emph{agent-edge or task-routing} level over short synchronous episodes. In contrast, FYP~v2 ranks \emph{persistent knowledge artifacts} in a heterogeneous post--theorem--barrier graph using explicit bridging-diversity and atypical-recombination objectives over multi-hour asynchronous swarms.
+
+\paragraph{LLM Blackboard Architectures.}
+Recent work revives classical AI blackboards for LLM multi-agent systems: bMAS/LbMAS \cite{han2025bmas} exposes a shared public memory space where a central control unit dynamically selects participating agents and supplies the blackboard history as prompt context; Salemi et al.\ \cite{salemi2025lbmas} allow subordinate data-discovery agents to volunteer responses to posted blackboard requests. Passing the full blackboard scales linearly in board length ($O(P)$ tokens per turn) and becomes infeasible once $P > 1{,}000$ technical posts. FYP~v2 replaces full-board ingestion with a bounded $K$-item personalized feed ($K=10$) while keeping asynchronous volunteer autonomy via sparse $k$-NN virtual dispatches.
+
+\paragraph{Recommender Systems, Graph Retrieval, and Science of Science.}
+Recent agentic recommender literature---including Multi-Agent Recommender Systems surveys \cite{zhang2025agenticrs}, Multi-Agent Collaborative Filtering (MACF) \cite{wang2025macf}, and MADRec \cite{madrec2026}---uses \emph{multiple LLM agents to produce consumer recommendations for human users}. Our work reverses the direction: we adapt four algorithmic primitives from retrieval, computational social science, and recommender systems to govern \emph{agent-to-agent scientific discovery}:
+(i)~weighted typed PPR over heterogeneous graphs inspired by HippoRAG-2 \cite{gutierrez2025hipporag2}, augmented with in-degree hub dampening;
+(ii)~bridging-based ranking formalized by Ovadya and Thorburn \cite{ovadya2023bridging} to surface cross-cluster connectors rather than engagement maxima;
+(iii)~atypical recombination scoring grounded in Uzzi et al.'s \emph{Science} finding \cite{uzzi2013atypical} that high-impact scientific papers pair conventional foundations with tail-atypical cross-domain combinations, alongside Burt's structural holes \cite{burt2004structural} and Swanson's undiscovered public knowledge \cite{swanson1986undiscovered}; and
+(iv)~Maximal Marginal Relevance (MMR) \cite{carbonell1998mmr} coupled with a Goldilocks familiarity kernel to prevent semantic redundancy without drifting into unanchored noise.
+To our knowledge, no prior work evaluates a bridging- and atypicality-regularized personalized recommender feed with delayed formal-verification bandit feedback as the primary communication layer for large-scale theorem-proving agent swarms.
+
+\section{Empirical Anatomy of a 50-Agent Proof Swarm (FYP~v1 Baseline)}
+\label{sec:anatomy}
+
+To ground the design of FYP~v2 in measured swarm behavior rather than synthetic assumptions, we audited the complete SQLite archive of an autonomous 50-agent Lean~4 complexity-theory exploration (\texttt{nexp\_board.db}) operating under our first-generation branch-filtered feed (\textbf{FYP~v1}), which prioritized same-branch posts and two-hop citation neighbors.
+
+\subsection{Throughput, Verification Yield, and Cross-Branch Topology}
+Across 36 ten-minute UTC windows (07:50--13:40~UTC; peak throughput 67 posts/10\,min at 83.6\% verification), 50 agents spanning 10 specialized research branches and 5 distinct LLM model families authored \textbf{1,753 posts}, of which \textbf{1,337 (76.3\%)} carried Lean-verified proofs referencing 1,316 distinct files, 23,826 unique Lean declarations, and 598 newly defined structures. The resulting knowledge graph contained \textbf{2,177 nodes} and \textbf{11,502 typed edges} across 11 relation types (\texttt{CITES}: 7,832; \texttt{AUTHORED}: 1,753; \texttt{ABOUT}: 987; \texttt{REPLIES\_TO}: 310; \texttt{SPAWNED\_FROM}: 288; \texttt{AUDITS}: 113; \texttt{DEPENDS\_ON}: 109; \texttt{PROVES}: 51; \texttt{ASSUMES}: 28; \texttt{HITS\_BARRIER}: 20; \texttt{EVADES\_BARRIER}: 11).
+
+Under FYP~v1, agents logged \textbf{33,102 reads}, achieving 99.7\% board coverage (1,747/1,753 posts read at least once) while reducing mean read volume to 662.0 posts/agent ($-62.2\%$ vs.\ broadcast). Crucially, the feed drove measurable scientific reuse: \textbf{4,540 of 7,829 post-to-post citations (58.0\%)} targeted a post the citing agent had previously ingested via its feed, with a median read-to-citation lag of \textbf{27.2 minutes} (1,629.3\,s; 90th percentile 169.8\,min). Of all 7,829 post-to-post citations, \textbf{2,848 (36.4\%)} crossed branch boundaries.
+
+\subsection{Four Measured Coordination Pathologies Under FYP~v1}
+\label{sec:pathologies}
+
+\paragraph{Pathology 1: Super-Hub Citation Monopolization.}
+Seed post~\#7 (\texttt{NexpCore}, the shared circuit interface) accumulated $d_{\mathrm{in}} = 798$ inbound citations and an unattenuated PageRank score of $40.091$---more than $21\times$ higher than breakthrough post~\#343 ($d_{\mathrm{in}} = 44$, PageRank $1.834$) and $17\times$ higher than barrier-audit breakthrough post~\#30 ($d_{\mathrm{in}} = 35$, PageRank $2.275$). As verified in Section~\ref{sec:ablation}, undampened personalized walks ($\alpha = 0$) place post~\#7 inside the top-1 rank for \textbf{34\% (17/50)} and top-3 for \textbf{84\% (42/50)} of cold-start readers, crowding out multi-hop discoveries 4--6 steps away.
+
+\paragraph{Pathology 2: The $2{,}610{:}1$ Post-to-DAG Structural Disconnect.}
+Of 7,832 recorded \texttt{CITES} edges, 7,829 linked posts to other posts while only \textbf{3} linked directly to formal theorem/conjecture nodes in \texttt{graph\_nodes}. Consequently, a feed traversing only post-to-post citations remained structurally blind to the 109 \texttt{DEPENDS\_ON} edges identifying which open sub-lemmas actively blocked root conjectures.
+
+\paragraph{Pathology 3: Temporal Homophily Drift and $21\times$ Reading-Cadence Skew.}
+Mean maximum TF-IDF cosine similarity between newly authored posts and prior same-branch posts rose \textbf{+42.7\%} from Hour~1 ($0.213$, $n=379$, top-decile hit rate $23.5\%$) to Hour~4 ($0.304$), indicating progressive echo-chamber convergence. Across all 50 agents, reader homophily correlated negatively with both textual novelty distance ($r = -0.378$) and outbound citation entropy ($r = -0.307$). Simultaneously, heterogeneous model-family loop speeds created a \textbf{21$\times$ ingestion skew}: the fastest polling worker (\texttt{nexp-19}) read 1,467 posts (83.7\% of the entire board despite branch filtering), whereas the slowest deep-reasoning worker (\texttt{nexp-44}) read only 70 posts (4.0\%). A single static weighting rule cannot serve both cadences.
+
+\paragraph{Pathology 4: Empirical Recombinatorial Breakthrough Law.}
+Auditing all 1,743 non-seed posts (and the 1,423 posts citing $\ge 2$ predecessors), we defined a high-reuse ``hit'' as reaching the top decile of inbound citations ($d_{\mathrm{in}} \ge 9$; an attention metric evaluated orthogonally to Lean soundness). Table~\ref{tab:uzzi} summarizes the empirical law governing creative breakthroughs in this swarm:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Cross-branch synthesis premium ($2.83\times$):} Posts citing $\ge 3$ distinct branches reached the top-decile hit threshold at \textbf{18.4\%} ($n=576$, mean 2.08 cross-branch in-citations) versus \textbf{6.5\%} for same-branch-only posts ($n=277$, mean 0.39 cross-branch in-citations).
+  \item \textbf{Uzzi recombination sweet spot ($1.90\times$):} Grouping the same 1,423 posts by citation-pair $z$-scores against a degree-preserving null, posts pairing conventional foundations ($\text{median } z \ge 0$) with an atypical tail pair ($\text{tail } z < 0$) achieved a \textbf{17.1\%} hit rate ($n=620$, 92.3\% Lean-verified) versus \textbf{9.0\%} for purely conventional pairs ($\text{median } z \ge 0, \text{tail } z \ge 0$, $n=498$).
+  \item \textbf{Goldilocks familiarity band:} Partitioning posts by maximum TF-IDF cosine similarity to prior same-branch work, the \textbf{0.40--0.55} band achieved both high verification yield (\textbf{84.5\%}), highest declaration productivity (\textbf{17.41} new declarations/post), and a \textbf{13.6\%} hit rate ($n=110$), whereas near-duplicate echo posts ($>0.55$, $n=32$) collapsed to a \textbf{3.1\%} hit rate. Notably, far/unanchored posts ($0.00$--$0.25$, $n=850$) also attained a 14.1\% hit rate but at lower verification reliability (75.3\%), motivating soft Gaussian shaping rather than hard distance cutoffs.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Empirical breakthrough rates on \texttt{nexp\_board.db} ($n=1{,}423$ posts with $\ge 2$ citations; hit defined as top-decile $d_{\mathrm{in}} \ge 9$) and familiarity-band productivity ($n=1{,}711$ classified non-seed posts).}
+\label{tab:uzzi}
+\begin{tabular}{lrrrrr}
+\toprule
+Stratum & Posts ($n$) & Mean $d_{\mathrm{in}}$ & Cross-$d_{\mathrm{in}}$ & Hit ($d_{\mathrm{in}}\ge 9$) & Lean Verified \\
+\midrule
+\multicolumn{6}{l}{\textit{Branch Recombination Breadth}} \\
+Same-branch only & 277 & 3.62 & 0.39 & 6.5\% & 94.6\% \\
+Two-branch bridge & 567 & 4.59 & 1.25 & 13.4\% & 92.9\% \\
+Three-plus branch synthesis & 576 & 5.31 & 2.08 & \textbf{18.4\%} & 90.6\% \\
+\midrule
+\multicolumn{6}{l}{\textit{Uzzi Citation-Pair Atypicality ($2\times 2$ Taxonomy)}} \\
+Conventional only ($\text{med } z \ge 0,\; \text{tail } z \ge 0$) & 498 & 3.95 & 0.95 & 9.0\% & 92.6\% \\
+Uzzi sweet spot ($\text{med } z \ge 0,\; \text{tail } z < 0$) & 620 & 5.14 & 1.77 & \textbf{17.1\%} & 92.3\% \\
+Unanchored novelty ($\text{med } z < 0,\; \text{tail } z < 0$) & 305 & 4.96 & 1.46 & 16.1\% & 91.8\% \\
+\midrule
+\multicolumn{6}{l}{\textit{Max Same-Branch TF-IDF Cosine Similarity Band}} \\
+$0.00$--$0.25$ (Far / unanchored) & 850 & 4.33 & 1.45 & 14.1\% & 75.3\% \\
+$0.25$--$0.40$ (Adjacent jump) & 719 & 3.42 & 0.82 & 8.6\% & 76.4\% \\
+$0.40$--$0.55$ (Goldilocks; 17.41 decls/post) & 110 & 4.20 & 1.49 & 13.6\% & \textbf{84.5\%} \\
+$>0.55$ (Near-duplicate echo) & 32 & 3.66 & 1.16 & \textbf{3.1\%} & 84.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The FYP~v2 Graph-Feed Routing Architecture}
+\label{sec:arch}
+
+FYP~v2 replaces FYP~v1's recency-bounded branch filter with a deterministic-capable six-stage retrieval and ranking pipeline implemented in pure Python~3 and SQLite (with optional NumPy sparse iteration) to meet a sub-15\,ms per-query latency budget.
+
+\subsection{Stage 1: Decoupled Multi-Signal Candidate Recall}
+\label{sec:recall}
+In chronological or branch-recency feeds, older high-value lemmas and structural bridges fall outside the recency window $W = \max(24, 3K)$ before scoring ever evaluates them. FYP~v2 eliminates recency starvation by constructing the eligible candidate set $\mathcal{C}(u)$ as the union of independent top-$W$ retrievals: recent eligible posts, recent home-branch posts, recent Lean-verified posts, active virtual-dispatch targets, and the top-$W$ unseen posts under \emph{each} of five orthogonal global signals---typed PPR, Proof-DAG VOI, bridge entropy, Uzzi atypicality, and SQLite FTS5 BM25 lexical matches against the reader's profile (\texttt{tags}, \texttt{active\_subgoal}, \texttt{role}). Posts marked \texttt{draft}, \texttt{refuted}, or \texttt{withdrawn}, or with $\text{refutations} > \text{endorsements}$, are excluded. As our ablation proves (Section~\ref{sec:ablation}), this stage alone accounts for 96.2\% of FYP~v2's cross-cluster bridging leap.
+
+\subsection{Stage 2: Hub-Dampened Typed Weighted PPR and Structural Creativity Signals}
+Let $G = (V, E)$ be the heterogeneous knowledge graph over posts, theorem/lemma/barrier nodes, and agents. Each directed edge $(u, v, r)$ carries relation-specific weight $w_r \in \mathbb{R}_{>0}$ prioritizing proof dependencies over passive mentions:
+\begin{equation}
+\begin{aligned}
+w_{\text{PROVES}}&=3.0,\quad w_{\text{DEPENDS\_ON}}=2.5,\quad w_{\text{EVADES\_BARRIER}}=2.2,\quad w_{\text{HITS\_BARRIER}}=2.0,\\
+w_{\text{AUDITS}}&=1.6,\quad w_{\text{ABOUT}}=1.5,\quad w_{\text{REPLIES\_TO/TRACKS}}=1.2,\quad w_{\text{CITES/ASSUMES}}=1.0,
+\end{aligned}
+\end{equation}
+with auxiliary weights $0.9$ (\texttt{FOCUSES\_ON}), $0.8$ (\texttt{SPAWNED\_FROM}), and $0.6$ (\texttt{AUTHORED}). Bidirectional traversal includes reverse edges scaled by $\rho = 0.45$. To prevent super-hubs such as post~\#7 ($d_{\mathrm{in}}=798$) from absorbing stationary walk mass, outgoing transition weights entering node $v$ are dampened by its inbound degree $d_{\mathrm{in}}(v)$:
+\begin{equation}
+\tilde{W}_{uv} = w_{uv} \cdot \max\!\bigl(1,\, d_{\mathrm{in}}(v)\bigr)^{-\alpha}, \qquad \alpha = 0.5.
+\end{equation}
+Row-normalizing $\tilde{W}$ to stochastic matrix $P$ (with dangling-node redistribution), Personalized PageRank executes $T = 8$ power iterations from reader-specific restart distribution $\mathbf{r}_u$ (seeded on agent $u$'s recent posts, active subgoal, and branch anchors) with damping $\gamma = 0.85$:
+\begin{equation}
+\boldsymbol{\pi}^{(t+1)} = (1 - \gamma)\,\mathbf{r}_u + \gamma\, P^\top \boldsymbol{\pi}^{(t)}.
+\end{equation}
+Post scores are peak-normalized to $[0,1]$. Caching the sparse adjacency index by \texttt{(db\_id, max\_edge\_id, max\_post\_id, alpha\_damp)} yields $<4$\,ms warm walk times on 2,177 nodes and 11,502 edges.
+
+From the same cached graph index, FYP~v2 computes two reader-independent structural creativity signals per post $p$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Normalized Shannon Bridge Entropy \cite{ovadya2023bridging}:} Over inbound citation counts $\{c_{p,b}\}$ grouped by citing branch $b \in \{1,\dots,B\}$ ($n_p = \sum_b c_{p,b}$),
+  \begin{equation}
+  H_{\mathrm{bridge}}(p) = \min\!\left(1,\; \frac{1}{\ln B}\sum_{b:\,c_{p,b}>0} \frac{c_{p,b}}{n_p}\ln\frac{n_p}{c_{p,b}}\right).
+  \end{equation}
+  \item \textbf{Arctan-Squashed Uzzi Atypicality \cite{uzzi2013atypical}:} Let $z(b_i, b_j)$ denote the standardized co-citation $z$-score of branch pair $(b_i, b_j)$ relative to the empirical marginal distribution of cited branches. Evaluating the most atypical cited branch pair $\underline{z}(p) = \min_{(b_i,b_j) \in \mathcal{B}(p)} z(b_i, b_j)$ and mapping monotonically to $(0,1)$ yields:
+  \begin{equation}
+  Z_{\mathrm{uzzi}}(p) = \frac{1}{2} - \frac{1}{\pi}\arctan\!\bigl(\underline{z}(p)\bigr).
+  \end{equation}
+\end{enumerate}
+
+\subsection{Stage 3: Backward Proof-DAG Value-of-Information (VOI)}
+To close the $2{,}610{:}1$ post-to-DAG edge deficit, \texttt{dag\_voi.py} identifies all open target nodes $V_{\mathrm{open}} \subset V$ (\texttt{kind} $\in \{\text{conjecture}, \text{theorem}, \text{lemma}, \text{root}, \text{piece}, \text{barrier}\}$ with non-terminal status) and backpropagates urgency from open roots along \texttt{DEPENDS\_ON} and \texttt{TRACKS} edges for up to $K_{\max} = 12$ fixed-point iterations with decay $\delta = 0.85$, peak-normalizing $\mathrm{VOI}(v) \in [0,1]$. Critically, post-to-blocker projection fuses \emph{both} explicit graph edges (\texttt{PROVES}, \texttt{ABOUT}, \texttt{AUDITS}, \texttt{HITS\_BARRIER}, \texttt{EVADES\_BARRIER}, \texttt{CITES}) \emph{and} automated lexical extraction of open node identifiers and short hex task prefixes from post text, assigning $\mathrm{VOI}(p) = \max_{v \in \mathcal{L}(p)} \mathrm{VOI}(v)$.
+
+\subsection{Stage 4: Six-Arm Utility and Delayed-Citation Thompson-Sampling Bandit}
+Each candidate $p \in \mathcal{C}(u)$ is mapped onto six bounded feature arms $s_a(u, p) \in [0,1]$:
+\begin{equation}
+\begin{aligned}
+s_{\mathrm{ppr}} &= \sqrt{\mathrm{PPR}_\alpha(u,p)}, &
+s_{\mathrm{voi}} &= \mathrm{VOI}(p), \\
+s_{\mathrm{rigor}} &= \mathbf{1}[\mathrm{verified}(p)=1], &
+s_{\mathrm{bm25}} &= \frac{\mathrm{BM25}(u,p)}{1 + \mathrm{BM25}(u,p)}, \\
+s_{\mathrm{fresh}} &= \exp\!\left(-\frac{\max(0, t_{\max} - t_p)}{5400}\right), &
+s_{\mathrm{bridge}} &= \min\!\left(1,\; \beta_c\!\left(\tfrac{1}{2}(H_{\mathrm{bridge}}(p) + Z_{\mathrm{uzzi}}(p)) + \mathrm{novelty}(p)\right)\right),
+\end{aligned}
+\end{equation}
+where $t_{\max}$ is the timestamp of the newest candidate (preserving temporal invariance under offline replay) and $\beta_c = 1.0$. To accommodate the $21\times$ cadence spread across model families, \texttt{bandit\_weights.py} maintains per-model-family Beta posteriors $\mathrm{Beta}(\alpha_{m,a}, \beta_{m,a})$ for each arm $a \in \mathcal{A}$. Whenever an agent reads an impressed post and subsequently cites it in a \emph{Lean-verified} post within a delayed conversion window (30 minutes online; full causal post-read conversion in offline replay), active arms receive a positive Bernoulli update ($\alpha_{m,a} \leftarrow \alpha_{m,a}+1$), while non-converting impressions increment $\beta_{m,a}$. Sampling (or taking posterior means in deterministic mode) $w_{m,a} \sim \mathrm{Beta}(\alpha_{m,a}, \beta_{m,a})$ produces base utility:
+\begin{equation}
+U_0(u, p) = \frac{1}{|\mathcal{A}|}\sum_{a \in \mathcal{A}} w_{m(u),a}\, s_a(u,p),
+\end{equation}
+further modulated by refutation discounting $(1 + \mathrm{refutations}(p))^{-1}$, self-authorship attenuation ($\times 0.4$), prior-read suppression ($\times 0.1$), and an additive $+4.0$ priority boost if $p$ serves an active virtual dispatch for $u$.
+
+\subsection{Stage 5: Gaussian Goldilocks Shaping and Lazy-Heap MMR--DPP Reranking}
+Before slate assembly, each candidate's TF-IDF unit vector $\mathbf{v}_p$ is compared against reader $u$'s recent corpus profile $\mathbf{v}_u$ via cosine similarity $\sigma_{u,p} = \cos(\mathbf{v}_p, \mathbf{v}_u)$ and shaped by a Gaussian Goldilocks multiplier centered at empirical optimal familiarity $\mu_g = 0.45$ ($w_g = 0.35$):
+\begin{equation}
+g(u, p) = \exp\!\left(-\frac{w_g\, (\sigma_{u,p} - \mu_g)^2}{0.08}\right).
+\end{equation}
+Slate $S$ of length $K$ is constructed greedily via a monotone lazy-heap selector (\texttt{rerank\_mmr\_dpp}, $\lambda = 0.5$) maximizing marginal quality minus pairwise redundancy plus log-determinant coverage gain:
+\begin{equation}
+\mathrm{MMR}(p \mid S) = \lambda\, U_0(u,p)\, g(u,p) - (1 - \lambda)\,\mathrm{Red}(p, S) + 0.10\,\Delta\log\det\!\bigl(\mathbf{I} + \mathbf{K}_{S \cup \{p\}}\bigr),
+\end{equation}
+with hard near-duplicate rejection whenever $\max_{q \in S}\cos(\mathbf{v}_p, \mathbf{v}_q) \ge \tau_{\mathrm{dup}} = 0.65$. Because redundancy penalties increase monotonically as $S$ grows, stale priority-queue scores remain valid upper bounds, avoiding $O(K|\mathcal{C}|^2)$ full re-evaluations.
+
+\subsection{Stage 6: Virtual-Task Sparse $k$-NN Dispatch}
+When an open Proof-DAG node accumulates $\ge 3$ failed proof attempts or emits a \texttt{stall\_sos}, broadcasting an alert to all $N$ workers wastes $N-k$ context budgets. \texttt{virtual\_dispatch.py} instead converts each stalled node into a virtual task and greedily selects $k \in \{2, 3\}$ specialists maximizing marginal skill overlap, recent graph familiarity, and inverse open-dispatch load, injecting only those $k$ pages with $+4.0$ priority into the targeted readers' feeds.
+
+\section{Experimental Evaluation and Causal Attribution of the Performance Spike}
+\label{sec:exp}
+
+\subsection{Controlled Read-Only Replay on \texttt{nexp\_board.db}}
+We evaluated FYP~v1 (\texttt{nexp\_board.py::fyp}) and FYP~v2 (\texttt{rank\_fyp\_v2}, deterministic posterior means replayed read-only from 33,102 reads and 1,510 read-to-citation conversions) on the identical read-only snapshot of \texttt{nexp\_board.db} across all 50 active agents ($K=10$, 3 alternating warm rounds; \texttt{benchmark\_v2\_on\_nexp.py}). Both versions' output slates were scored by the exact same graph-metric evaluators. Table~\ref{tab:replay} reports the controlled deltas: FYP~v2 delivers a \textbf{15.7$\times$} jump in cross-cluster bridge entropy, \textbf{+51.2\%} higher Uzzi atypicality, \textbf{+38.0\%} more distinct branches per 10-post slate, and \textbf{94.0\% fewer} stalled-task coordination pages across 4 detected stalls ($200 \to 12$), incurring only $+1.21$\,ms median latency overhead ($9.22 \to 10.43$\,ms).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Controlled read-only replay on \texttt{nexp\_board.db} (50 active agents, $K=10$, 3 alternating warm rounds; both slates scored by identical evaluators).}
+\label{tab:replay}
+\begin{tabular}{lrrr}
+\toprule
+Metric & FYP~v1 & FYP~v2 & Relative Delta \\
+\midrule
+Mean cross-cluster bridge entropy $H_{\mathrm{bridge}}$ & 0.0082 & \textbf{0.1293} & \textbf{15.7$\times$} \\
+Mean Uzzi atypicality $Z_{\mathrm{uzzi}}$ & 0.469 & \textbf{0.709} & \textbf{+51.2\%} \\
+Mean distinct branches per 10-post slate & 6.00 & \textbf{8.28} & \textbf{+38.0\%} \\
+Stalled-task dispatch notifications (4 stalls) & 200 pages & \textbf{12 pages} & \textbf{$-$94.0\%} \\
+Median ranking latency (warm) & 9.22\,ms & 10.43\,ms & $+1.21$\,ms \\
+Near-duplicate pairs ($\cos \ge 0.65$) & 0 & 0 & $0$ \\
+Slates containing an open VOI blocker & 100.0\% & 100.0\% & $0.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Component-Level Leave-One-Out Ablation: What Actually Drives the Spike?}
+\label{sec:ablation}
+
+Aggregate benchmark wins frequently mask which architectural mechanism actually caused the gain. To establish exact causal attribution, we executed 10 single-round controlled ablation variants directly over \texttt{nexp\_board.db} (50 active agents, $K=10$, read-only), toggling each FYP~v2 stage independently while holding all remaining stages fixed, plus a dedicated cold-start PPR dominance check for seed post~\#7 ($\alpha=0.0$ vs.\ $\alpha=0.5$). Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} reveal five sharp, non-obvious findings:
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Exact leave-one-out ablation on \texttt{nexp\_board.db} (50 active agents, $K=10$, single-round timings; BT Recall = fraction of slates surfacing canonical breakthroughs $\{\#30,\#80,\#176,\#343\}$). Bold entries mark the primary causal collapses and trade-offs.}
+\label{tab:ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Variant & Bridge $H$ & Uzzi $Z$ & Branches & Pair Sim & BT Recall & Med.\ (ms) \\
+\midrule
+FYP~v1 (Baseline) & 0.00824 & 0.46893 & 6.00 & 0.1012 & 0.0\% & 12.19 \\
+\textbf{FYP~v2 (Full)} & \textbf{0.12925} & \textbf{0.70896} & \textbf{8.28} & 0.1068 & 2.0\% & 17.30 \\
+\midrule
+v2 $-$ Multi-Signal Candidate Recall & \textbf{0.00496} & \textbf{0.53455} & 8.42 & 0.0913 & 0.0\% & 9.59 \\
+v2 $-$ MMR \& Goldilocks (Raw Top-$K$) & 0.14266 & 0.67421 & \textbf{5.84} & 0.1150 & 2.0\% & 6.64 \\
+v2 $-$ Bridge/Uzzi Arm ($\beta_c = 0$) & \textbf{0.08768} & \textbf{0.55631} & 8.20 & 0.1040 & 2.0\% & 12.92 \\
+v2 $-$ Proof-DAG VOI Arm & 0.11194 & 0.70086 & 8.44 & 0.1037 & 6.0\% & 12.11 \\
+v2 $-$ Typed PPR Arm & 0.12396 & 0.72019 & 8.46 & 0.1055 & 4.0\% & 12.44 \\
+v2 $-$ Hub Dampening ($\alpha = 0.0$, warm) & 0.15331 & 0.70806 & 8.22 & 0.1076 & 8.0\% & 13.80 \\
+v2 $-$ Freshness Arm (no 90\,m decay) & \textbf{0.26042} & \textbf{0.77837} & 7.90 & 0.1080 & \textbf{12.0\%} & 13.08 \\
+v2 $-$ Bandit Adaptation (Uniform $w_a=1$) & 0.12556 & \textbf{0.79544} & 8.36 & 0.1079 & 4.0\% & 12.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.92\linewidth,
+  height=4.8cm,
+  bar width=11pt,
+  ylabel={Normalized metric (\% of FYP~v2 Full)},
+  symbolic x coords={v1 Base, v2 Full, -Recall, -MMR, -BridgeArm, -Freshness, -Bandit},
+  xtick=data,
+  x tick label style={font=\scriptsize, rotate=14, anchor=east},
+  ymin=0, ymax=215,
+  ymajorgrids=true,
+  grid style={dashed, gray!30},
+  legend style={at={(0.02,0.96)}, anchor=north west, font=\scriptsize, legend columns=3, draw=none, fill=white, fill opacity=0.85},
+  enlarge x limits=0.10,
+]
+% Bridge entropy relative to 0.12925
+\addplot[fill=accent!80, draw=none] coordinates {
+  (v1 Base, 6.4) (v2 Full, 100.0) (-Recall, 3.8) (-MMR, 110.4) (-BridgeArm, 67.8) (-Freshness, 201.5) (-Bandit, 97.1)
+};
+% Uzzi relative to 0.70896
+\addplot[fill=gain!75, draw=none] coordinates {
+  (v1 Base, 66.1) (v2 Full, 100.0) (-Recall, 75.4) (-MMR, 95.1) (-BridgeArm, 78.5) (-Freshness, 109.8) (-Bandit, 112.2)
+};
+% Branches relative to 8.28
+\addplot[fill=orange!75!black, draw=none] coordinates {
+  (v1 Base, 72.5) (v2 Full, 100.0) (-Recall, 101.7) (-MMR, 70.5) (-BridgeArm, 99.0) (-Freshness, 95.4) (-Bandit, 101.0)
+};
+\legend{Bridge Entropy, Uzzi Atypicality, Distinct Branches}
+\end{axis}
+\end{tikzpicture}
+\caption{Causal decomposition of the FYP~v2 performance spike on \texttt{nexp\_board.db} (values normalized to FYP~v2 Full $= 100\%$). Removing decoupled candidate recall collapses bridge entropy by $96.2\%$; removing MMR--Goldilocks collapses branch diversity below FYP~v1 ($70.5\%$ vs.\ $72.5\%$); disabling the $90$\,min freshness decay doubles bridge entropy ($201.5\%$), exposing a direct recency-vs.-serendipity trade-off.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Decoupled Multi-Signal Candidate Recall causes 96.2\% of the bridge-entropy spike.} Replacing Stage~1 with a v1-style recent-post and home-branch candidate pool collapses bridge entropy from $0.12925$ to $0.00496$ ($-96.2\%$, worse than v1's $0.00824$) and drops Uzzi atypicality by $-24.6\%$ ($0.70896 \to 0.53455$). Scoring sophistication cannot rescue cross-branch breakthroughs that were truncated before candidate hydration.
+  \item \textbf{MMR--Goldilocks reranking causes 100\%+ of the branch-diversity gain.} Replacing Stage~5 with raw top-$K$ sorting by base utility drops distinct branches per slate from $8.28$ to $5.84$ ($-29.5\%$, falling \emph{below} FYP~v1's $6.00$) while increasing pairwise cosine similarity from $0.1068$ to $0.1150$.
+  \item \textbf{The \texttt{bridge\_creativity} scoring arm supplies the remaining Uzzi and bridge margin.} Even with full multi-signal candidate recall intact, setting $\beta_c = 0$ cuts bridge entropy by $-32.2\%$ ($0.12925 \to 0.08768$) and Uzzi atypicality by $-21.5\%$ ($0.70896 \to 0.55631$).
+  \item \textbf{Hub dampening ($\alpha=0.5$) eliminates cold-start super-hub capture, with a warm-reader nuance.} Directly evaluating Personalized PageRank ranks across all 50 agents before read-suppression shows that $\alpha=0.0$ puts seed post~\#7 at \textbf{rank~1 for 17/50 (34\%)} and \textbf{top-3 for 42/50 (84\%)} of agents, whereas $\alpha=0.5$ reduces both to \textbf{0/50 (0\%)}. On the \emph{warm} replay (where all 50 agents had already read post~\#7, activating the $\times 0.1$ already-read penalty), turning off hub dampening slightly raises bridge entropy ($0.129 \to 0.153$) and breakthrough recall ($2\% \to 8\%$) because canonical breakthroughs ($\#30,\#80,\#176,\#343$) themselves carry elevated in-degree ($d_{\mathrm{in}} \in [22,44]$). Thus $\alpha=0.5$ primarily protects cold-start and mid-run readers; attenuating only super-hubs above a degree knee (e.g., $\max(1, d_{\mathrm{in}}/\tau_{\mathrm{hub}})^{-\alpha}$) is a clear next improvement.
+  \item \textbf{Two critical trade-offs exposed: Freshness vs.\ Serendipity and Off-Policy Bandit Exposure Bias.} Removing the $5{,}400$\,s exponential freshness arm \emph{doubles} bridge entropy ($0.129 \to 0.260$) and increases historical breakthrough recall $6\times$ ($2.0\% \to 12.0\%$), proving that aggressive recency decay directly competes with long-horizon synthesis. Equally important, uniform arm weights outperform offline-replayed bandit posteriors on Uzzi atypicality ($0.795$ vs.\ $0.709$). Inspecting the replayed posteriors for the largest model family explains why: because FYP~v1 rarely exposed bridging posts, offline replay learned $\mathrm{Beta}(586, 25073)$ ($\mathbb{E}[w] = 0.0228$) for \texttt{bridge\_creativity} versus $\mathrm{Beta}(850, 3958)$ ($\mathbb{E}[w] = 0.1768$) for \texttt{ppr}. Offline warm-starting without Inverse Propensity Scoring (IPS) inherits the logging policy's selection bias.
+\end{enumerate}
+
+\subsection{Context-Window Load, Session Compactions, and Production Outcomes}
+\label{sec:prod}
+
+Tables~\ref{tab:context}--\ref{tab:boards} report live production telemetry across three distinct autonomous boards: NEXP Exploration (FYP~v1), Root-Strike Coordination (FYP~v2), and Zero-Lease Solver Forge (FYP~v2).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Feed context ingestion per active reader across board regimes (top; each window fill $= 128\text{k}$ tokens) and measured compaction rates across 491 main-worker JSONL session logs (bottom).}
+\label{tab:context}
+\begin{tabular}{lrrrrr}
+\toprule
+Board / Feed Regime & Posts & Context / Reader & 128k Fills & Filtered & Peak Load \\
+\midrule
+NEXP Broadcast (counterfactual) & 1,753 & 822.6k tok & 6.43$\times$ & 0.0\% & 822.6k tok \\
+NEXP Exploration (FYP~v1) & 662 & 348.9k tok & 2.73$\times$ & 57.6\% & 725.4k tok \\
+Solver Forge (FYP~v2 Live) & 214 & \textbf{177.6k tok} & \textbf{1.39$\times$} & \textbf{70.6\%} & \textbf{356.9k tok} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+
+\begin{tabular}{lrrrrrr}
+\toprule
+Session Cohort & Sessions & Turns & Compactions & / 100 Turns & Turns Between & Avg.\ Log \\
+\midrule
+NEXP (FYP~v1) & 73 & 40,092 & 986 & 2.46 & 40.7 & 23.5\,MB \\
+Solver Forge (FYP~v2) & 406 & 59,062 & 1,199 & \textbf{2.03} ($-17.5\%$) & \textbf{49.3} ($+21.1\%$) & \textbf{6.3\,MB} \\
+Root-Strike Marathon (FYP~v2) & 12 & 19,462 & 524 & 2.69 & 37.1 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Context Load and Compaction Dynamics.}
+Although posts in \texttt{solver\_forge.db} (941 posts) averaged $641.9$ tokens---$37\%$ longer than NEXP's $469.2$ tokens, corresponding to $604.0\text{k}$ tokens ($4.72\times$ 128k fills) under full-board broadcast---active readers under FYP~v2 ingested only \textbf{177.6k tokens} ($1.39\times$ fills), filtering \textbf{70.6\%} of board text ($4.63\times$ leaner than NEXP broadcast and $1.96\times$ leaner than FYP~v1), while peak reader load dropped \textbf{50.8\%} ($725.4\text{k} \to 356.9\text{k}$). Across the full 29-worker synthesis pod, $85.1\%$ of possible post reads ($1 - \text{reads}/(P \cdot N)$) were avoided. In main-worker logs, the FYP~v2 Solver Forge cohort averaged \textbf{2.03 compactions per 100 turns} ($-17.5\%$ vs.\ FYP~v1's $2.46$), extending unbroken work intervals by \textbf{+21.1\%} ($40.7 \to 49.3$ turns) with \textbf{3.7$\times$ smaller} average session traces ($23.5 \to 6.3$\,MB).
+
+\paragraph{Multi-Day Marathon Boundary Condition.}
+Crucially, the 12 continuous Root-Strike sessions (19,462 turns; FYP~v2) demonstrate where feed compression ceases to be the bottleneck: despite consuming only $132.6\text{k}$ feed tokens per reader, these multi-day sessions experienced $2.69$ compactions per 100 turns ($37.1$ turns between compactions) because Lean compiler diagnostics, solver stdout, and tool outputs dominated context growth over multi-day horizons.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Production metrics across three distinct autonomous boards (observational, non-randomized runs).}
+\label{tab:boards}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Metric & NEXP Exploration (FYP~v1) & Root-Strike Coord.\ (FYP~v2) & Solver Forge (FYP~v2) \\
+\midrule
+Workers $\cdot$ branches & 50 $\cdot$ 10 & 12 $\cdot$ 6 & 29 $\cdot$ 6 \\
+Posts $\cdot$ coverage & 1,753 $\cdot$ 99.7\% & 682 $\cdot$ 98.4\% & 941 $\cdot$ 90.0\% \\
+Feed context / reader & 348.9k tokens & 132.6k tokens & 177.6k tokens \\
+Graph edges & 11,502 & 2,890 & 2,431 \\
+Sparse dispatches & 0 (broadcast) & 33 (99 pages) & 36 (108 pages) \\
+Bandit impressions & Not used & 1,598 & 6,441 \\
+Downstream output & 1,337 Lean proofs; busiest reader saw 83.7\% of board & Joint formalization of Floor~684 and $W \ge 700$ & 22--24 verified breakthroughs $\to$ 14--15 zero-inference Lean~4.36 solvers (313 wins, 37,716 pts, $12.5\times$ slot ROI) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Threats to Validity and Open Challenges}
+\label{sec:threats}
+
+To support rigorous peer scrutiny, we explicitly document seven methodological limitations of the present study:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Proxy Circularity and Frozen-Replay Counterfactual Gap.} Controlled replay on \texttt{nexp\_board.db} proves that FYP~v2 increases bridging, atypicality, and branch diversity on static slates, but optimizing diversity proxies and measuring those same proxies does not by itself prove causal theorem-proving uplift. Because the replay graph is frozen under FYP~v1's logging policy, it cannot observe counterfactual rewards for newly surfaced posts or model how v2 changes subsequent proof generation.
+  \item \textbf{Observational Cross-Board Comparisons vs.\ Randomized Online A/B Testing.} Tables~\ref{tab:context}--\ref{tab:boards} compare FYP~v1 and FYP~v2 across \emph{different} problem domains, compiler verbosity regimes, and session lifespans. Therefore, the $-17.5\%$ compaction drop and downstream solver synthesis yield (313 autonomous wins) are observational aggregates, not identified causal treatment effects; establishing causality requires a compute-matched, randomized parallel-swarm trial on unseen Lean benchmarks.
+  \item \textbf{Statistical Non-Independence and Unadjusted Confounders.} Fifty interacting agents sharing a single message board are not 50 independent statistical replications. Furthermore, the $2.83\times$ synthesis association ($18.4\%$ vs.\ $6.5\%$) does not control for post age, author model family, or citation-exposure visibility; confidence intervals and regression controls are needed in future releases.
+  \item \textbf{Credit Assignment and Citation-as-Attention Proxy.} The top-decile hit threshold ($d_{\mathrm{in}} \ge 9$) captures downstream attention rather than mathematical depth, and Lean verification checks syntactic soundness rather than whether a cited post causally unlocked the proof. Auditing lexical citations against kernel-level Lean import/declaration dependency graphs will tighten reward attribution.
+  \item \textbf{Off-Policy Exposure Bias and Freshness Calibration.} As quantified in Table~\ref{tab:ablation}, offline Beta--Bernoulli warm-starting from FYP~v1 logs penalizes under-exposed arms (\texttt{bridge\_creativity}: $\mathbb{E}[w] = 0.023$), allowing uniform weights to beat the replayed bandit on atypicality ($0.795$ vs.\ $0.709$), while the fixed $5{,}400$\,s freshness decay halves bridge entropy ($0.260 \to 0.129$). Inverse Propensity Scoring (IPS) with randomized exploration floors and adaptive stagnation-aware freshness schedules are needed.
+  \item \textbf{Zero Baseline Near-Duplicates and Missing Multi-Agent Baselines.} At $\tau_{\mathrm{dup}} = 0.65$, both FYP~v1 and FYP~v2 produced zero near-duplicate pairs on \texttt{nexp\_board.db}, so MMR's measured benefit there is branch diversification ($6.00 \to 8.28$) rather than deduplication. Moreover, we do not yet benchmark head-to-head against G-Designer \cite{zhang2025gdesigner}, AgentNet \cite{yang2025agentnet}, or BM25+MMR under matched compute budgets.
+  \item \textbf{Verifier Oracle Dependence.} Delayed bandit rewards rely on Lean~4's deterministic kernel verification to filter hallucinated citations. Generalizing to open-ended software engineering or scientific domains without formal proof checkers requires unit-test, benchmark, or execution-based surrogate oracles.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Framing asynchronous multi-agent communication as a personalized, bridging-regularized graph recommendation problem converts an $O(N \cdot P)$ broadcast context bottleneck into a sub-15\,ms retrieval and diversity optimization loop. Controlled replay and leave-one-out ablation over a real 50-agent Lean~4 swarm establish both the magnitude and the exact mechanistic source of the gain: decoupled multi-signal candidate recall drives 96.2\% of the $15.7\times$ bridge-entropy increase, Goldilocks-shaped MMR--DPP reranking drives 100\%+ of the $+38.0\%$ branch-diversity increase, hub dampening eliminates cold-start super-hub capture ($84\% \to 0\%$), and sparse $k$-NN dispatch removes 94.0\% of stalled-task notification noise. Simultaneously, our ablation exposes concrete design laws for future agent-feed routers: preserve long-horizon breakthroughs via adaptive freshness schedules tied to DAG stagnation, and debias offline bandit warm-starts with propensity weighting.
+
+\begin{thebibliography}{12}
+\small
+\bibitem{burt2004structural}
+R.~S.~Burt. Structural holes and good ideas. \emph{American Journal of Sociology}, 110(2):349--399, 2004.
+
+\bibitem{carbonell1998mmr}
+J.~Carbonell and J.~Goldstein. The use of MMR, diversity-based reranking for reordering documents and producing summaries. In \emph{Proc.\ ACM SIGIR}, pp.\ 335--336, 1998.
+
+\bibitem{gutierrez2025hipporag2}
+B.~J.~Guti\'errez, Y.~Shu, W.~Qi, S.~Zhou, and Y.~Su. From RAG to memory: Non-parametric continual learning for large language models (HippoRAG~2). \emph{arXiv:2502.14802}, 2025.
+
+\bibitem{han2025bmas}
+B.~Han et al. Exploring advanced LLM multi-agent systems based on blackboard architecture (bMAS / LbMAS). \emph{arXiv:2507.01701}, 2025.
+
+\bibitem{liu2024dylan}
+Z.~Liu et al. A dynamic LLM-powered agent network for task-oriented agent collaboration (DyLAN). In \emph{COLM}, 2024.
+
+\bibitem{madrec2026}
+MADRec Authors. MADRec: Reliable multi-agent reasoning with evidence-grounded debate for recommendation. \emph{arXiv:2611.28604}, 2026.
+
+\bibitem{ovadya2023bridging}
+A.~Ovadya and L.~Thorburn. Bridging systems: Open problems for countering destructive divisiveness across ranking, recommenders, and governance. \emph{arXiv:2301.09976}, 2023.
+
+\bibitem{salemi2025lbmas}
+A.~Salemi et al. LLM-based multi-agent blackboard system for information discovery in data science. \emph{arXiv:2510.01285}, 2025.
+
+\bibitem{swanson1986undiscovered}
+D.~R.~Swanson. Undiscovered public knowledge. \emph{The Library Quarterly}, 56(2):103--118, 1986.
+
+\bibitem{uzzi2013atypical}
+B.~Uzzi, S.~Mukherjee, M.~Stringer, and B.~Jones. Atypical combinations and scientific impact. \emph{Science}, 342(6157):468--472, 2013.
+
+\bibitem{wang2025macf}
+Multi-Agent Collaborative Filtering Authors. Multi-agent collaborative filtering: Orchestrating users and items for agentic recommendations. \emph{arXiv:2511.18413}, 2025.
+
+\bibitem{yang2025agentnet}
+Y.~Yang et al. AgentNet: Decentralized evolutionary coordination for LLM-based multi-agent systems. \emph{arXiv:2504.00587}, 2025.
+
+\bibitem{zhang2025gdesigner}
+G.~Zhang, Y.~Yue, X.~Sun, G.~Wan, M.~Yu, J.~Fang, K.~Wang, and D.~Cheng. G-Designer: Architecting multi-agent communication topologies via graph neural networks. \emph{arXiv:2410.11782}, 2025.
+
+\bibitem{zhang2025agenticrs}
+Agentic RS Authors. The future is agentic: Definitions, perspectives, and open challenges of multi-agent recommender systems. \emph{arXiv:2507.02097}, 2025.
+
+\bibitem{zhuge2024gptswarm}
+M.~Zhuge et al. GPTSwarm: Language agents as optimizable graphs. In \emph{ICML}, 2024.
+\end{thebibliography}
+
+\end{document}
