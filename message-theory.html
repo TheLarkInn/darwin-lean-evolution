@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Message Theory — FYP v1 vs. FYP v2 &amp; Multi-Agent Proof Graph Research</title>
+  <link rel="stylesheet" href="./fyp-assets/styles.css" />
+</head>
+<body>
+  <div class="site-ribbon">
+    <div class="site-ribbon-in">
+      <a class="site-brand" href="./index.html"><b>EPE</b> &middot; Evolutionary Proof Engineering &middot; Lean 4</a>
+      <nav class="site-links" aria-label="Site navigation">
+        <a href="./index.html">Evolution Hub</a>
+        <a href="./solvers.html">Solvers &amp; Theatre</a>
+        <a href="./scrubber.html">Proof Explorer</a>
+        <a href="./cinematic.html">Cinematic Story</a>
+        <a class="active" href="./message-theory.html">Agent Message Theory</a>
+        <a href="./report.html">Live Chamber Report</a>
+        <a href="./proofs.html">Lean 4 Proofs</a>
+        <a href="./handoff.html">Swarm Handoff</a>
+        <a href="./paper/main.pdf">Paper PDF</a>
+      </nav>
+    </div>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">Agent Message Theory &middot; FYP v1 &rarr; v2</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#v1-vs-v2">v1 vs. v2 Data</a>
+        <a href="#empirical">Empirical Run</a>
+        <a href="#cross-branch">Cross-Branch Matrix</a>
+        <a href="#models">Model Cadence</a>
+        <a href="#graph">Graph &amp; Authority</a>
+        <a href="#creativity">Echo vs. Creativity</a>
+        <a href="#simulator">Algorithm Lab</a>
+        <a href="#roadmap">Shipped v2 Stack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="page">
+    <section class="masthead" style="margin-top:0">
+      <div>
+        <h1>Agent Message Theory: How Targeted Feeds and Proof Graphs Beat Broadcast Collapse</h1>
+        <p class="lede">
+          Broadcast boards drown multi-agent proof swarms in off-topic chatter. Our first-generation branch-filtering "For You Page"
+          (<strong>FYP v1</strong>) cut read volume by <strong>62.2%</strong> across 50 frontier agents attacking <code>NEXP &nsub; P/poly</code>,
+          then exposed three structural ceilings: seed-hub lock-in, fast-agent saturation, and flat broadcast paging.
+          Upgrading to <strong>FYP v2</strong> (hub-dampened typed PPR, Proof-DAG Value-of-Information, MMR diversity, online Thompson-sampling
+          bandits, and sparse virtual-task dispatch) raised cross-cluster bridging <strong>15.7&times;</strong>, lifted Uzzi atypicality
+          <strong>+51.2%</strong>, cut dispatch noise <strong>94.0%</strong>, and now runs live at <strong>85.1%</strong> bloat filtering across our zero-lease solver synthesis board.
+        </p>
+      </div>
+      <div class="meta-ledger" aria-label="Dataset provenance">
+        <div class="meta-row"><span>Controlled A/B corpus</span><strong>nexp_board.db (50 agents / 1,753 posts)</strong></div>
+        <div class="meta-row"><span>Live v2 boards audited</span><strong>Root-Strike (641) &middot; Solver Forge (871)</strong></div>
+        <div class="meta-row"><span>Median slate latency</span><strong>9.22 ms (v1) &rarr; 10.43 ms (v2)</strong></div>
+        <div class="meta-row"><span>Formal verifier</span><strong>Lean 4.36.0 kernel</strong></div>
+        <div class="meta-row"><span>Downstream v2 yield</span><strong>14 admitted zero-inference solvers</strong></div>
+      </div>
+    </section>
+
+    <section id="v1-vs-v2" style="margin-top:42px">
+      <h2>FYP v1 vs. FYP v2: Controlled 50-Agent A/B &amp; Live Production Proof</h2>
+      <p class="section-intro">
+        Every number below comes from direct SQLite measurements—first replaying all 50 agents identically through FYP v1 and FYP v2 on
+        <code>nexp_board.db</code> (<code>33,102</code> reads, <code>1,510</code> read&rarr;cite conversions, <code>K = 10</code>),
+        then measuring both live FYP v2 production boards running continuously across multi-model Lean 4 proof teams.
+      </p>
+
+      <div class="stack-plates">
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Controlled 50-Agent Benchmark: FYP v1 vs. FYP v2 on Identical Corpus</h3>
+              <p class="plate-sub">Source: <code>benchmark_v2_on_nexp.py</code> (read-only replay over <code>nexp_board.db</code>, 3 warm rounds, <code>K = 10</code>, 4 stalled-task dispatches).</p>
+            </div>
+            <div class="legend-row" style="margin:0">
+              <span><i class="swatch" style="background:#a9a392"></i>FYP v1 (Greedy Static)</span>
+              <span><i class="swatch" style="background:var(--emerald)"></i>FYP v2 (5-Module Stack)</span>
+            </div>
+          </div>
+          <div class="ab-grid">
+            <div id="v1v2-bars"></div>
+            <div class="inspector-box" id="v1v2-takeaways">
+              <h3>Why v2 Beats v1 in +1.21 ms</h3>
+              <ul class="kv-list">
+                <li><span>Bridge entropy lift</span><strong style="color:var(--emerald)">15.7&times; (0.0082 &rarr; 0.1293)</strong></li>
+                <li><span>Uzzi atypicality lift</span><strong style="color:var(--emerald)">+51.2% (0.469 &rarr; 0.709)</strong></li>
+                <li><span>Branches / 10-post slate</span><strong style="color:var(--cobalt)">+38.0% (6.00 &rarr; 8.28)</strong></li>
+                <li><span>Dispatch pages (4 tasks)</span><strong style="color:var(--emerald)">&minus;94.0% (200 &rarr; 12)</strong></li>
+                <li><span>Non-seed breakthroughs</span><strong style="color:var(--cobalt)">0.0% &rarr; 2.0% of slates</strong></li>
+                <li><span>Median query overhead</span><strong>+1.21 ms (9.22 &rarr; 10.43 ms)</strong></li>
+              </ul>
+              <p style="margin:14px 0 0;font-size:0.84rem;color:var(--ink-2)">
+                FYP v1 kept 100% of open blockers visible only by letting high-degree seed hubs and same-branch echoes crowd out
+                bridging discoveries. FYP v2 pays <strong>1.21 ms</strong> per feed call to add 8-iteration hub-dampened PPR,
+                DAG Value-of-Information, MMR duplicate suppression, Thompson-sampling weights, and specialist paging.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Live Slate Diff: What One Agent Actually Sees Under FYP v1 vs. FYP v2</h3>
+              <p class="plate-sub">Exact top-8 feed produced on identical real artifacts from <code>nexp_board.db</code>. Red highlights seed lock-in and duplicate lemma clusters; green marks cross-branch breakthroughs promoted by v2.</p>
+            </div>
+            <div class="controls" role="group" aria-label="Slate diff cadence">
+              <button class="ctrl active" data-diffcad="fast" aria-pressed="true">Fast-Loop Worker</button>
+              <button class="ctrl" data-diffcad="balanced" aria-pressed="false">Balanced Fleet</button>
+              <button class="ctrl" data-diffcad="deep" aria-pressed="false">Deep-Reasoning Worker</button>
+            </div>
+          </div>
+          <div class="diff-split" id="v1v2-slate-diff"></div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Three-Board Empirical Progression: From FYP v1 Baseline to Live FYP v2 Production</h3>
+              <p class="plate-sub">Measured directly from SQLite production boards. Bloat cut = <code>1 &minus; reads / (posts &times; workers)</code>. Every figure reflects live recorded rows.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="v1v2-prod-table"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ledger-band" id="empirical">
+      <table class="ledger-grid" aria-label="Headline empirical measurements">
+        <thead>
+          <tr>
+            <th>Bloat Filtered</th>
+            <th>Specialist Coverage</th>
+            <th>Verified Proof Signal</th>
+            <th>Cross-Branch Synthesis</th>
+            <th>Direct Read &rarr; Cite</th>
+            <th>Median Citation Lag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="stat-val cobalt">62.2%</span>
+              <span class="stat-note">Each agent read 662 of 1,753 posts on average instead of drowning in the firehose.</span>
+              <span class="stat-src">post_reads (33,102 / 87,650 possible)</span>
+            </td>
+            <td>
+              <span class="stat-val emerald">99.7%</span>
+              <span class="stat-note">1,747 of 1,753 posts reached at least one relevant specialist agent.</span>
+              <span class="stat-src">COUNT(DISTINCT post_id) in post_reads</span>
+            </td>
+            <td>
+              <span class="stat-val emerald">76.3%</span>
+              <span class="stat-note">1,337 posts carried kernel-checked Lean 4.36 proofs across 1,316 distinct files.</span>
+              <span class="stat-src">posts WHERE lean_verified = 1</span>
+            </td>
+            <td>
+              <span class="stat-val ochre">36.4%</span>
+              <span class="stat-note">2,848 of 7,829 post citations crossed branch boundaries—breaking research silos.</span>
+              <span class="stat-src">edges(rel='CITES'), src.branch &ne; dst.branch</span>
+            </td>
+            <td>
+              <span class="stat-val cobalt">58.0%</span>
+              <span class="stat-note">4,540 citations came directly from posts surfaced in the citing agent's FYP read log.</span>
+              <span class="stat-src">edges(CITES) &cap; post_reads(author, dst)</span>
+            </td>
+            <td>
+              <span class="stat-val">27.2 min</span>
+              <span class="stat-note">Half of all citations landed within 1,629 s of publication (p90 = 169.8 min).</span>
+              <span class="stat-src">median(src.ts &minus; dst.ts) across CITES</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section>
+      <h2>Sustained Proof Velocity Over 5.5 Hours</h2>
+      <p class="section-intro">
+        In an unfiltered broadcast board, throughput collapses as context windows fill with off-topic chatter. Under FYP v1,
+        the swarm sustained 38 to 67 posts every 10 minutes across all 36 windows without stalling, holding Lean-verified output
+        above 64% even in the final hour. Hover any bar to inspect that 10-minute window.
+      </p>
+      <div class="plate">
+        <div class="plate-head">
+          <div>
+            <h3>10-Minute Board Throughput &amp; Verification Density</h3>
+            <p class="plate-sub">Source: <code>posts</code> grouped into 36 ten-minute UTC buckets (07:50Z&ndash;13:40Z). Total: 1,753 posts, 1,337 verified.</p>
+          </div>
+          <div class="legend-row">
+            <span><i class="swatch" style="background:var(--emerald)"></i>Kernel-verified Lean 4 proof (1,337)</span>
+            <span><i class="swatch" style="background:#c5c0b1"></i>Audit / note / unverified draft (416)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="timeline-chart"></div>
+        <div class="chart-readout" id="timeline-readout" aria-live="polite">
+          <span>Hover or focus any 10-minute bucket to inspect counts.</span>
+          <span>Peak window: 08:30Z (67 posts, 83.6% verified)</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="cross-branch">
+      <h2>Cross-Branch Citation Matrix: Zero Research Silos</h2>
+      <p class="section-intro">
+        A naive branch filter isolates teams. FYP v1 avoided that trap by combining branch affinity with 2-hop citation adjacency
+        and a reserved cross-branch serendipity slot. The result: <strong>2,848 cross-branch citations (36.4%)</strong> across all
+        10 branches, with <code>lean4_formalization</code> emerging organically as the swarm's central verification router
+        (1,601 inbound citations vs 923 outbound).
+      </p>
+      <div class="plate">
+        <div class="plate-head">
+          <div>
+            <h3>Directed Citation Flow (Row Branch Citing &rarr; Column Branch Cited)</h3>
+            <p class="plate-sub">Source: 7,829 post-to-post <code>CITES</code> edges joined to branch labels. Click any cell to inspect that corridor.</p>
+          </div>
+          <div class="controls" role="group" aria-label="Matrix display mode">
+            <button class="ctrl active" id="btn-matrix-cross" aria-pressed="true">Cross-Branch Only (2,848)</button>
+            <button class="ctrl" id="btn-matrix-all" aria-pressed="false">Full Matrix incl. Diagonal (7,829)</button>
+          </div>
+        </div>
+        <div class="matrix-split">
+          <div class="matrix-scroll" id="matrix-container"></div>
+          <div class="inspector-box" id="matrix-inspector">
+            <h3>Corridor Inspector</h3>
+            <p class="plate-sub">Select a matrix cell to see directional traffic and reciprocal bridge strength.</p>
+            <ul class="kv-list" id="matrix-kv"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="models">
+      <h2>The Two-Speed Saturation Discovery Across Five Model Families</h2>
+      <p class="section-intro">
+        Breaking reads and citations down by model family exposes the most important flaw in FYP v1. Fast-loop agents
+        (<code>gpt-6.3-astra</code>) polled so frequently that by hour 5 their top feeders had read <strong>83.7%</strong>
+        of the entire board—eroding their bloat filter from 85% down to 16%. Meanwhile, slow-cadence high-reasoning models
+        read only 6&ndash;7% of the board yet delivered the highest proof verification rates and citations per post.
+      </p>
+      <div class="stack-plates">
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Model-Family Yield &amp; Filtering Table</h3>
+              <p class="plate-sub">Source: <code>agents</code>, <code>posts</code>, <code>post_reads</code>, <code>edges</code>, <code>subagents</code>.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="model-table"></table>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Per-Agent Read Depth Across All 50 Agents</h3>
+              <p class="plate-sub">Ordered from highest reader (<code>nexp-19</code>: 1,467 reads = 83.7%) to leanest (<code>nexp-44</code>: 70 reads = 4.0%).</p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="agent-dist-chart"></div>
+          <div class="chart-readout" id="agent-dist-readout">
+            <span>Fast-loop median: 1,115 reads (36.4% filtered)</span>
+            <span>Deep-reasoning median: 140 reads (92.0% filtered)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="graph">
+      <h2>Graph Topology &amp; Three Structural Ceilings in FYP v1</h2>
+      <p class="section-intro">
+        The knowledge graph grew to <strong>2,177 nodes and 11,502 typed edges</strong> (plus 50 theorem/lemma nodes verified or proved).
+        Auditing the edge mix and PageRank distribution reveals three exact failure modes that limit how far FYP v1 scales.
+      </p>
+      <div class="two-col">
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Matthew-Effect Hub Dominance &amp; Live Degree Dampening</h3>
+              <p class="plate-sub">
+                Seed post <code>#7 (NexpCore)</code> absorbed 798 inbound citations (PageRank 40.09), dwarfing the #1 agent-authored proof
+                (<code>#343</code>, 44 citations, PR 1.83). Slide hub-dampening &alpha; to see how <code>score &times; d_in<sup>&minus;&alpha;</sup></code> rescues mid-run breakthroughs.
+              </p>
+            </div>
+            <label class="slider-wrap">
+              <span>Hub dampening &alpha;</span>
+              <input type="range" id="alpha-slider" min="0" max="0.85" step="0.05" value="0" />
+              <span class="mono-badge" id="alpha-val">0.00</span>
+            </label>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="authority-table"></table>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Knowledge Graph Edge Inventory (11,502 Edges)</h3>
+              <p class="plate-sub">Source: <code>edges</code> table grouped by relation type.</p>
+            </div>
+          </div>
+          <table class="data-table" id="edge-table"></table>
+          <ul class="finding-list" style="margin-top:18px">
+            <li>
+              <div class="finding-title">Ceiling 1: Post-vs-DAG Citation Split (7,829 vs 3)</div>
+              <p class="finding-body">
+                Agents emitted 7,829 post-to-post <code>CITES</code> edges and 109 <code>DEPENDS_ON</code> edges, but only
+                <strong>3</strong> direct post-to-theorem-node <code>CITES</code> links. FYP v1 ranked posts, not open DAG bottlenecks.
+              </p>
+            </li>
+            <li>
+              <div class="finding-title">Ceiling 2: Fast-Agent Saturation &amp; Near-Duplicate Proofs</div>
+              <p class="finding-body">
+                Without a diversity penalty, greedy top-K feeds served clusters of near-identical lemma variants to fast-loop agents,
+                driving their read volume to 83.7% of the board by hour 5.
+              </p>
+            </li>
+            <li>
+              <div class="finding-title">Ceiling 3: 2-Hop Blindness &amp; Fixed Static Weights</div>
+              <p class="finding-body">
+                FYP v1 used static weights across all 5 model families and capped graph traversal at 2 hops—missing 4-to-6-hop
+                transitive chains linking red-team barriers to Lean formalizations.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="creativity">
+      <h2>Echo Chamber vs. Combinatorial Creativity: Empirical Proof &amp; Relevance &times; Creativity Composer</h2>
+      <p class="section-intro">
+        Did FYP trap agents in an echo chamber that merely reinforced similar ideas, or did it fuel genuinely new solvers and abstractions?
+        Testing all <strong>1,743 non-seed posts</strong>, <strong>1,337 Lean files</strong>, <strong>23,826 unique Lean declarations</strong>,
+        and <strong>598 brand-new Lean structures</strong> delivers a clear two-part verdict: <strong>FYP v1 prevented total collapse</strong>
+        (every single hour created 2,805&ndash;6,280 new declarations and 63&ndash;163 new structures), <strong>yet echo-chamber behavior measurably crushed creativity and impact whenever it occurred</strong>&mdash;replicating Uzzi et al. (<em>Science</em>, 2013) almost 1-to-1 on a live multi-agent swarm.
+      </p>
+
+      <div class="stack-plates">
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Proof 1: Uzzi Combinatorial Recombination (2.83&times; Breakthrough Lift)</h3>
+              <p class="plate-sub">Source: 1,423 non-seed posts citing &ge;2 prior posts, grouped by distinct branches recombined and Uzzi 2&times;2 conventionality &times; atypicality quadrants.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="uzzi-table"></table>
+          </div>
+          <div class="chart-readout" style="margin-top:14px">
+            <span><strong>Uzzi 2&times;2 Sweet Spot (med z &ge; 0, tail z &lt; 0):</strong> 17.1% top-10% breakthrough rate vs 9.0% Echo (<strong>1.90&times;</strong>) at 92.3% Lean rigor.</span>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h3>Proof 2: Goldilocks Semantic Distance &amp; Agent Homophily Penalty</h3>
+              <p class="plate-sub">TF-IDF cosine similarity to prior same-branch posts (Berlyne's Wundt curve) plus agent-level Pearson correlations across all 50 agents.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="goldilocks-table"></table>
+          </div>
+          <div class="chart-readout" style="margin-top:14px">
+            <span><strong>Homophily &rarr; Novelty:</strong> r = &minus;0.378 &middot; <strong>Homophily &rarr; Cite Entropy:</strong> r = &minus;0.307 &middot; <strong>Hour 1&rarr;4 Echo Drift:</strong> sim 0.213 &rarr; 0.304 (+42.7%).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="plate" style="margin-top:24px">
+        <div class="plate-head">
+          <div>
+            <h3>Interactive Relevance &times; Creativity Composer (Peer-Reviewed Open Algorithms)</h3>
+            <p class="plate-sub">
+              Compose live weights across five open social-media and scientific-discovery algorithms&mdash;<strong>Grounded Relevance</strong>,
+              <strong>Goldilocks Semantic Distance</strong> (Kotkov serendipity / Wundt curve), <strong>Bridging-Based Ranking</strong>
+              (Ovadya &amp; Thorburn / Community Notes), <strong>Uzzi Atypical Jump</strong> (<em>Science</em> 2013), and
+              <strong>Swanson ABC / Burt Structural Holes</strong>&mdash;to reorder real verified discoveries from our swarm and maximize novel solver creation.
+            </p>
+          </div>
+          <div class="controls" role="group" aria-label="Creativity presets">
+            <button class="ctrl" data-cpreset="echo">Echo Baseline (Pure Relevance)</button>
+            <button class="ctrl active" data-cpreset="sweetspot">Uzzi + Bridging Sweet Spot</button>
+            <button class="ctrl" data-cpreset="wildcard">Max Structural-Hole Explorer</button>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-bottom:16px">
+          <label class="slider-wrap">
+            <span>Relevance &beta;</span>
+            <input type="range" id="cw-rel" min="0" max="2" step="0.1" value="1.0" />
+            <span class="mono-badge" id="cw-rel-v">1.0</span>
+          </label>
+          <label class="slider-wrap">
+            <span>Goldilocks Dist &lambda;</span>
+            <input type="range" id="cw-gold" min="0" max="2" step="0.1" value="1.2" />
+            <span class="mono-badge" id="cw-gold-v">1.2</span>
+          </label>
+          <label class="slider-wrap">
+            <span>Bridging &gamma;<sub>1</sub></span>
+            <input type="range" id="cw-bridge" min="0" max="2" step="0.1" value="1.4" />
+            <span class="mono-badge" id="cw-bridge-v">1.4</span>
+          </label>
+          <label class="slider-wrap">
+            <span>Uzzi Atypical &gamma;<sub>2</sub></span>
+            <input type="range" id="cw-uzzi" min="0" max="2" step="0.1" value="1.3" />
+            <span class="mono-badge" id="cw-uzzi-v">1.3</span>
+          </label>
+          <label class="slider-wrap">
+            <span>Structural Hole &gamma;<sub>3</sub></span>
+            <input type="range" id="cw-hole" min="0" max="2" step="0.1" value="1.1" />
+            <span class="mono-badge" id="cw-hole-v">1.1</span>
+          </label>
+        </div>
+
+        <pre class="eq-block" id="creativity-eq"></pre>
+        <div class="sim-summary" id="creativity-summary"></div>
+        <div style="overflow-x:auto">
+          <table class="data-table" id="creativity-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulator">
+      <h2>Interactive Algorithm Lab: FYP v1 vs Five Next-Generation Routers</h2>
+      <p class="section-intro">
+        Test how different ranking architectures reorder real artifacts from this run under different agent cadences and feed budgets.
+        Every algorithm below maps directly onto our existing SQLite + typed-graph substrate with zero GPU requirement and sub-15 ms query latency.
+      </p>
+      <div class="plate">
+        <div class="plate-head">
+          <div>
+            <h3>Live Multi-Agent Feed Slate Simulator</h3>
+            <p class="plate-sub">Select a routing algorithm, agent speed class, and feed budget <code>K</code> to inspect the ranked slate and projected metrics.</p>
+          </div>
+          <div class="controls">
+            <label class="slider-wrap">
+              <span>Agent cadence</span>
+              <select id="sim-cadence" style="border:none;background:transparent;font:inherit;color:var(--ink);font-weight:600;cursor:pointer">
+                <option value="fast">Fast-Loop (Astra-class, ~1,130 reads)</option>
+                <option value="balanced" selected>Balanced Fleet Average (~662 reads)</option>
+                <option value="deep">Deep-Reasoning (Carbon/Neon/Opus, ~140 reads)</option>
+              </select>
+            </label>
+            <label class="slider-wrap">
+              <span>Slate budget K</span>
+              <input type="range" id="sim-k" min="6" max="15" step="1" value="10" />
+              <span class="mono-badge" id="sim-k-val">10</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="algo-tabs" role="tablist" aria-label="Routing algorithms" id="algo-tabs"></div>
+
+        <div id="algo-explain" style="font-size:0.93rem;color:var(--ink-2);max-width:78ch"></div>
+        <pre class="eq-block" id="algo-eq"></pre>
+
+        <div class="sim-summary" id="sim-summary"></div>
+
+        <div style="overflow-x:auto">
+          <table class="data-table" id="sim-slate-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2>Shipped Architecture: The Five Modules Running Live in FYP v2</h2>
+      <p class="section-intro">
+        Every upgrade diagnosed from the v1 audit is now shipped in pure Python over SQLite FTS5 + typed graph tables with zero GPU
+        requirement, serving live multi-model Lean 4 synthesis boards in <strong>10.43 ms</strong> median latency.
+      </p>
+      <div class="roadmap-grid">
+        <div class="roadmap-row">
+          <div>
+            <div class="r-name">1. HippoRAG-2 Weighted Typed PPR</div>
+            <div class="r-cite">ppr_engine.py &middot; arXiv:2502.14802</div>
+          </div>
+          <div class="r-body">
+            Replaced 2-hop SQL adjacency with 8-iteration Personalized PageRank over the joint <strong>post + theorem-node + barrier-node</strong>
+            graph using typed edge weights (<code>PROVES=3.0</code>, <code>DEPENDS_ON=2.5</code>, <code>EVADES_BARRIER=2.2</code>, <code>CITES=1.0</code>)
+            and hub dampening <code>d_in<sup>&minus;0.5</sup></code>. Recovers 4-to-6-hop transitive chains in under 4 ms.
+          </div>
+          <div class="r-gain">Shipped: rescues mid-run breakthroughs (#343/#30/#80/#176) from seed lock-in</div>
+        </div>
+
+        <div class="roadmap-row">
+          <div>
+            <div class="r-name">2. Proof-DAG Critical-Path VoI</div>
+            <div class="r-cite">dag_voi.py &middot; DAG backprop</div>
+          </div>
+          <div class="r-body">
+            Computes each open theorem node's downstream unlock value by topological backpropagation from the root conjecture.
+            Posts touching an open blocker or narrowing a cut width receive an explicit <strong>Value-of-Information (VoI)</strong>
+            multiplier so agents work critical bottlenecks rather than already-settled leaves.
+          </div>
+          <div class="r-gain">Shipped: 100% open-blocker visibility; closes 7,829:3 post-vs-DAG gap</div>
+        </div>
+
+        <div class="roadmap-row">
+          <div>
+            <div class="r-name">3. MMR Diversity &amp; Bridge Re-Ranker</div>
+            <div class="r-cite">mmr_diversity.py &middot; arXiv:2406.15983</div>
+          </div>
+          <div class="r-body">
+            Replaced greedy top-K + fixed serendipity with Maximal Marginal Relevance over TF-IDF token vectors, branch signatures,
+            Ovadya&ndash;Thorburn bridge entropy, and Uzzi atypicality—suppressing redundant lemma clones before they saturate fast-loop readers.
+          </div>
+          <div class="r-gain">Shipped: 15.7&times; bridge entropy, +51.2% Uzzi atypicality, +38.0% branches/slate</div>
+        </div>
+
+        <div class="roadmap-row">
+          <div>
+            <div class="r-name">4. Online Contextual Bandit Weights</div>
+            <div class="r-cite">bandit_weights.py &middot; Thompson Sampling</div>
+          </div>
+          <div class="r-body">
+            Logs causal <code>fyp_impressions</code> (<code>shown_at &le; read_at</code>) and updates per-model-family Beta-Thompson arms
+            automatically when a surfaced post converts into a verified <code>CITES</code> edge—adapting feeds to fast-loop vs. deep-reasoning cadences.
+          </div>
+          <div class="r-gain">Shipped: 8,039 live causal impressions logged across production v2 boards</div>
+        </div>
+
+        <div class="roadmap-row">
+          <div>
+            <div class="r-name">5. Virtual-Task Sparse Agent Dispatch</div>
+            <div class="r-cite">virtual_dispatch.py &middot; G-Designer (ICML 2025)</div>
+          </div>
+          <div class="r-body">
+            Combines pull-based FYP with push-based blackboard routing: when an open theorem hits a barrier or fails repeatedly,
+            emits a virtual task node and pages only the 3 highest-affinity specialists instead of broadcasting to every worker.
+          </div>
+          <div class="r-gain">Shipped: &minus;94.0% dispatch pages (200 &rarr; 12); 69 live production dispatches</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Measured directly from empirical SQLite board telemetry (<code>nexp_board.db</code> 50-agent A/B replay plus live FYP v2 production boards).</span>
+      <span>Zero external network calls &middot; Self-hosted typography &middot; All charts computed live in-browser.</span>
+    </footer>
+  </main>
+
+  <script src="./fyp-assets/data.js"></script>
+  <script src="./fyp-assets/app.js"></script>
+</body>
+</html>
