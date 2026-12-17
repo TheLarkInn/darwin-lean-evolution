@@ -223,8 +223,8 @@ h1 i{font-weight:400;color:var(--cyan)}
     <span><b>17</b> active · 0 quarantined</span>
     <span><b>32,886p</b> in 248 zero-inference wins</span>
     <span><b>13.5×</b> LLM slot ROI · 1,934p per solver</span>
-    <span><b>127,069</b> programs evaluated</span>
-    <span>Updated 2026-12-17T05:12Z</span>
+    <span><b>138,224</b> programs evaluated</span>
+    <span>Updated 2026-12-17T17:22Z</span>
   </p>
   <section class="reg-wrap" aria-labelledby="registry">
     <table class="reg">
@@ -385,9 +385,9 @@ h1 i{font-weight:400;color:var(--cyan)}
           <td><a href="./scrubber.html">Explorer &rarr;</a></td>
         </tr>
         <tr>
-          <td><strong><code>ag_cover_area_mathlib_only_a943</code></strong><br><span style="color:var(--tx3);font-size:12px">Two-Sided Algebraic Rank Certificate</span></td>
+          <td><strong><code>ag_cover_area_mathlib_only_a943</code></strong><br><span style="color:var(--tx3);font-size:12px">Two-Sided Algebraic Rank Certificate + Surgical Module Pruning</span></td>
           <td><span class="badge a">DARWIN EVOLVED</span></td>
-          <td style="text-align:right;font-family:var(--mono)">29.59s</td>
+          <td style="text-align:right;font-family:var(--mono)">13.32s</td>
           <td style="text-align:right;font-family:var(--mono)">3/3 · 0/5 neg</td>
           <td style="text-align:right;font-family:var(--mono);color:var(--emerald);font-weight:700">0p (0x)</td>
           <td><span class="badge e">REAL-WORLD</span></td>
@@ -422,10 +422,10 @@ h1 i{font-weight:400;color:var(--cyan)}
       use:"The same shift and mask operations pack SIMD columns, compress SAT/SMT certificates and lower bitvectors in verified compilers."
     },
     {
-      id:"swar", name:"SWAR popcount", title:"4-bit SWAR popcount and carry-free guard bits",
+      id:"swar", name:"SWAR popcount", title:"4-bit SWAR popcount, radix filters, and residual projection",
       mount:swarLesson, proof:"swar_wave_emitters",
-      result:"The strict same-theorem run of swar_wave_emitters took 41.95s, then 1.01s (41.53×). Related GF(2) filters pruned 1,444 to 4,032 symmetry orbits in milliseconds.",
-      use:"SIMD within a register (SWAR) updates many small counters at once. Columnar bitmap indexes, bioinformatics k-mer screens and hardware CP/SAT propagators use this pattern."
+      result:"Strict same-theorem swar_wave_emitters fell 41.95s to 1.01s (41.53×). Latest champions hit 0.03s on res2_php (5.0× via dual radix-9 filters), 0.03s on whale_cover10 (518 B) and shared_andor_circuit (500 B, 27-bit residual projection), and 0.20s on plane disagreement-bit SAT auditing.",
+      use:"SIMD within a register (SWAR), radix veto filters, and residual bit-projections update many constraints in one machine word. Columnar bitmap indexes, bioinformatics k-mer screens, hardware circuit checks, and DRAT/LRAT SAT auditors use these patterns."
     },
     {
       id:"farkas", name:"Farkas certificates", title:"Exact-rational Farkas and integer-reserve certificates",
@@ -440,16 +440,16 @@ h1 i{font-weight:400;color:var(--cyan)}
       use:"Flat search stacks and symmetry cuts save repeated work in VLSI chip routing, scheduling, logistics, bin packing and industrial constraint solvers."
     },
     {
-      id:"forge", name:"Solver forging", title:"Zero-lease solver forging: three admission gates",
+      id:"forge", name:"Solver forging", title:"Zero-lease oracle-isolated forging & hard-forgetting epochs",
       mount:forgeLesson, proof:"piece_of_of_an_attack_8e3c1f8f2ad2",
-      result:"Zero-inference solvers earned 22,776p+ across 134 wins. Comparing points per claim slot per hour with LLM slots gives 16.3× to 17.5× across snapshots.",
-      use:"Self-compiling verification pipelines turn repeated reasoning into audited deterministic services. Discovery uses examples without reserving a production claim slot."
+      result:"17 zero-inference solvers (0 quarantined) earned 37,950p across 320 wins (12.8× to 13.3× LLM slot ROI). Oracle-isolated fenced leases spread 10/10 auxiliary workers across 10 unique open families (0% held-out leakage), while 3-model hard-forgetting epochs lifted stalled theorem-proving workers from 0 to 94+ wins in 6.3h.",
+      use:"Self-compiling verification pipelines with private held-out gates, fenced work leases, shadow-gated Thompson bandits, and periodic multi-model context resets transfer to anti-gaming ML/code synthesis, fuzzing, and industrial CI verification."
     },
     {
-      id:"mathlib", name:"Kernel X-ray", title:"Lean 4 kernel X-ray: Init, simp and dead declarations",
+      id:"mathlib", name:"Kernel X-ray", title:"Lean 4 kernel X-ray: Init, surgical module pruning & Elab.async",
       mount:kernelLesson, proof:"adaptive_colouring",
-      result:"adaptive_colouring went from 80.0s to 0.09s. rev3_reject_three fell from 230.1 to 141.1 million heartbeats. The model combines examples, not one measured run.",
-      use:"These changes target Lean 4 elaboration and kernel reduction. The idea transfers in spirit to Coq and Isabelle, but it is not a general-purpose software algorithm."
+      result:"adaptive_colouring fell from 80.0s to 0.09s; rev3_reject_three dropped 230.1M to 141.1M heartbeats; and surgical 5-module Mathlib pruning plus Elab.async false cut ag_cover_area_mathlib_only_a943 from 29.59s to 13.32s (2.22× verified speedup, 3/3 held-out, 0/5 FP).",
+      use:"Platform-specific trick: these changes target Lean 4 elaboration, import graphs, and kernel reduction. The principle transfers in spirit to Coq and Isabelle, but it is not a general-purpose software algorithm."
     }
   ];
 
