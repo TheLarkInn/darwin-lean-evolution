@@ -222,9 +222,9 @@ h1 i{font-weight:400;color:var(--cyan)}
   <p class="benchmarks">
     <span><b>46</b> active · 0 quarantined</span>
     <span><b>32,886p</b> in 248 zero-inference wins</span>
-    <span><b>12.2×</b> LLM slot ROI · 714p per solver</span>
-    <span><b>155,338</b> programs evaluated</span>
-    <span>Updated 2026-12-26T15:13Z</span>
+    <span><b>12.0×</b> LLM slot ROI · 714p per solver</span>
+    <span><b>155,982</b> programs evaluated</span>
+    <span>Updated 2026-12-27T03:22Z</span>
   </p>
   <section class="reg-wrap" aria-labelledby="registry">
     <table class="reg">
@@ -655,13 +655,22 @@ h1 i{font-weight:400;color:var(--cyan)}
           <td><a href="./scrubber.html">Explorer &rarr;</a></td>
         </tr>
         <tr>
+          <td><strong><code>v11_hard_search_frontier (HRDSRC)</code></strong><br><span style="color:var(--tx3);font-size:12px">Pure-CPU C++ witness searcher (#155907, 921.43 ms -&gt; 5.66 ms CPU, 8/8 hard relabeled NP suite): Cholesky-QR + Relaxed Douglas-Rachford + exact integer Farkas duals (51.4x), 5-triple SIMD Survey Propagation + CDCL (489x), Lagrangian B&amp;B + mirror MIS, and bucketed GF(2) elimination (14.1x).</span></td>
+          <td><span class="badge v">GRADUATED SEARCH</span></td>
+          <td style="text-align:right;font-family:var(--mono)">162.9x CPU (19.0x wall)</td>
+          <td style="text-align:right;font-family:var(--mono)">8/8 verified ok</td>
+          <td style="text-align:right;font-family:var(--mono);color:var(--cyan);font-weight:700">search kernel</td>
+          <td><span class="badge e">REAL-WORLD</span></td>
+          <td><a href="./scrubber.html#proof=v11_hard_search_frontier">Scrubber &rarr;</a></td>
+        </tr>
+        <tr>
           <td><strong><code>v10_bnb_witness_search (BNBSRC)</code></strong><br><span style="color:var(--tx3);font-size:12px">Zero-allocation pre-allocated bitmask stack branch-and-bound witness search kernel (graduated search mode).</span></td>
           <td><span class="badge v">GRADUATED SEARCH</span></td>
           <td style="text-align:right;font-family:var(--mono)">52.32x wall</td>
-          <td style="text-align:right;font-family:var(--mono)">verified ok</td>
+          <td style="text-align:right;font-family:var(--mono)">8/8 verified ok</td>
           <td style="text-align:right;font-family:var(--mono);color:var(--cyan);font-weight:700">search kernel</td>
           <td><span class="badge e">REAL-WORLD</span></td>
-          <td><a href="./scrubber.html">Scrubber &rarr;</a></td>
+          <td><a href="./scrubber.html#proof=v10_bnb_witness_search">Scrubber &rarr;</a></td>
         </tr></tbody>
     </table>
   </section>
@@ -695,10 +704,10 @@ h1 i{font-weight:400;color:var(--cyan)}
       use:"Untrusted LP/linear-algebra, POCS cyclic-projection, bilinear-reader, and combinatorial engines emit checkable exact rational projections (shifted-Gram Bessel bounds, Frame trace bounds, non-negative sum-rebalanced quadratic bounds, quadratic rebates), checked 5-bit permutation hints, precomputed 150-bit column-motion lookup tables, self-delimiting binary proof tapes, incremental outer/inner lane walks, canonical-erase Nodup proofs, lazy B&B cutting-plane price certificates, multiplicity-concentrated column tariffs, finite-group Motion orbit ledgers, carry-free conflict bitmap folds, and BFS girth-coloring witnesses. Transfers directly to large-scale LP/MIP cutting-plane separation, SAT/MILP symmetry breaking, combinatorial auctions, verified matrix/transducer separation, RF channel assignment, compiler register allocation, verified numerical linear algebra, Lyapunov/control-barrier bounds, and industrial bin packing."
     },
     {
-      id:"bnb", name:"Branch and bound", title:"Zero-allocation witness search with BNBSRC",
-      mount:searchLesson,
-      result:"The graduated v10_bnb_witness_search kernel found an equivalent witness 52.32× faster in wall time. The small partition search illustrates the mechanics, not a browser benchmark.",
-      use:"Flat search stacks and symmetry cuts save repeated work in VLSI chip routing, scheduling, logistics, bin packing and industrial constraint solvers."
+      id:"bnb", name:"Branch & frontier", title:"Pure-CPU witness search: Douglas-Rachford, SIMD Survey Propagation & BNBSRC",
+      mount:searchLesson, proof:"v11_hard_search_frontier",
+      result:"Escalating the witness oracle from tiny v10 instances (where #155801 overfitted fixed stack arrays and spent 90% of wall time in exec() startup) to the pure-CPU V11 Hard NP Frontier drove 101 verified programs from 921.43 ms to 5.66 ms user CPU (#155907, 162.9× CPU / 19.0× wall [1,131.8→59.7 ms], 8/8 relabeled witnesses): sat3_230 fell 492.70→1.01 ms (489×) via 5-triple alignas(64) SIMD-tiled Survey Propagation with cyclic cavity permutations + 1-WL color refinement + CDCL/WalkSAT; dual_85x130 fell 141.57→2.75 ms (51.4×) via Cholesky-QR 4-column paneling + Relaxed Douglas-Rachford orthant reflection + exact integer Farkas reconstruction; tseitin_384 fell 26.71→1.90 ms (14.1×) via degree-1/2 reduction + cardinality-bucketed GF(2) elimination; ag2_7/9 and c4_free_48/56 fell under 1 ms via Lagrangian subgradient incidence-mask B&B and mirror/folding MIS (building on graduated v10_bnb_witness_search's 52.32× wall speedup).",
+      use:"Relaxed Douglas-Rachford face prediction with exact rational/integer Farkas certification, SIMD-tiled factor-graph Survey Propagation, Lagrangian subgradient set-cover B&B, mirror/folding MIS, and bucketed streaming GF(2) elimination transfer directly to certified LP/MIP solvers (SoPlex/QSopt_ex), hardware-verification k-SAT & LDPC decoding, VLSI routing, scheduling, bin packing, and XOR-SAT engines. Platform-specific companion tricks inside #155907 (cache-aligned alignas(64) slab arenas and popcount-ranked JSON row unpacking) are separately documented as single-process CLI I/O optimizations."
     },
     {
       id:"forge", name:"Solver forging", title:"Zero-lease oracle-isolated forging, zero-leak train splits & SHA-256 composition",
