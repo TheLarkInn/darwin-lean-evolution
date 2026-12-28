@@ -1126,6 +1126,17 @@ Cache-aligned \texttt{alignas(64)} slab arena, \texttt{popcount}-ranked JSON row
 \end{tabular}
 \end{table}
 
+\subsection{Independent External Validation: Packed-Lane SWAR Branch-and-Bound}
+\label{sec:external-validation}
+
+An independent external contribution (\texttt{contrib/swar-joint-bb/}) tested how well our SWAR bit-lane and import-pruning patterns transfer outside our own pipeline. Two general Lean~4.36 libraries (\texttt{SwarLane.lean} and \texttt{SwarBB\_fast.lean}; zero \texttt{sorry}, standard axioms only) pack $L$ independent weight-bound checks into one base-$2^{\mathrm{DIG}}$ \texttt{Nat} via polynomial convolution $T \cdot V$ (\texttt{conv\_lane}, allowing overlapping stride $s \ge n$) and retire all passing lanes in one borrow-free subtraction (\texttt{act - (act \&\&\& (GK - (T * V \&\&\& LM)))}). A single tree walk verified 112 lanes across 1,390,165 search nodes (274 prefix chunks), with the generic soundness layer costing just 5.25\,s once.
+
+Four measured findings confirm and bound the platform techniques in Table~\ref{tab:transfer}:
+(1)~\emph{Direct GMP primitives:} replacing overloaded operators and \texttt{if}/\texttt{\&\&}/\texttt{||} with raw \texttt{Nat.beq/land/sub/mul/div/mod} and \texttt{Bool.rec} (\texttt{stpF}/\texttt{leafF}/\texttt{pstpF}, proved equal to the readable spec) accelerated chunk checking \textbf{2.1\tms{}--2.55\tms{}} (172.30\,s $\to$ 67.48\,s on 112 lanes; 186.66\,s $\to$ 113.10\,s whole-file [\textbf{1.65\tms{}}]; replicated at 2.26\tms{}--2.40\tms{} on 40-chunk benches, 44.19\,s $\to$ 18.38\,s) with peak RSS unchanged (6,682 $\to$ 6,656\,MB). Forcing strict evaluation via \texttt{Nat.casesOn} regressed speed by \textbf{$\sim$3\tms{}}, confirming the kernel's WHNF cache already shares lazy arguments.
+(2)~\emph{Leaf imports and \texttt{module} headers:} replacing \texttt{import Mathlib} with leaf imports cut peak RSS by \textbf{3.5--5.1\,GB} across three benchmarks (5,517 $\to$ 2,035\,MB [2.99 $\to$ 1.08\,s]; 8,246 $\to$ 4,631\,MB [51.54 $\to$ 48.82\,s]; 6,194 $\to$ 1,075\,MB [205.31 $\to$ 174.18\,s]), with \texttt{module}/\texttt{public import} saving up to $\sim$1\,GB more while kernel type-checking time stayed flat (168--173\,s).
+(3)~\emph{Kernel \texttt{decide +kernel} limits:} prefix chunks above $\sim$200 prefixes ($\sim$6,000 nodes; e.g., $\forall b < 4096$) hit deep recursion in \texttt{Nat.decidableBallLT}; abstracting big-literal arithmetic behind generic function parameters and a one-line \texttt{Int} wrapper prevented 200--280\,s open-term recursion blowups; and per-row literals outperformed flat 750-element \texttt{List.getD} lookups (11.5\,s).
+(4)~\emph{Negative transfers:} single-weight cell tariffs failed on 8/8 tested cover-row cases (exact rational dual optima 1.04--1.12 vs.\ $<1$ needed), and rank/span shortcuts closed 0/9 sampled bilinear scan instances (each admitting an explicit integer counterexample).
+
 %=====================================================================
 \section{Conclusion and Reproducibility Artifact Checklist}
 \label{sec:conclusion}
