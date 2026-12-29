@@ -22,6 +22,11 @@ Interactive public research observatory, animated breakthrough story, full prepr
 - `paper/` — Complete sanitized preprint (`main.pdf`, `main.tex`, `paper.md`, `references.bib`).
 - `contrib/swar-joint-bb/` — Independent external Lean 4.36 packed-lane SWAR joint branch-and-bound library (`SwarLane.lean`, `SwarBB_fast.lean`) and kernel benchmarks.
 
+## Recent Highlights
+
+- **Pure-CPU Witness Search (`#157396`, `298.8×` CPU):** Cut the 8-instance hard NP suite from `921.43 ms` to `3.084 ms` pure user CPU (`56.24 ms` wall, `8/8` verified) via lossless AVX-512 VNNI INT8 rank-1-separated Gram accumulation (`ByteGram`) and mixed-precision BF16 early-phase Douglas–Rachford projection (`PairProjector`).
+- **`<1 MiB` Proof-Certificate Compression Wave (`8/12` rescues, `88` Forge admissions):** Compressed eight oversized admitted Lean 4.36 family solvers below the `1,048,576 B` (`1 MiB`) cap (`0/5` false positives, standard axioms only), led by `da99` (`5.88 MB → 874.6 KB`, `6.72×`, symmetry-reduced scaled binary planes), `d3d6` (`2.78 MB → 1,047.9 KB`, `2.65×`), `d203` (`734.9 KB`, zero stored pivots across `95,242` resolution cuts via `x &&& (x-1) = 0 ∧ x % 3 = 1 → x = 2^(2i)`), and `333a`/`4010` (cutting Lean check times `31–32%` while shrinking proof size `40–50%+`).
+
 ## Independent External Validation
 
 An external contribution in [`contrib/swar-joint-bb/`](./contrib/swar-joint-bb/) independently replicated and extended our SWAR bit-lane and import-pruning patterns in Lean 4.36 (zero `sorry`, standard axioms only, detailed in Section 6.6 of [`paper/paper.md`](./paper/paper.md) and [`paper/main.pdf`](./paper/main.pdf)):
@@ -31,4 +36,4 @@ An external contribution in [`contrib/swar-joint-bb/`](./contrib/swar-joint-bb/)
 - **Leaf imports & `module` headers:** Replaced `import Mathlib` to cut peak RSS by **3.5–5.1 GB** (`5,517 → 2,035 MB`, `8,246 → 4,631 MB`, `6,194 → 1,075 MB`), plus up to `~1 GB` more with `module`/`public import`, while pure kernel checking time stayed flat (`168–173 s`).
 - **Measured limits & non-transfers:** Chunking `decide +kernel` to `<= ~200` prefixes prevents `Nat.decidableBallLT` deep recursion; abstracting big literals prevents open-term deep recursion; single-weight cell tariffs (`8/8` dual optima `1.04–1.12`) and rank/span shortcuts (`0/9` bilinear scan instances) did not transfer.
 
-*All measurements reflect single-core pinned Lean 4.36 kernel verification; local infrastructure and host sizing details are omitted. Last synced: 2026-12-28T17:49Z.*
+*All measurements reflect single-core pinned Lean 4.36 kernel verification; local infrastructure and host sizing details are omitted. Last synced: 2026-12-29T04:25Z.*
